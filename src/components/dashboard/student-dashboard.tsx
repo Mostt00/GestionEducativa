@@ -6,7 +6,7 @@ import {
   Calendar,
   CreditCard,
 } from 'lucide-react';
-import type { User } from '@/lib/types';
+import type { User, CalendarEvent } from '@/lib/types';
 import {
   studentCourses,
   studentCalendar,
@@ -31,6 +31,8 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
+import { isToday, isTomorrow } from 'date-fns';
 
 interface StudentDashboardProps {
   user: User;
@@ -44,8 +46,48 @@ const getStatusColor = (status: 'Pagado' | 'Pendiente' | 'Vencido') => {
     }
 }
 
+const EventList = ({ title, events }: { title: string, events: CalendarEvent[] }) => {
+    if (events.length === 0) {
+      return (
+        <div>
+          <h4 className="font-medium text-sm mb-2">{title}</h4>
+          <p className="text-sm text-muted-foreground">No hay eventos programados.</p>
+        </div>
+      );
+    }
+  
+    return (
+      <div>
+        <h4 className="font-medium text-sm mb-3">{title}</h4>
+        <ul className="space-y-4">
+          {events.map((event) => (
+            <li key={event.id} className="flex items-start gap-4">
+              <div
+                className={`mt-1 flex h-8 w-8 items-center justify-center rounded-lg ${
+                  event.type === 'class' ? 'bg-primary/10' : 'bg-accent/10'
+                }`}
+              >
+                {event.type === 'class' ? (
+                  <BookOpen className="h-4 w-4 text-primary" />
+                ) : (
+                  <Calendar className="h-4 w-4 text-accent-foreground" />
+                )}
+              </div>
+              <div>
+                <p className="font-medium">{event.title}</p>
+                <p className="text-sm text-muted-foreground">{event.time}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  };
+
 export default function StudentDashboard({ user }: StudentDashboardProps) {
   const [greeting, setGreeting] = useState('');
+  const [todayEvents, setTodayEvents] = useState<CalendarEvent[]>([]);
+  const [tomorrowEvents, setTomorrowEvents] = useState<CalendarEvent[]>([]);
 
   useEffect(() => {
     const hour = new Date().getHours();
@@ -56,6 +98,12 @@ export default function StudentDashboard({ user }: StudentDashboardProps) {
     } else {
       setGreeting('Buenas noches');
     }
+
+    const today = studentCalendar.filter(event => isToday(new Date(event.date)));
+    const tomorrow = studentCalendar.filter(event => isTomorrow(new Date(event.date)));
+    setTodayEvents(today);
+    setTomorrowEvents(tomorrow);
+
   }, []);
 
   return (
@@ -88,7 +136,7 @@ export default function StudentDashboard({ user }: StudentDashboardProps) {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {studentCourses.map((course) => (
+                {studentCourses.slice(0, 5).map((course) => (
                   <TableRow key={course.id}>
                     <TableCell className="font-medium">{course.name}</TableCell>
                     <TableCell className="text-right">
@@ -100,7 +148,11 @@ export default function StudentDashboard({ user }: StudentDashboardProps) {
             </Table>
           </CardContent>
           <CardFooter>
-              <Button variant="outline" className="ml-auto">Ver Todas las Calificaciones <ArrowRight className="ml-2 h-4 w-4"/></Button>
+              <Button asChild variant="outline" className="ml-auto">
+                <Link href="/grades">
+                    Ver Todas las Calificaciones <ArrowRight className="ml-2 h-4 w-4"/>
+                </Link>
+              </Button>
           </CardFooter>
         </Card>
 
@@ -111,30 +163,11 @@ export default function StudentDashboard({ user }: StudentDashboardProps) {
                 <Calendar className="h-5 w-5 text-primary" />
                 Próximamente
                 </CardTitle>
-                <CardDescription>Tu horario para hoy.</CardDescription>
+                <CardDescription>Tu horario para hoy y mañana.</CardDescription>
             </CardHeader>
-            <CardContent>
-                <ul className="space-y-4">
-                {studentCalendar.map((event, index) => (
-                    <li key={event.id} className="flex items-start gap-4">
-                    <div
-                        className={`mt-1 flex h-8 w-8 items-center justify-center rounded-lg ${
-                        event.type === 'class' ? 'bg-primary/10' : 'bg-accent/10'
-                        }`}
-                    >
-                        {event.type === 'class' ? (
-                        <BookOpen className="h-4 w-4 text-primary" />
-                        ) : (
-                        <Calendar className="h-4 w-4 text-accent-foreground" />
-                        )}
-                    </div>
-                    <div>
-                        <p className="font-medium">{event.title}</p>
-                        <p className="text-sm text-muted-foreground">{event.time}</p>
-                    </div>
-                    </li>
-                ))}
-                </ul>
+            <CardContent className="space-y-6">
+               <EventList title="Hoy" events={todayEvents} />
+               <EventList title="Mañana" events={tomorrowEvents} />
             </CardContent>
             </Card>
             <Card>
@@ -160,7 +193,11 @@ export default function StudentDashboard({ user }: StudentDashboardProps) {
                 ))}
             </CardContent>
             <CardFooter>
-                <Button variant="secondary" className="w-full">Ir a Facturación</Button>
+                <Button asChild variant="secondary" className="w-full">
+                    <Link href="/finances">
+                        Ir a Facturación
+                    </Link>
+                </Button>
             </CardFooter>
             </Card>
         </div>
