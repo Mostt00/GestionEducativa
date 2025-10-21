@@ -40,16 +40,16 @@ function RoleSwitcher({ currentRole, setRole }: { currentRole: Role, setRole: Di
   return (
     <div className="flex items-center gap-2">
       <label htmlFor="role-switcher" className="text-sm font-medium text-muted-foreground">
-        View as:
+        Ver como:
       </label>
       <Select value={currentRole} onValueChange={(value) => setRole(value as Role)}>
         <SelectTrigger className="w-[180px]">
-          <SelectValue placeholder="Select a role" />
+          <SelectValue placeholder="Selecciona un rol" />
         </SelectTrigger>
         <SelectContent>
           {users.map((u) => (
             <SelectItem key={u.id} value={u.role}>
-              <span className="font-medium capitalize">{u.role}</span>
+              <span className="font-medium capitalize">{u.role === 'student' ? 'Estudiante' : u.role === 'teacher' ? 'Profesor' : u.role === 'admin' ? 'Admin' : 'Coordinador'}</span>
               <span className="text-muted-foreground"> ({u.name})</span>
             </SelectItem>
           ))}
@@ -84,16 +84,16 @@ function UserNav({ user }: { user: User }) {
         <DropdownMenuSeparator />
         <DropdownMenuItem>
           <UserIcon className="mr-2 h-4 w-4" />
-          <span>Profile</span>
+          <span>Perfil</span>
         </DropdownMenuItem>
         <DropdownMenuItem>
           <Settings className="mr-2 h-4 w-4" />
-          <span>Settings</span>
+          <span>Configuración</span>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem>
           <LogOut className="mr-2 h-4 w-4" />
-          <span>Log out</span>
+          <span>Cerrar sesión</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -103,16 +103,16 @@ function UserNav({ user }: { user: User }) {
 export function DashboardHeader({ user, setRole }: DashboardHeaderProps) {
   const getTitle = () => {
     switch(user.role) {
-      case 'student': return 'Student Dashboard';
-      case 'teacher': return 'Teacher Dashboard';
-      case 'admin': return 'Admin Dashboard';
-      case 'coordinator': return 'Coordinator Dashboard';
-      default: return 'Dashboard';
+      case 'student': return 'Panel de Estudiante';
+      case 'teacher': return 'Panel de Profesor';
+      case 'admin': return 'Panel de Administrador';
+      case 'coordinator': return 'Panel de Coordinador';
+      default: return 'Panel';
     }
   }
 
   return (
-    <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 px-4 backdrop-blur-sm sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center gap-4 border-b bg-background/80 px-4 backdrop-blur-sm sm:px-6 lg:px-8">
       <SidebarTrigger className="md:hidden" />
       <h1 className="hidden font-headline text-xl font-semibold md:block">
         {getTitle()}
@@ -123,7 +123,7 @@ export function DashboardHeader({ user, setRole }: DashboardHeaderProps) {
         </div>
         <Button variant="ghost" size="icon" className="rounded-full">
           <Bell className="h-5 w-5" />
-          <span className="sr-only">Toggle notifications</span>
+          <span className="sr-only">Ver notificaciones</span>
         </Button>
         <UserNav user={user} />
       </div>

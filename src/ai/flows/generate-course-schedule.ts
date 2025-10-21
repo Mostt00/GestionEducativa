@@ -1,11 +1,11 @@
 'use server';
 
 /**
- * @fileOverview An AI agent for generating course schedules based on teacher availability and predefined curricula.
+ * @fileOverview Un agente de IA para generar horarios de cursos basado en la disponibilidad del profesor y los currículos predefinidos.
  *
- * - generateCourseSchedule - A function that handles the course schedule generation process.
- * - GenerateCourseScheduleInput - The input type for the generateCourseSchedule function.
- * - GenerateCourseScheduleOutput - The return type for the generateCourseSchedule function.
+ * - generateCourseSchedule - Una función que maneja el proceso de generación de horarios de cursos.
+ * - GenerateCourseScheduleInput - El tipo de entrada para la función generateCourseSchedule.
+ * - GenerateCourseScheduleOutput - El tipo de retorno para la función generateCourseSchedule.
  */
 
 import {ai} from '@/ai/genkit';
@@ -15,19 +15,19 @@ const GenerateCourseScheduleInputSchema = z.object({
   teacherAvailability: z
     .string()
     .describe(
-      'The teacher availability, including days of the week and time slots. Example: Monday 9am-12pm, Wednesday 2pm-5pm'
+      'La disponibilidad del profesor, incluyendo días de la semana y franjas horarias. Ejemplo: Lunes 9am-12pm, Miércoles 2pm-5pm'
     ),
   predefinedCurricula: z
     .string()
     .describe(
-      'The predefined curricula for the course, including topics to cover and duration for each topic.'
+      'El currículo predefinido para el curso, incluyendo temas a cubrir y duración de cada tema.'
     ),
-  courseName: z.string().describe('The name of the course.'),
+  courseName: z.string().describe('El nombre del curso.'),
 });
 export type GenerateCourseScheduleInput = z.infer<typeof GenerateCourseScheduleInputSchema>;
 
 const GenerateCourseScheduleOutputSchema = z.object({
-  schedule: z.string().describe('The generated course schedule.'),
+  schedule: z.string().describe('El horario del curso generado.'),
 });
 export type GenerateCourseScheduleOutput = z.infer<typeof GenerateCourseScheduleOutputSchema>;
 
@@ -41,16 +41,16 @@ const prompt = ai.definePrompt({
   name: 'generateCourseSchedulePrompt',
   input: {schema: GenerateCourseScheduleInputSchema},
   output: {schema: GenerateCourseScheduleOutputSchema},
-  prompt: `You are an expert in generating course schedules for teachers based on their availability and the predefined curricula.
+  prompt: `Eres un experto en generar horarios de cursos para profesores basándose en su disponibilidad y los currículos predefinidos.
 
-  Generate a detailed course schedule, taking into account the teacher's availability and ensuring all topics in the predefined curricula are covered.
-  The course schedule should be well-structured and easy to follow.
+  Genera un horario de curso detallado, teniendo en cuenta la disponibilidad del profesor y asegurando que todos los temas del currículo predefinido estén cubiertos.
+  El horario del curso debe estar bien estructurado y ser fácil de seguir.
 
-  Teacher Availability: {{{teacherAvailability}}}
-  Predefined Curricula: {{{predefinedCurricula}}}
-  Course Name: {{{courseName}}}
-  \nOutput the schedule in plain text format.
-  Example:\nCourse: Math 101\nMonday 9:00 AM - 10:00 AM: Introduction to Algebra\nWednesday 2:00 PM - 3:00 PM: Solving Equations\nFriday 9:00 AM - 10:00 AM: Geometry Basics`,
+  Disponibilidad del Profesor: {{{teacherAvailability}}}
+  Currículo Predefinido: {{{predefinedCurricula}}}
+  Nombre del Curso: {{{courseName}}}
+  \nGenera el horario en formato de texto plano.
+  Ejemplo:\nCurso: Matemáticas 101\nLunes 9:00 AM - 10:00 AM: Introducción al Álgebra\nMiércoles 2:00 PM - 3:00 PM: Resolución de Ecuaciones\nViernes 9:00 AM - 10:00 AM: Fundamentos de Geometría`,
 });
 
 const generateCourseScheduleFlow = ai.defineFlow(

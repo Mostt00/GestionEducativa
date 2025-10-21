@@ -19,10 +19,10 @@ export default function CoordinatorDashboard({ user }: CoordinatorDashboardProps
     <div className="space-y-6">
       <div>
         <h2 className="font-headline text-2xl font-bold tracking-tight text-foreground">
-          Coordinator Workspace
+          Espacio de Trabajo del Coordinador
         </h2>
         <p className="text-muted-foreground">
-          Oversee curriculum and manage department resources.
+          Supervisa el plan de estudios y gestiona los recursos del departamento.
         </p>
       </div>
 
@@ -31,9 +31,9 @@ export default function CoordinatorDashboard({ user }: CoordinatorDashboardProps
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <BarChart3 className="h-5 w-5 text-primary" />
-              Department Performance
+              Rendimiento del Departamento
             </CardTitle>
-            <CardDescription>Course distribution by subject.</CardDescription>
+            <CardDescription>Distribución de cursos por materia.</CardDescription>
           </CardHeader>
           <CardContent>
             <CourseDistributionChart />
@@ -45,15 +45,15 @@ export default function CoordinatorDashboard({ user }: CoordinatorDashboardProps
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <BookOpen className="h-5 w-5 text-primary" />
-                Curriculum Management
+                Gestión de Currículo
               </CardTitle>
               <CardDescription>
-                Review and update course curricula.
+                Revisa y actualiza los planes de estudio de los cursos.
               </CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-2">
-                <Button>Review Curricula</Button>
-                <Button variant="secondary"><PlusCircle className="mr-2 h-4 w-4"/>Propose New Course</Button>
+                <Button>Revisar Currículos</Button>
+                <Button variant="secondary"><PlusCircle className="mr-2 h-4 w-4"/>Proponer Nuevo Curso</Button>
             </CardContent>
           </Card>
           
@@ -61,14 +61,14 @@ export default function CoordinatorDashboard({ user }: CoordinatorDashboardProps
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Users className="h-5 w-5 text-primary" />
-                Teacher Assignments
+                Asignaciones de Profesores
               </CardTitle>
                <CardDescription>
-                Assign teachers to courses for the upcoming semester.
+                Asigna profesores a los cursos para el próximo semestre.
               </CardDescription>
             </CardHeader>
             <CardContent>
-                <Button className="w-full">Manage Assignments</Button>
+                <Button className="w-full">Gestionar Asignaciones</Button>
             </CardContent>
           </Card>
         </div>

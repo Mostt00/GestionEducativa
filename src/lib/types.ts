@@ -28,6 +28,6 @@ export type Finance = {
   id: string;
   description: string;
   amount: number;
-  status: 'Paid' | 'Due' | 'Overdue';
+  status: 'Pagado' | 'Pendiente' | 'Vencido';
   dueDate: string;
 };

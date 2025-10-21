@@ -18,9 +18,9 @@ interface TeacherDashboardProps {
 
 const getGreeting = () => {
     const hour = new Date().getHours();
-    if (hour < 12) return 'Good morning';
-    if (hour < 18) return 'Good afternoon';
-    return 'Good evening';
+    if (hour < 12) return 'Buenos días';
+    if (hour < 18) return 'Buenas tardes';
+    return 'Buenas noches';
 };
 
 export default function TeacherDashboard({ user }: TeacherDashboardProps) {
@@ -28,10 +28,10 @@ export default function TeacherDashboard({ user }: TeacherDashboardProps) {
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="lg:col-span-3">
             <h2 className="font-headline text-2xl font-bold tracking-tight text-foreground">
-                {getGreeting()}, {user.name}!
+                ¡{getGreeting()}, {user.name}!
             </h2>
             <p className="text-muted-foreground">
-                Ready to inspire some students today?
+                ¿Listo para inspirar a algunos estudiantes hoy?
             </p>
         </div>
 
@@ -39,10 +39,10 @@ export default function TeacherDashboard({ user }: TeacherDashboardProps) {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Bot className="h-5 w-5 text-primary" />
-            AI Schedule Generator
+            Generador de Horarios con IA
           </CardTitle>
           <CardDescription>
-            Automatically generate a course schedule based on your availability and curriculum.
+            Genera automáticamente un horario de curso basado en tu disponibilidad y el plan de estudios.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -55,7 +55,7 @@ export default function TeacherDashboard({ user }: TeacherDashboardProps) {
             <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                     <BookOpen className="h-5 w-5 text-primary" />
-                    My Courses
+                    Mis Cursos
                 </CardTitle>
             </CardHeader>
             <CardContent>
@@ -63,13 +63,13 @@ export default function TeacherDashboard({ user }: TeacherDashboardProps) {
                 {teacherCourses.map(course => (
                     <li key={course.id} className="flex items-center justify-between">
                         <span className="font-medium">{course.name}</span>
-                        <Button variant="ghost" size="sm">Manage</Button>
+                        <Button variant="ghost" size="sm">Gestionar</Button>
                     </li>
                 ))}
                 </ul>
             </CardContent>
             <CardFooter>
-                 <Button variant="outline" className="ml-auto w-full">View All Courses <ArrowRight className="ml-2 h-4 w-4"/></Button>
+                 <Button variant="outline" className="ml-auto w-full">Ver Todos los Cursos <ArrowRight className="ml-2 h-4 w-4"/></Button>
             </CardFooter>
         </Card>
 
@@ -77,14 +77,14 @@ export default function TeacherDashboard({ user }: TeacherDashboardProps) {
             <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                     <GraduationCap className="h-5 w-5 text-primary" />
-                    Gradebook
+                    Libro de Calificaciones
                 </CardTitle>
                 <CardDescription>
-                    Manage student grades for your courses.
+                    Gestiona las calificaciones de los estudiantes para tus cursos.
                 </CardDescription>
             </CardHeader>
             <CardContent>
-                <Button className="w-full">Open Gradebook</Button>
+                <Button className="w-full">Abrir Libro de Calificaciones</Button>
             </CardContent>
         </Card>
       </div>

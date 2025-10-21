@@ -16,19 +16,19 @@ interface AdminDashboardProps {
 
 export default function AdminDashboard({ user }: AdminDashboardProps) {
   const stats = [
-    { name: 'Total Students', value: '1,254', icon: Users },
-    { name: 'Total Teachers', value: '87', icon: Users },
-    { name: 'Total Courses', value: '231', icon: BookOpen },
+    { name: 'Total de Estudiantes', value: '1,254', icon: Users },
+    { name: 'Total de Profesores', value: '87', icon: Users },
+    { name: 'Total de Cursos', value: '231', icon: BookOpen },
   ];
 
   return (
     <div className="space-y-6">
       <div>
         <h2 className="font-headline text-2xl font-bold tracking-tight text-foreground">
-          Administrator Control Panel
+          Panel de Control del Administrador
         </h2>
         <p className="text-muted-foreground">
-          Manage and monitor the entire educational system from here.
+          Gestiona y monitorea todo el sistema educativo desde aquí.
         </p>
       </div>
 
@@ -51,9 +51,9 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Briefcase className="h-5 w-5 text-primary" />
-              System Overview
+              Resumen del Sistema
             </CardTitle>
-            <CardDescription>User distribution across roles.</CardDescription>
+            <CardDescription>Distribución de usuarios por roles.</CardDescription>
           </CardHeader>
           <CardContent>
             <UserRoleChart />
@@ -62,21 +62,21 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
 
         <Card className="lg:col-span-2">
           <CardHeader>
-            <CardTitle>Quick Actions</CardTitle>
-            <CardDescription>Perform common administrative tasks.</CardDescription>
+            <CardTitle>Acciones Rápidas</CardTitle>
+            <CardDescription>Realiza tareas administrativas comunes.</CardDescription>
           </CardHeader>
           <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1">
             <Button>
               <Users className="mr-2 h-4 w-4" />
-              Manage Users
+              Gestionar Usuarios
             </Button>
             <Button>
               <BookOpen className="mr-2 h-4 w-4" />
-              Manage Courses
+              Gestionar Cursos
             </Button>
             <Button variant="secondary">
               <PlusCircle className="mr-2 h-4 w-4" />
-              Add New Announcement
+              Añadir Nuevo Anuncio
             </Button>
           </CardContent>
         </Card>

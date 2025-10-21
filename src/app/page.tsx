@@ -25,7 +25,7 @@ export default function Home() {
       case 'coordinator':
         return <CoordinatorDashboard user={user} />;
       default:
-        return <p>Dashboard not found for this role.</p>;
+        return <p>Panel no encontrado para este rol.</p>;
     }
   };
 

@@ -8,26 +8,26 @@ import {
 } from '@/components/ui/chart';
 
 const userRoleData = [
-  { role: 'Students', count: 1254, fill: 'var(--color-chart-1)' },
-  { role: 'Teachers', count: 87, fill: 'var(--color-chart-2)' },
+  { role: 'Estudiantes', count: 1254, fill: 'var(--color-chart-1)' },
+  { role: 'Profesores', count: 87, fill: 'var(--color-chart-2)' },
   { role: 'Admins', count: 12, fill: 'var(--color-chart-3)' },
-  { role: 'Coordinators', count: 23, fill: 'var(--color-chart-4)' },
+  { role: 'Coordinadores', count: 23, fill: 'var(--color-chart-4)' },
 ];
 
 const courseData = [
-    { subject: 'Science', courses: 45, fill: 'var(--color-chart-1)' },
-    { subject: 'Math', courses: 38, fill: 'var(--color-chart-2)' },
-    { subject: 'History', courses: 32, fill: 'var(--color-chart-3)' },
-    { subject: 'Literature', courses: 28, fill: 'var(--color-chart-4)' },
-    { subject: 'Arts', courses: 22, fill: 'var(--color-chart-5)' },
+    { subject: 'Ciencia', courses: 45, fill: 'var(--color-chart-1)' },
+    { subject: 'Mates', courses: 38, fill: 'var(--color-chart-2)' },
+    { subject: 'Historia', courses: 32, fill: 'var(--color-chart-3)' },
+    { subject: 'Literatura', courses: 28, fill: 'var(--color-chart-4)' },
+    { subject: 'Artes', courses: 22, fill: 'var(--color-chart-5)' },
 ];
 
 const chartConfig = {
   count: {
-    label: 'User Count',
+    label: 'Nº de Usuarios',
   },
   courses: {
-    label: 'Course Count',
+    label: 'Nº de Cursos',
   }
 };
 

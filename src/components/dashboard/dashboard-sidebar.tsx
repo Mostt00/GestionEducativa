@@ -32,40 +32,40 @@ interface DashboardSidebarProps {
 
 const getNavItemsByRole = (role: User['role']) => {
   const commonItems = [
-    { href: '#', label: 'Dashboard', icon: LayoutDashboard },
-    { href: '#', label: 'Calendar', icon: Calendar },
-    { href: '#', label: 'Settings', icon: Settings },
+    { href: '#', label: 'Panel', icon: LayoutDashboard },
+    { href: '#', label: 'Calendario', icon: Calendar },
+    { href: '#', label: 'Configuración', icon: Settings },
   ];
 
   switch (role) {
     case 'student':
       return [
         ...commonItems.slice(0, 1),
-        { href: '#', label: 'Courses', icon: BookOpen },
-        { href: '#', label: 'Grades', icon: GraduationCap },
-        { href: '#', label: 'Finances', icon: CreditCard },
+        { href: '#', label: 'Cursos', icon: BookOpen },
+        { href: '#', label: 'Calificaciones', icon: GraduationCap },
+        { href: '#', label: 'Finanzas', icon: CreditCard },
         ...commonItems.slice(1),
       ];
     case 'teacher':
       return [
         ...commonItems.slice(0, 1),
-        { href: '#', label: 'Courses', icon: BookOpen },
-        { href: '#', label: 'Gradebook', icon: GraduationCap },
+        { href: '#', label: 'Cursos', icon: BookOpen },
+        { href: '#', label: 'Libro de Calificaciones', icon: GraduationCap },
         ...commonItems.slice(1),
       ];
     case 'admin':
       return [
         ...commonItems.slice(0, 1),
-        { href: '#', label: 'User Management', icon: Users },
-        { href: '#', label: 'Course Management', icon: BookOpen },
-        { href: '#', label: 'System Analytics', icon: Briefcase },
+        { href: '#', label: 'Gestión de Usuarios', icon: Users },
+        { href: '#', label: 'Gestión de Cursos', icon: BookOpen },
+        { href: '#', label: 'Analíticas del Sistema', icon: Briefcase },
         ...commonItems.slice(1),
       ];
     case 'coordinator':
       return [
         ...commonItems.slice(0, 1),
-        { href: '#', label: 'Curriculum', icon: BookOpen },
-        { href: '#', label: 'Teacher Assignments', icon: Users },
+        { href: '#', label: 'Currículo', icon: BookOpen },
+        { href: '#', label: 'Asignaciones de Profesores', icon: Users },
         ...commonItems.slice(1),
       ];
     default:
@@ -92,7 +92,7 @@ export function DashboardSidebar({ user }: DashboardSidebarProps) {
             <SidebarMenuItem key={item.label}>
               <SidebarMenuButton
                 href={item.href}
-                isActive={item.label === 'Dashboard'}
+                isActive={item.label === 'Panel'}
                 tooltip={{ children: item.label }}
               >
                 <item.icon />
@@ -107,7 +107,7 @@ export function DashboardSidebar({ user }: DashboardSidebarProps) {
           <SidebarMenuItem>
              <SidebarMenuButton href="#">
                <LogOut />
-               {state === 'expanded' && <span>Logout</span>}
+               {state === 'expanded' && <span>Cerrar Sesión</span>}
              </SidebarMenuButton>
            </SidebarMenuItem>
            {state === 'expanded' && <SidebarMenuItem>

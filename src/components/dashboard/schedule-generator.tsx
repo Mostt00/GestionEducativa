@@ -27,8 +27,8 @@ import { Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 const formSchema = z.object({
-  courseName: z.string().min(1, 'Please select a course.'),
-  teacherAvailability: z.string().min(10, 'Please enter your availability.'),
+  courseName: z.string().min(1, 'Por favor, selecciona un curso.'),
+  teacherAvailability: z.string().min(10, 'Por favor, introduce tu disponibilidad.'),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -42,7 +42,7 @@ export function ScheduleGenerator() {
     resolver: zodResolver(formSchema),
     defaultValues: {
       courseName: '',
-      teacherAvailability: 'Mon 9am-12pm, Wed 2pm-5pm, Fri 9am-11am',
+      teacherAvailability: 'Lun 9am-12pm, Mie 2pm-5pm, Vie 9am-11am',
     },
   });
 
@@ -59,8 +59,8 @@ export function ScheduleGenerator() {
       console.error(e);
       toast({
         variant: 'destructive',
-        title: 'Error generating schedule',
-        description: 'An unexpected error occurred. Please try again.',
+        title: 'Error al generar el horario',
+        description: 'Ocurrió un error inesperado. Por favor, inténtalo de nuevo.',
       });
     } finally {
       setIsLoading(false);
@@ -76,11 +76,11 @@ export function ScheduleGenerator() {
             name="courseName"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Course</FormLabel>
+                <FormLabel>Curso</FormLabel>
                 <Select onValueChange={field.onChange} defaultValue={field.value}>
                   <FormControl>
                     <SelectTrigger>
-                      <SelectValue placeholder="Select a course to schedule" />
+                      <SelectValue placeholder="Selecciona un curso para programar" />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
@@ -101,9 +101,9 @@ export function ScheduleGenerator() {
             name="teacherAvailability"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Your Availability</FormLabel>
+                <FormLabel>Tu Disponibilidad</FormLabel>
                 <FormControl>
-                  <Textarea placeholder="e.g., Monday 9am-12pm, Wednesday 2pm-5pm" {...field} />
+                  <Textarea placeholder="ej. Lunes 9am-12pm, Miércoles 2pm-5pm" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -111,13 +111,13 @@ export function ScheduleGenerator() {
           />
           <Button type="submit" disabled={isLoading}>
             {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Generate Schedule
+            Generar Horario
           </Button>
         </form>
       </Form>
       {(isLoading || generatedSchedule) && (
         <div className="mt-6 rounded-lg border bg-muted/50 p-4">
-          <h3 className="mb-2 font-semibold">Generated Schedule</h3>
+          <h3 className="mb-2 font-semibold">Horario Generado</h3>
           {isLoading ? (
             <div className="space-y-2">
                 <div className="h-4 w-3/4 animate-pulse rounded bg-muted-foreground/20"></div>

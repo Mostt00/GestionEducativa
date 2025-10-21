@@ -18,23 +18,23 @@ export const studentCourses: Course[] = [
 ];
 
 export const teacherCourses: Course[] = [
-  { id: 'c2', name: 'Modern Physics', subject: 'Science' },
-  { id: 'c5', name: 'Quantum Mechanics', subject: 'Science' },
+  { id: 'c2', name: 'Física Moderna', subject: 'Ciencia' },
+  { id: 'c5', name: 'Mecánica Cuántica', subject: 'Ciencia' },
 ];
 
 export const studentCalendar: CalendarEvent[] = [
-  { id: 'e1', title: 'Modern Physics Lecture', time: '10:00 AM - 11:30 AM', type: 'class' },
-  { id: 'e2', title: 'Calculus Assignment Due', time: '11:59 PM', type: 'deadline' },
-  { id: 'e3', title: 'History Study Group', time: '4:00 PM - 5:00 PM', type: 'event' },
+  { id: 'e1', title: 'Clase de Física Moderna', time: '10:00 AM - 11:30 AM', type: 'class' },
+  { id: 'e2', title: 'Entrega tarea de Cálculo', time: '11:59 PM', type: 'deadline' },
+  { id: 'e3', title: 'Grupo de estudio de Historia', time: '4:00 PM - 5:00 PM', type: 'event' },
 ];
 
 export const studentFinances: Finance[] = [
-    { id: 'f1', description: 'Fall Semester Tuition', amount: 5500, status: 'Paid', dueDate: '2024-08-01' },
-    { id: 'f2', description: 'Lab Fee - Physics', amount: 150, status: 'Due', dueDate: '2024-09-15' },
-    { id: 'f3', description: 'Library Fine', amount: 25, status: 'Overdue', dueDate: '2024-09-01' },
+    { id: 'f1', description: 'Matrícula Semestre de Otoño', amount: 5500, status: 'Pagado', dueDate: '2024-08-01' },
+    { id: 'f2', description: 'Tasa de Laboratorio - Física', amount: 150, status: 'Pendiente', dueDate: '2024-09-15' },
+    { id: 'f3', description: 'Multa de Biblioteca', amount: 25, status: 'Vencido', dueDate: '2024-09-01' },
 ];
 
 export const predefinedCurricula = {
-  'Modern Physics': '1. Introduction to Relativity (4 hours)\n2. Basics of Quantum Mechanics (6 hours)\n3. Atomic Structures (5 hours)\n4. Nuclear Physics (5 hours)',
-  'Quantum Mechanics': '1. The Wave Function (6 hours)\n2. The Schrödinger Equation (8 hours)\n3. Quantum Tunneling (4 hours)\n4. Spin and Angular Momentum (6 hours)',
+  'Física Moderna': '1. Introducción a la Relatividad (4 horas)\n2. Fundamentos de Mecánica Cuántica (6 horas)\n3. Estructuras Atómicas (5 horas)\n4. Física Nuclear (5 horas)',
+  'Mecánica Cuántica': '1. La Función de Onda (6 horas)\n2. La Ecuación de Schrödinger (8 horas)\n3. Tunelización Cuántica (4 horas)\n4. Espín y Momento Angular (6 horas)',
 };

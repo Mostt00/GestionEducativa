@@ -42,11 +42,11 @@ const getGreeting = () => {
   return 'Buenas noches';
 };
 
-const getStatusColor = (status: 'Paid' | 'Due' | 'Overdue') => {
+const getStatusColor = (status: 'Pagado' | 'Pendiente' | 'Vencido') => {
     switch (status) {
-        case 'Paid': return 'bg-green-500/20 text-green-700 dark:bg-green-500/10 dark:text-green-400 border-green-500/30';
-        case 'Due': return 'bg-yellow-500/20 text-yellow-700 dark:bg-yellow-500/10 dark:text-yellow-400 border-yellow-500/30';
-        case 'Overdue': return 'bg-red-500/20 text-red-700 dark:bg-red-500/10 dark:text-red-400 border-red-500/30';
+        case 'Pagado': return 'bg-green-500/20 text-green-700 dark:bg-green-500/10 dark:text-green-400 border-green-500/30';
+        case 'Pendiente': return 'bg-yellow-500/20 text-yellow-700 dark:bg-yellow-500/10 dark:text-yellow-400 border-yellow-500/30';
+        case 'Vencido': return 'bg-red-500/20 text-red-700 dark:bg-red-500/10 dark:text-red-400 border-red-500/30';
     }
 }
 
@@ -55,7 +55,7 @@ export default function StudentDashboard({ user }: StudentDashboardProps) {
     <div className="flex flex-col gap-6">
       <div>
         <h2 className="font-headline text-2xl font-bold tracking-tight text-foreground">
-          {getGreeting()}, {user.name.split(' ')[0]}!
+          ¡{getGreeting()}, {user.name.split(' ')[0]}!
         </h2>
         <p className="text-muted-foreground">
           Aquí está tu resumen académico de hoy.
@@ -97,7 +97,7 @@ export default function StudentDashboard({ user }: StudentDashboardProps) {
           </CardFooter>
         </Card>
 
-        <div className="space-y-6">
+        <div className="flex flex-col gap-6">
             <Card>
             <CardHeader>
                 <CardTitle className="flex items-center gap-2">
