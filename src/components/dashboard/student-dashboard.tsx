@@ -52,8 +52,8 @@ const getStatusColor = (status: 'Paid' | 'Due' | 'Overdue') => {
 
 export default function StudentDashboard({ user }: StudentDashboardProps) {
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-      <div className="lg:col-span-3">
+    <div className="flex flex-col gap-6">
+      <div>
         <h2 className="font-headline text-2xl font-bold tracking-tight text-foreground">
           {getGreeting()}, {user.name.split(' ')[0]}!
         </h2>
@@ -61,107 +61,103 @@ export default function StudentDashboard({ user }: StudentDashboardProps) {
           Aquí está tu resumen académico de hoy.
         </p>
       </div>
-
-      <Card className="lg:col-span-2">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <BookOpen className="h-5 w-5 text-primary" />
-            Mis Cursos
-          </CardTitle>
-          <CardDescription>
-            Tus cursos actuales y sus calificaciones.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Nombre del curso</TableHead>
-                <TableHead>Materia</TableHead>
-                <TableHead className="text-right">Calificación</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {studentCourses.map((course) => (
-                <TableRow key={course.id}>
-                  <TableCell className="font-medium">{course.name}</TableCell>
-                  <TableCell>{course.subject}</TableCell>
-                  <TableCell className="text-right">
-                    {course.grade}
-                  </TableCell>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <BookOpen className="h-5 w-5 text-primary" />
+              Mis Cursos
+            </CardTitle>
+            <CardDescription>
+              Tus cursos actuales y sus calificaciones.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Nombre del curso</TableHead>
+                  <TableHead className="text-right">Calificación</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </CardContent>
-        <CardFooter>
-            <Button variant="outline" className="ml-auto">Ver Todas las Calificaciones <ArrowRight className="ml-2 h-4 w-4"/></Button>
-        </CardFooter>
-      </Card>
+              </TableHeader>
+              <TableBody>
+                {studentCourses.map((course) => (
+                  <TableRow key={course.id}>
+                    <TableCell className="font-medium">{course.name}</TableCell>
+                    <TableCell className="text-right">
+                      {course.grade}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+          <CardFooter>
+              <Button variant="outline" className="ml-auto">Ver Todas las Calificaciones <ArrowRight className="ml-2 h-4 w-4"/></Button>
+          </CardFooter>
+        </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Calendar className="h-5 w-5 text-primary" />
-            Próximamente
-          </CardTitle>
-          <CardDescription>Tu horario para hoy.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <ul className="space-y-4">
-            {studentCalendar.map((event, index) => (
-              <li key={event.id} className="flex items-start gap-4">
-                <div
-                  className={`mt-1 flex h-8 w-8 items-center justify-center rounded-lg ${
-                    event.type === 'class' ? 'bg-primary/10' : 'bg-accent/10'
-                  }`}
-                >
-                  {event.type === 'class' ? (
-                    <BookOpen className="h-4 w-4 text-primary" />
-                  ) : (
-                    <Calendar className="h-4 w-4 text-accent-foreground" />
-                  )}
-                </div>
-                <div>
-                  <p className="font-medium">{event.title}</p>
-                  <p className="text-sm text-muted-foreground">{event.time}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </CardContent>
-      </Card>
-      
-      <Card className="lg:col-span-3">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <CreditCard className="h-5 w-5 text-primary" />
-            Finanzas
-          </CardTitle>
-          <CardDescription>El saldo de tu cuenta y tus pagos.</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {studentFinances.map((item) => (
-            <div key={item.id} className="flex flex-col justify-between rounded-lg border p-4">
-                <div className="flex justify-between items-center">
-                    <div>
-                        <p className="font-medium">{item.description}</p>
-                        <p className="text-sm text-muted-foreground">
-                            ${item.amount.toFixed(2)}
-                        </p>
+        <div className="space-y-6">
+            <Card>
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                <Calendar className="h-5 w-5 text-primary" />
+                Próximamente
+                </CardTitle>
+                <CardDescription>Tu horario para hoy.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <ul className="space-y-4">
+                {studentCalendar.map((event, index) => (
+                    <li key={event.id} className="flex items-start gap-4">
+                    <div
+                        className={`mt-1 flex h-8 w-8 items-center justify-center rounded-lg ${
+                        event.type === 'class' ? 'bg-primary/10' : 'bg-accent/10'
+                        }`}
+                    >
+                        {event.type === 'class' ? (
+                        <BookOpen className="h-4 w-4 text-primary" />
+                        ) : (
+                        <Calendar className="h-4 w-4 text-accent-foreground" />
+                        )}
                     </div>
-                    <Badge className={getStatusColor(item.status)} variant="outline">{item.status}</Badge>
+                    <div>
+                        <p className="font-medium">{event.title}</p>
+                        <p className="text-sm text-muted-foreground">{event.time}</p>
+                    </div>
+                    </li>
+                ))}
+                </ul>
+            </CardContent>
+            </Card>
+            <Card>
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                <CreditCard className="h-5 w-5 text-primary" />
+                Finanzas
+                </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                {studentFinances.slice(0, 2).map((item) => (
+                <div key={item.id} className="flex flex-col justify-between">
+                    <div className="flex justify-between items-center">
+                        <div>
+                            <p className="font-medium">{item.description}</p>
+                            <p className="text-sm text-muted-foreground">
+                                ${item.amount.toFixed(2)}
+                            </p>
+                        </div>
+                        <Badge className={getStatusColor(item.status)} variant="outline">{item.status}</Badge>
+                    </div>
                 </div>
-            </div>
-          ))}
-          </div>
-          <div className="flex justify-end pt-4">
-            <Button variant="secondary">Ir a Facturación</Button>
-          </div>
-        </CardContent>
-      </Card>
-
+                ))}
+            </CardContent>
+            <CardFooter>
+                <Button variant="secondary" className="w-full">Ir a Facturación</Button>
+            </CardFooter>
+            </Card>
+        </div>
+      </div>
     </div>
   );
 }
