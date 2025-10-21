@@ -5,6 +5,7 @@ import { Check, Laptop, Moon, Sun, Mail, Phone, User, Save } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import type { User as UserType } from "@/lib/types"
+import { users } from "@/lib/data" // Import users to get a default for now
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -19,12 +20,10 @@ import { Label } from "@/components/ui/label"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { PlaceHolderImages } from "@/lib/placeholder-images"
 
-interface SettingsPageProps {
-  user: UserType
-}
-
-export default function SettingsPage({ user }: SettingsPageProps) {
+export default function SettingsPage() {
   const { theme, setTheme } = useTheme()
+  // This is a temporary fix. In a real app, you'd get the user from a context or auth hook.
+  const user = users.find(u => u.role === 'student') as UserType;
   const avatar = PlaceHolderImages.find((img) => img.id === user.avatarId);
 
   const themes = [

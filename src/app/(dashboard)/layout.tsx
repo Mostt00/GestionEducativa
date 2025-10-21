@@ -13,15 +13,10 @@ export default function AppLayout({
 }) {
   const [role, setRole] = useState<Role>('student');
   const user = users.find((u) => u.role === role) as User;
-  const [events, setEvents] = useState<CalendarEvent[]>(studentCalendar);
-
-  // This is a workaround to pass props to children
-  const childrenWithProps = React.Children.map(children, child => {
-    if (React.isValidElement(child)) {
-      return React.cloneElement(child as React.ReactElement<any>, { events, setEvents, user });
-    }
-    return child;
-  });
+  
+  // The props passing via cloneElement is removed as it's not reliable.
+  // Child pages that need user data will get it from the context or another state management solution.
+  // For now, the user object is passed directly to components that need it, like DashboardLayout.
 
   return (
     <ThemeProvider
@@ -31,7 +26,7 @@ export default function AppLayout({
       disableTransitionOnChange
     >
       <DashboardLayout user={user} setRole={setRole}>
-        {childrenWithProps}
+        {children}
       </DashboardLayout>
     </ThemeProvider>
   );
