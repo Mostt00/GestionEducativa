@@ -1,0 +1,129 @@
+'use client';
+
+import {
+  BookOpen,
+  Briefcase,
+  Calendar,
+  CreditCard,
+  GraduationCap,
+  LayoutDashboard,
+  LogOut,
+  Settings,
+  Shield,
+  Users,
+} from 'lucide-react';
+import type { User } from '@/lib/types';
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
+  SidebarFooter,
+} from '@/components/ui/sidebar';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
+
+interface DashboardSidebarProps {
+  user: User;
+}
+
+const getNavItemsByRole = (role: User['role']) => {
+  const commonItems = [
+    { href: '#', label: 'Dashboard', icon: LayoutDashboard },
+    { href: '#', label: 'Calendar', icon: Calendar },
+    { href: '#', label: 'Settings', icon: Settings },
+  ];
+
+  switch (role) {
+    case 'student':
+      return [
+        ...commonItems.slice(0, 1),
+        { href: '#', label: 'Courses', icon: BookOpen },
+        { href: '#', label: 'Grades', icon: GraduationCap },
+        { href: '#', label: 'Finances', icon: CreditCard },
+        ...commonItems.slice(1),
+      ];
+    case 'teacher':
+      return [
+        ...commonItems.slice(0, 1),
+        { href: '#', label: 'Courses', icon: BookOpen },
+        { href: '#', label: 'Gradebook', icon: GraduationCap },
+        ...commonItems.slice(1),
+      ];
+    case 'admin':
+      return [
+        ...commonItems.slice(0, 1),
+        { href: '#', label: 'User Management', icon: Users },
+        { href: '#', label: 'Course Management', icon: BookOpen },
+        { href: '#', label: 'System Analytics', icon: Briefcase },
+        ...commonItems.slice(1),
+      ];
+    case 'coordinator':
+      return [
+        ...commonItems.slice(0, 1),
+        { href: '#', label: 'Curriculum', icon: BookOpen },
+        { href: '#', label: 'Teacher Assignments', icon: Users },
+        ...commonItems.slice(1),
+      ];
+    default:
+      return commonItems;
+  }
+};
+
+export function DashboardSidebar({ user }: DashboardSidebarProps) {
+  const navItems = getNavItemsByRole(user.role);
+  const avatar = PlaceHolderImages.find((img) => img.id === user.avatarId);
+
+  return (
+    <Sidebar>
+      <SidebarHeader>
+        <div className="flex items-center gap-3 p-2">
+          <Shield className="h-8 w-8 text-primary" />
+          <span className="font-headline text-xl font-semibold">Campus Hub</span>
+        </div>
+      </SidebarHeader>
+      <SidebarContent>
+        <SidebarMenu>
+          {navItems.map((item) => (
+            <SidebarMenuItem key={item.label}>
+              <SidebarMenuButton
+                href={item.href}
+                isActive={item.label === 'Dashboard'}
+                tooltip={{ children: item.label }}
+              >
+                <item.icon />
+                <span>{item.label}</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          ))}
+        </SidebarMenu>
+      </SidebarContent>
+      <SidebarFooter>
+         <SidebarMenu>
+          <SidebarMenuItem>
+             <SidebarMenuButton href="#">
+               <LogOut />
+               <span>Logout</span>
+             </SidebarMenuButton>
+           </SidebarMenuItem>
+           <SidebarMenuItem>
+            <div className="w-full p-2">
+              <div className="flex items-center gap-3 rounded-lg bg-muted p-2">
+                <Avatar className="h-10 w-10">
+                   <AvatarImage src={avatar?.imageUrl} alt={user.name} />
+                   <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                </Avatar>
+                <div className="overflow-hidden">
+                  <p className="truncate font-semibold">{user.name}</p>
+                  <p className="truncate text-xs text-muted-foreground">{user.email}</p>
+                </div>
+              </div>
+            </div>
+          </SidebarMenuItem>
+         </SidebarMenu>
+      </SidebarFooter>
+    </Sidebar>
+  );
+}
