@@ -21,6 +21,7 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
   SidebarFooter,
+  useSidebar,
 } from '@/components/ui/sidebar';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
@@ -75,13 +76,14 @@ const getNavItemsByRole = (role: User['role']) => {
 export function DashboardSidebar({ user }: DashboardSidebarProps) {
   const navItems = getNavItemsByRole(user.role);
   const avatar = PlaceHolderImages.find((img) => img.id === user.avatarId);
+  const { state } = useSidebar();
 
   return (
-    <Sidebar>
+    <Sidebar collapsible="icon">
       <SidebarHeader>
         <div className="flex items-center gap-3 p-2">
           <Shield className="h-8 w-8 text-primary" />
-          <span className="font-headline text-xl font-semibold">Campus Hub</span>
+          {state === 'expanded' && <span className="font-headline text-xl font-semibold">Campus Hub</span>}
         </div>
       </SidebarHeader>
       <SidebarContent>
@@ -94,7 +96,7 @@ export function DashboardSidebar({ user }: DashboardSidebarProps) {
                 tooltip={{ children: item.label }}
               >
                 <item.icon />
-                <span>{item.label}</span>
+                {state === 'expanded' && <span>{item.label}</span>}
               </SidebarMenuButton>
             </SidebarMenuItem>
           ))}
@@ -105,10 +107,10 @@ export function DashboardSidebar({ user }: DashboardSidebarProps) {
           <SidebarMenuItem>
              <SidebarMenuButton href="#">
                <LogOut />
-               <span>Logout</span>
+               {state === 'expanded' && <span>Logout</span>}
              </SidebarMenuButton>
            </SidebarMenuItem>
-           <SidebarMenuItem>
+           {state === 'expanded' && <SidebarMenuItem>
             <div className="w-full p-2">
               <div className="flex items-center gap-3 rounded-lg bg-muted p-2">
                 <Avatar className="h-10 w-10">
@@ -121,7 +123,7 @@ export function DashboardSidebar({ user }: DashboardSidebarProps) {
                 </div>
               </div>
             </div>
-          </SidebarMenuItem>
+          </SidebarMenuItem>}
          </SidebarMenu>
       </SidebarFooter>
     </Sidebar>
