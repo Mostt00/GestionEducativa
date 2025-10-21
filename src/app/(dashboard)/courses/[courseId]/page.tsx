@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useParams, notFound } from 'next/navigation';
+import { useParams, notFound, useRouter } from 'next/navigation';
 import { studentCourses, users } from '@/lib/data';
 import type { Course, Assignment, Role } from '@/lib/types';
 import {
@@ -26,6 +26,7 @@ import Link from 'next/link';
 
 export default function CourseDetailPage() {
   const params = useParams();
+  const router = useRouter();
   const courseId = params.courseId as string;
   const [course, setCourse] = useState<Course | null>(null);
   const [userRole, setUserRole] = useState<Role>('student');
@@ -65,11 +66,9 @@ export default function CourseDetailPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-4">
-        <Button variant="outline" size="icon" asChild>
-          <Link href="/courses">
+        <Button variant="outline" size="icon" onClick={() => router.back()}>
             <ArrowLeft className="h-4 w-4" />
-            <span className="sr-only">Volver a Cursos</span>
-          </Link>
+            <span className="sr-only">Volver</span>
         </Button>
         <div>
           <h1 className="font-headline text-2xl font-bold tracking-tight text-foreground">
