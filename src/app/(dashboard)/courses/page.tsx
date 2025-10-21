@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { studentCourses } from '@/lib/data';
 import {
@@ -49,8 +50,10 @@ export default function CoursesPage() {
                   </TableCell>
                   <TableCell>{course.grade}</TableCell>
                   <TableCell className="text-right">
-                    <Button variant="ghost" size="sm">
-                      Ver Detalles <ArrowRight className="ml-2 h-4 w-4" />
+                    <Button asChild variant="ghost" size="sm">
+                      <Link href={`/courses/${course.id}`}>
+                        Ver Detalles <ArrowRight className="ml-2 h-4 w-4" />
+                      </Link>
                     </Button>
                   </TableCell>
                 </TableRow>

@@ -1,4 +1,4 @@
-import type { User, Role, Course, CalendarEvent, Finance } from './types';
+import type { User, Course, CalendarEvent, Finance } from './types';
 
 export const users: User[] = [
   { id: '1', name: 'Brayan Arley Arias Santiago', email: 'brayan@school.com', avatarId: 'student-avatar', role: 'student' },
@@ -7,10 +7,43 @@ export const users: User[] = [
   { id: '4', name: 'Diana Miller', email: 'diana@school.com', avatarId: 'coordinator-avatar', role: 'coordinator' },
 ];
 
+const courseAssignments = {
+  c2: [
+    {
+      id: 'corte1',
+      name: 'Corte 1 (30%)',
+      assignments: [
+        { id: 'a1', title: 'Taller 1: Fundamentos de la Web', description: 'Investigación sobre HTML, CSS y JavaScript.', grade: 4.5, weight: 10 },
+        { id: 'a2', title: 'Quiz 1: Conceptos Básicos', description: 'Prueba corta sobre los temas vistos en clase.', grade: 3.0, weight: 10 },
+        { id: 'a3', title: 'Proyecto 1: Mi Primera Página Web', description: 'Crear una página web estática personal.', grade: 5.0, weight: 10 },
+      ],
+    },
+    {
+      id: 'corte2',
+      name: 'Corte 2 (30%)',
+      assignments: [
+        { id: 'a4', title: 'Taller 2: Frameworks de CSS', description: 'Investigación y práctica con TailwindCSS.', grade: 4.0, weight: 15 },
+        { id: 'a5', title: 'Examen Parcial', description: 'Evaluación de todos los temas del corte.', grade: 3.5, weight: 15 },
+      ],
+    },
+    {
+      id: 'corte3',
+      name: 'Corte 3 (40%)',
+      assignments: [
+        { id: 'a6', title: 'Proyecto Final: Aplicación Web', description: 'Desarrollo de una aplicación web interactiva con React.', grade: null, weight: 20 },
+        { id
+          : 'a7', title: 'Sustentación Proyecto Final', description: 'Presentación y defensa del proyecto final.', grade: null, weight: 20 },
+      ],
+    }
+  ],
+  // You can add assignments for other courses here
+};
+
+
 export const studentCourses: Course[] = [
   { id: 'c0', name: 'INDUCCION TICS - ESTUDIANTES', subject: 'Ingeniería', grade: '0.00' },
   { id: 'c1', name: 'CREATIVIDAD Y PENSAMIENTO INNOVADOR', subject: 'Ingeniería', grade: '2.51' },
-  { id: 'c2', name: 'DESARROLLO WEB', subject: 'Ingeniería', grade: '1.38' },
+  { id: 'c2', name: 'DESARROLLO WEB', subject: 'Ingeniería', grade: '1.38', cortes: courseAssignments.c2 },
   { id: 'c3', name: 'SECURIDAD EN REDES', subject: 'Ingeniería', grade: '1.46' },
   { id: 'c4', name: 'DISEÑO DE SOFTWARE', subject: 'Ingeniería', grade: '2.70' },
   { id: 'c5', name: 'ESTADISTICA DESCRIPTIVA', subject: 'Ingeniería', grade: '1.50' },
@@ -18,13 +51,13 @@ export const studentCourses: Course[] = [
 ];
 
 export const teacherCourses: Course[] = [
-  { id: 'c2', name: 'Física Moderna', subject: 'Ciencia' },
+  { id: 'c2', name: 'Física Moderna', subject: 'Ciencia', cortes: courseAssignments.c2 },
   { id: 'c5', name: 'Mecánica Cuántica', subject: 'Ciencia' },
 ];
 
 export const studentCalendar: CalendarEvent[] = [
   { id: 'e1', title: 'Clase de Física Moderna', time: '10:00 AM - 11:30 AM', type: 'class' },
-  { id: 'e2', title: 'Entrega tarea de Cálculo', time: '11:59 PM', type: 'deadline' },
+  { id 'e2', title: 'Entrega tarea de Cálculo', time: '11:59 PM', type: 'deadline' },
   { id: 'e3', title: 'Grupo de estudio de Historia', time: '4:00 PM - 5:00 PM', type: 'event' },
 ];
 

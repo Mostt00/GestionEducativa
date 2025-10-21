@@ -8,6 +8,20 @@ export type User = {
   role: Role;
 };
 
+export type Assignment = {
+  id: string;
+  title: string;
+  description: string;
+  grade: number | null;
+  weight: number;
+};
+
+export type Corte = {
+  id: string;
+  name: string;
+  assignments: Assignment[];
+};
+
 export type Course = {
   id: string;
   name: string;
@@ -15,6 +29,7 @@ export type Course = {
   progress?: number;
   grade?: string;
   teacher?: string;
+  cortes?: Corte[];
 };
 
 export type CalendarEvent = {
