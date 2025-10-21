@@ -6,6 +6,7 @@ export type User = {
   email: string;
   avatarId: string;
   role: Role;
+  phone?: string;
 };
 
 export type Assignment = {

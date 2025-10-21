@@ -1,7 +1,7 @@
 import type { User, Course, CalendarEvent, Finance, Corte } from './types';
 
 export const users: User[] = [
-  { id: '1', name: 'Brayan Arley Arias Santiago', email: 'brayan@school.com', avatarId: 'student-avatar', role: 'student' },
+  { id: '1', name: 'Brayan Arley Arias Santiago', email: 'brayan@school.com', avatarId: 'student-avatar', role: 'student', phone: '3115551234' },
   { id: '2', name: 'Dr. Bob Williams', email: 'bob@school.com', avatarId: 'teacher-avatar', role: 'teacher' },
   { id: '3', name: 'Charlie Brown', email: 'charlie@school.com', avatarId: 'admin-avatar', role: 'admin' },
   { id: '4', name: 'Diana Miller', email: 'diana@school.com', avatarId: 'coordinator-avatar', role: 'coordinator' },

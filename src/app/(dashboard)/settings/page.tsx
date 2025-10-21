@@ -1,20 +1,31 @@
 "use client"
 
 import { useTheme } from "next-themes"
-import { Check, Laptop, Moon, Sun } from "lucide-react"
+import { Check, Laptop, Moon, Sun, Mail, Phone, User, Save } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import type { User as UserType } from "@/lib/types"
 import { Button } from "@/components/ui/button"
 import {
   Card,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { PlaceHolderImages } from "@/lib/placeholder-images"
 
-export default function SettingsPage() {
+interface SettingsPageProps {
+  user: UserType
+}
+
+export default function SettingsPage({ user }: SettingsPageProps) {
   const { theme, setTheme } = useTheme()
+  const avatar = PlaceHolderImages.find((img) => img.id === user.avatarId);
 
   const themes = [
     { name: "Claro", value: "light", icon: Sun },
@@ -33,39 +44,83 @@ export default function SettingsPage() {
         </p>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Apariencia</CardTitle>
-          <CardDescription>
-            Personaliza la apariencia de la aplicación.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <h3 className="font-medium text-foreground">Tema</h3>
-          <div className="grid grid-cols-3 gap-4">
-            {themes.map((t) => (
-              <div key={t.value}>
-                <Button
-                  variant="outline"
-                  className={cn(
-                    "w-full justify-start h-24",
-                    theme === t.value && "border-2 border-primary"
-                  )}
-                  onClick={() => setTheme(t.value)}
-                >
-                  <div className="flex flex-col items-center gap-2">
-                    <t.icon className="h-6 w-6" />
-                    <span className="text-sm font-medium">{t.name}</span>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="space-y-6 lg:col-span-2">
+            <Card>
+                <CardHeader>
+                <CardTitle>Perfil Público</CardTitle>
+                <CardDescription>
+                    Esta es la información que se mostrará a otros usuarios.
+                </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                    <div className="flex items-center gap-6">
+                        <Avatar className="h-20 w-20">
+                            <AvatarImage src={avatar?.imageUrl} alt={user.name} />
+                            <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                        </Avatar>
+                        <Button variant="outline">Cambiar Foto</Button>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div className="space-y-2">
+                            <Label htmlFor="name">Nombre</Label>
+                            <Input id="name" defaultValue={user.name} />
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="email">Email</Label>
+                            <Input id="email" type="email" defaultValue={user.email} disabled />
+                        </div>
+                         <div className="space-y-2">
+                            <Label htmlFor="phone">Número de Teléfono</Label>
+                            <Input id="phone" type="tel" defaultValue={user.phone} />
+                        </div>
+                    </div>
+
+                </CardContent>
+                <CardFooter>
+                    <Button disabled className="ml-auto">
+                        <Save className="mr-2 h-4 w-4" />
+                        Guardar Cambios
+                    </Button>
+                </CardFooter>
+            </Card>
+        </div>
+        
+        <div className="lg:col-span-1">
+          <Card>
+            <CardHeader>
+              <CardTitle>Apariencia</CardTitle>
+              <CardDescription>
+                Personaliza la apariencia de la aplicación.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <h3 className="font-medium text-foreground">Tema</h3>
+              <div className="grid grid-cols-3 gap-2 sm:grid-cols-1 md:grid-cols-3">
+                {themes.map((t) => (
+                  <div key={t.value}>
+                    <Button
+                      variant="outline"
+                      className={cn(
+                        "w-full justify-start h-20 flex-col gap-2",
+                        theme === t.value && "border-2 border-primary"
+                      )}
+                      onClick={() => setTheme(t.value)}
+                    >
+                        <t.icon className="h-5 w-5" />
+                        <span className="text-xs font-medium">{t.name}</span>
+                      {theme === t.value && (
+                        <Check className="h-4 w-4 absolute top-2 right-2 text-primary" />
+                      )}
+                    </Button>
                   </div>
-                  {theme === t.value && (
-                    <Check className="h-5 w-5 absolute top-2 right-2 text-primary" />
-                  )}
-                </Button>
+                ))}
               </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
     </div>
   )
 }
