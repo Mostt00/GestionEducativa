@@ -1,5 +1,6 @@
 "use client"
 
+import { useState } from "react"
 import { useTheme } from "next-themes"
 import { Check, Laptop, Moon, Sun, Mail, Phone, User, Save } from "lucide-react"
 
@@ -24,7 +25,16 @@ export default function SettingsPage() {
   const { theme, setTheme } = useTheme()
   // This is a temporary fix. In a real app, you'd get the user from a context or auth hook.
   const user = users.find(u => u.role === 'student') as UserType;
-  const avatar = PlaceHolderImages.find((img) => img.id === user.avatarId);
+  const initialAvatar = PlaceHolderImages.find((img) => img.id === user.avatarId);
+  
+  const [avatarPreview, setAvatarPreview] = useState<string | undefined>(initialAvatar?.imageUrl);
+
+  const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      setAvatarPreview(URL.createObjectURL(file));
+    }
+  };
 
   const themes = [
     { name: "Claro", value: "light", icon: Sun },
@@ -55,14 +65,14 @@ export default function SettingsPage() {
                 <CardContent className="space-y-6">
                     <div className="flex items-center gap-6">
                         <Avatar className="h-20 w-20">
-                            <AvatarImage src={avatar?.imageUrl} alt={user.name} />
+                            <AvatarImage src={avatarPreview} alt={user.name} />
                             <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
                         </Avatar>
                         <div>
                           <Label htmlFor="picture-upload" className="cursor-pointer inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2">
                               Cambiar Foto
                           </Label>
-                          <Input id="picture-upload" type="file" accept="image/*" className="hidden" />
+                          <Input id="picture-upload" type="file" accept="image/*" className="hidden" onChange={handleImageChange} />
                         </div>
                     </div>
 
