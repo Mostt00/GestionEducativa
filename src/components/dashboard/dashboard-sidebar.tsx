@@ -51,7 +51,7 @@ const getNavItemsByRole = (role: User['role']) => {
     case 'teacher':
       return [
         commonItems[0],
-        { href: '/courses', label: 'Cursos', icon: BookOpen },
+        { href: '/courses', label: 'Gestión de Cursos', icon: BookOpen },
         { href: '/grades', label: 'Libro de Calificaciones', icon: GraduationCap },
         ...commonItems.slice(1),
       ];
