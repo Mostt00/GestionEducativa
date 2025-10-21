@@ -3,7 +3,6 @@ import {
   BookOpen,
   Calendar,
   CreditCard,
-  GraduationCap,
 } from 'lucide-react';
 import type { User } from '@/lib/types';
 import {
@@ -29,18 +28,11 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
+import { useState, useEffect } from 'react';
 
 interface StudentDashboardProps {
   user: User;
 }
-
-const getGreeting = () => {
-  const hour = new Date().getHours();
-  if (hour < 12) return 'Buenos días';
-  if (hour < 18) return 'Buenas tardes';
-  return 'Buenas noches';
-};
 
 const getStatusColor = (status: 'Pagado' | 'Pendiente' | 'Vencido') => {
     switch (status) {
@@ -51,11 +43,24 @@ const getStatusColor = (status: 'Pagado' | 'Pendiente' | 'Vencido') => {
 }
 
 export default function StudentDashboard({ user }: StudentDashboardProps) {
+  const [greeting, setGreeting] = useState('');
+
+  useEffect(() => {
+    const hour = new Date().getHours();
+    if (hour < 12) {
+      setGreeting('Buenos días');
+    } else if (hour < 18) {
+      setGreeting('Buenas tardes');
+    } else {
+      setGreeting('Buenas noches');
+    }
+  }, []);
+
   return (
     <div className="flex flex-col gap-6">
       <div>
         <h2 className="font-headline text-2xl font-bold tracking-tight text-foreground">
-          ¡{getGreeting()}, {user.name.split(' ')[0]}!
+          ¡{greeting}, {user.name.split(' ')[0]}!
         </h2>
         <p className="text-muted-foreground">
           Aquí está tu resumen académico de hoy.

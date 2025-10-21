@@ -11,24 +11,31 @@ import { Button } from '@/components/ui/button';
 import { teacherCourses } from '@/lib/data';
 import { BookOpen, Bot, GraduationCap, ArrowRight } from 'lucide-react';
 import { ScheduleGenerator } from './schedule-generator';
+import { useState, useEffect } from 'react';
 
 interface TeacherDashboardProps {
   user: User;
 }
 
-const getGreeting = () => {
-    const hour = new Date().getHours();
-    if (hour < 12) return 'Buenos días';
-    if (hour < 18) return 'Buenas tardes';
-    return 'Buenas noches';
-};
-
 export default function TeacherDashboard({ user }: TeacherDashboardProps) {
+    const [greeting, setGreeting] = useState('');
+
+    useEffect(() => {
+        const hour = new Date().getHours();
+        if (hour < 12) {
+        setGreeting('Buenos días');
+        } else if (hour < 18) {
+        setGreeting('Buenas tardes');
+        } else {
+        setGreeting('Buenas noches');
+        }
+    }, []);
+
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="lg:col-span-3">
             <h2 className="font-headline text-2xl font-bold tracking-tight text-foreground">
-                ¡{getGreeting()}, {user.name}!
+                ¡{greeting}, {user.name}!
             </h2>
             <p className="text-muted-foreground">
                 ¿Listo para inspirar a algunos estudiantes hoy?
