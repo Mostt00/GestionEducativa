@@ -11,8 +11,9 @@ export default function Home() {
   const router = useRouter();
 
   useEffect(() => {
+    // Redirige a la página principal del dashboard
     router.replace('/');
   }, [router]);
 
-  return null; // Or a loading spinner
+  return null; // O un spinner de carga
 }
