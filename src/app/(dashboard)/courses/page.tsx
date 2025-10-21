@@ -14,6 +14,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ArrowRight } from 'lucide-react';
 
+// This will be the student's view for courses
 export default function CoursesPage() {
   return (
     <div className="space-y-6">
@@ -35,7 +36,6 @@ export default function CoursesPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="flex-grow">
-              {/* Aquí se podría añadir más contenido editable en el futuro */}
               <p className="text-sm text-muted-foreground">
                 Calificación actual: {course.grade}
               </p>

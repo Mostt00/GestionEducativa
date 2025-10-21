@@ -42,32 +42,33 @@ const getNavItemsByRole = (role: User['role']) => {
   switch (role) {
     case 'student':
       return [
-        commonItems[0],
+        { href: '/', label: 'Panel', icon: LayoutDashboard },
         { href: '/courses', label: 'Cursos', icon: BookOpen },
         { href: '/grades', label: 'Calificaciones', icon: GraduationCap },
         { href: '/finances', label: 'Finanzas', icon: CreditCard },
-        ...commonItems.slice(1),
+        { href: '/calendar', label: 'Calendario', icon: Calendar },
+        { href: '/settings', label: 'Configuración', icon: Settings },
       ];
     case 'teacher':
       return [
-        commonItems[0],
-        { href: '/courses', label: 'Gestión de Cursos', icon: BookOpen },
-        { href: '/grades', label: 'Libro de Calificaciones', icon: GraduationCap },
+        { href: '/teacher', label: 'Panel', icon: LayoutDashboard },
+        { href: '/teacher/courses', label: 'Gestión de Cursos', icon: BookOpen },
+        { href: '/teacher/grades', label: 'Libro de Calificaciones', icon: GraduationCap },
         ...commonItems.slice(1),
       ];
     case 'admin':
       return [
-        commonItems[0],
-        { href: '#', label: 'Gestión de Usuarios', icon: Users },
-        { href: '/courses', label: 'Gestión de Cursos', icon: BookOpen },
-        { href: '#', label: 'Analíticas del Sistema', icon: Briefcase },
+        { href: '/admin', label: 'Panel', icon: LayoutDashboard },
+        { href: '/admin/users', label: 'Gestión de Usuarios', icon: Users },
+        { href: '/admin/courses', label: 'Gestión de Cursos', icon: BookOpen },
+        { href: '/admin/analytics', label: 'Analíticas', icon: Briefcase },
         ...commonItems.slice(1),
       ];
     case 'coordinator':
       return [
-        commonItems[0],
-        { href: '/courses', label: 'Currículo', icon: BookOpen },
-        { href: '#', label: 'Asignaciones de Profesores', icon: Users },
+        { href: '/coordinator', label: 'Panel', icon: LayoutDashboard },
+        { href: '/coordinator/curriculum', label: 'Currículo', icon: BookOpen },
+        { href: '/coordinator/assignments', label: 'Asignaciones', icon: Users },
         ...commonItems.slice(1),
       ];
     default:
