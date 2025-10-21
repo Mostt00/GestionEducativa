@@ -1,37 +1,18 @@
 'use client';
 
-import { useState } from 'react';
-import type { Role, User } from '@/lib/types';
-import { users } from '@/lib/data';
-import { DashboardLayout } from '@/components/dashboard/dashboard-layout';
-import StudentDashboard from '@/components/dashboard/student-dashboard';
-import TeacherDashboard from '@/components/dashboard/teacher-dashboard';
-import AdminDashboard from '@/components/dashboard/admin-dashboard';
-import CoordinatorDashboard from '@/components/dashboard/coordinator-dashboard';
+// This is now just a shell. The actual dashboard content is in /app/(dashboard)/page.tsx
+// and the layout is in /app/(dashboard)/layout.tsx.
+// We redirect or show a loading state here.
+
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 
 export default function Home() {
-  const [role, setRole] = useState<Role>('student');
+  const router = useRouter();
 
-  const user = users.find((u) => u.role === role) as User;
+  useEffect(() => {
+    router.replace('/');
+  }, [router]);
 
-  const renderDashboard = () => {
-    switch (role) {
-      case 'student':
-        return <StudentDashboard user={user} />;
-      case 'teacher':
-        return <TeacherDashboard user={user} />;
-      case 'admin':
-        return <AdminDashboard user={user} />;
-      case 'coordinator':
-        return <CoordinatorDashboard user={user} />;
-      default:
-        return <p>Panel no encontrado para este rol.</p>;
-    }
-  };
-
-  return (
-    <DashboardLayout user={user} setRole={setRole}>
-      {renderDashboard()}
-    </DashboardLayout>
-  );
+  return null; // Or a loading spinner
 }

@@ -1,5 +1,5 @@
 import type { Dispatch, ReactNode, SetStateAction } from 'react';
-import { SidebarProvider, useSidebar } from '@/components/ui/sidebar';
+import { SidebarProvider } from '@/components/ui/sidebar';
 import type { Role, User } from '@/lib/types';
 import { DashboardSidebar } from './dashboard-sidebar';
 import { DashboardHeader } from './dashboard-header';
@@ -11,13 +11,12 @@ interface DashboardLayoutProps {
 }
 
 function InnerDashboardLayout({ user, setRole, children }: DashboardLayoutProps) {
-    const { state } = useSidebar();
     return (
         <div className="grid min-h-screen w-full md:grid-cols-[auto_1fr]">
             <DashboardSidebar user={user} />
             <div className="flex flex-col">
                 <DashboardHeader user={user} setRole={setRole} />
-                <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+                <main className="flex-1 overflow-y-auto bg-zinc-100/40 p-4 sm:p-6 lg:p-8 dark:bg-zinc-950/40">
                     {children}
                 </main>
             </div>

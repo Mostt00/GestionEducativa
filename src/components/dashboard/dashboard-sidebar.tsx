@@ -25,6 +25,7 @@ import {
 } from '@/components/ui/sidebar';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { usePathname } from 'next/navigation';
 
 interface DashboardSidebarProps {
   user: User;
@@ -32,30 +33,30 @@ interface DashboardSidebarProps {
 
 const getNavItemsByRole = (role: User['role']) => {
   const commonItems = [
-    { href: '#', label: 'Panel', icon: LayoutDashboard },
-    { href: '#', label: 'Calendario', icon: Calendar },
-    { href: '#', label: 'Configuración', icon: Settings },
+    { href: '/', label: 'Panel', icon: LayoutDashboard },
+    { href: '/calendar', label: 'Calendario', icon: Calendar },
+    { href: '/settings', label: 'Configuración', icon: Settings },
   ];
 
   switch (role) {
     case 'student':
       return [
-        ...commonItems.slice(0, 1),
-        { href: '#', label: 'Cursos', icon: BookOpen },
-        { href: '#', label: 'Calificaciones', icon: GraduationCap },
-        { href: '#', label: 'Finanzas', icon: CreditCard },
+        commonItems[0],
+        { href: '/courses', label: 'Cursos', icon: BookOpen },
+        { href: '/grades', label: 'Calificaciones', icon: GraduationCap },
+        { href: '/finances', label: 'Finanzas', icon: CreditCard },
         ...commonItems.slice(1),
       ];
     case 'teacher':
       return [
-        ...commonItems.slice(0, 1),
+        commonItems[0],
         { href: '#', label: 'Cursos', icon: BookOpen },
         { href: '#', label: 'Libro de Calificaciones', icon: GraduationCap },
         ...commonItems.slice(1),
       ];
     case 'admin':
       return [
-        ...commonItems.slice(0, 1),
+        commonItems[0],
         { href: '#', label: 'Gestión de Usuarios', icon: Users },
         { href: '#', label: 'Gestión de Cursos', icon: BookOpen },
         { href: '#', label: 'Analíticas del Sistema', icon: Briefcase },
@@ -63,7 +64,7 @@ const getNavItemsByRole = (role: User['role']) => {
       ];
     case 'coordinator':
       return [
-        ...commonItems.slice(0, 1),
+        commonItems[0],
         { href: '#', label: 'Currículo', icon: BookOpen },
         { href: '#', label: 'Asignaciones de Profesores', icon: Users },
         ...commonItems.slice(1),
@@ -77,6 +78,7 @@ export function DashboardSidebar({ user }: DashboardSidebarProps) {
   const navItems = getNavItemsByRole(user.role);
   const avatar = PlaceHolderImages.find((img) => img.id === user.avatarId);
   const { state } = useSidebar();
+  const pathname = usePathname();
 
   return (
     <Sidebar collapsible="icon">
@@ -92,7 +94,7 @@ export function DashboardSidebar({ user }: DashboardSidebarProps) {
             <SidebarMenuItem key={item.label}>
               <SidebarMenuButton
                 href={item.href}
-                isActive={item.label === 'Panel'}
+                isActive={pathname === item.href}
                 tooltip={{ children: item.label }}
               >
                 <item.icon />
