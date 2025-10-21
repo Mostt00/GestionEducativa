@@ -1,55 +1,35 @@
 'use client';
 
-import Link from 'next/link';
-import { studentCourses } from '@/lib/data';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  CardFooter,
-} from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { ArrowRight } from 'lucide-react';
+import { useState } from 'react';
+import type { Role, User } from '@/lib/types';
+import { users } from '@/lib/data';
+import StudentDashboard from '@/components/dashboard/student-dashboard';
+import TeacherDashboard from '@/components/dashboard/teacher-dashboard';
+import AdminDashboard from '@/components/dashboard/admin-dashboard';
+import CoordinatorDashboard from '@/components/dashboard/coordinator-dashboard';
 
-export default function CoursesPage() {
-  return (
-    <div className="space-y-6">
-       <div>
-        <h1 className="font-headline text-2xl font-bold tracking-tight text-foreground">
-            Mis Cursos
-        </h1>
-        <p className="text-muted-foreground">
-            Explora el contenido y los detalles de cada uno de tus cursos.
-        </p>
-      </div>
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {studentCourses.map((course) => (
-          <Card key={course.id} className="flex flex-col">
-            <CardHeader>
-              <CardTitle className="leading-tight">{course.name}</CardTitle>
-              <CardDescription>
-                <Badge variant="outline">{course.subject}</Badge>
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="flex-grow">
-              {/* Aquí se podría añadir más contenido editable en el futuro */}
-              <p className="text-sm text-muted-foreground">
-                Calificación actual: {course.grade}
-              </p>
-            </CardContent>
-            <CardFooter>
-              <Button asChild className="w-full">
-                <Link href={`/courses/${course.id}`}>
-                  Ver Detalles <ArrowRight className="ml-2 h-4 w-4" />
-                </Link>
-              </Button>
-            </CardFooter>
-          </Card>
-        ))}
-      </div>
-    </div>
-  );
+// This is a client component because it uses useState to manage the role switcher.
+// The actual dashboard components can be server or client components.
+
+export default function DashboardPage() {
+  const [role, setRole] = useState<Role>('student');
+  // In a real app, you'd get this from your auth provider
+  const user = users.find((u) => u.role === role) as User;
+
+  const renderDashboard = () => {
+    switch (role) {
+      case 'student':
+        return <StudentDashboard user={user} />;
+      case 'teacher':
+        return <TeacherDashboard user={user} />;
+      case 'admin':
+        return <AdminDashboard user={user} />;
+      case 'coordinator':
+        return <CoordinatorDashboard user={user} />;
+      default:
+        return <div>Selecciona un rol</div>;
+    }
+  };
+
+  return <>{renderDashboard()}</>;
 }
