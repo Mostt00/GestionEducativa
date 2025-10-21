@@ -1,29 +1,25 @@
-import type { User, Role, Course, Grade, CalendarEvent, Finance } from './types';
+import type { User, Role, Course, CalendarEvent, Finance } from './types';
 
 export const users: User[] = [
-  { id: '1', name: 'Alice Johnson', email: 'alice@school.com', avatarId: 'student-avatar', role: 'student' },
+  { id: '1', name: 'Brayan Arley Arias Santiago', email: 'brayan@school.com', avatarId: 'student-avatar', role: 'student' },
   { id: '2', name: 'Dr. Bob Williams', email: 'bob@school.com', avatarId: 'teacher-avatar', role: 'teacher' },
   { id: '3', name: 'Charlie Brown', email: 'charlie@school.com', avatarId: 'admin-avatar', role: 'admin' },
   { id: '4', name: 'Diana Miller', email: 'diana@school.com', avatarId: 'coordinator-avatar', role: 'coordinator' },
 ];
 
 export const studentCourses: Course[] = [
-  { id: 'c1', name: 'Advanced Calculus', subject: 'Mathematics', progress: 75, grade: 'A-' },
-  { id: 'c2', name: 'Modern Physics', subject: 'Science', progress: 60, grade: 'B' },
-  { id: 'c3', name: 'World History', subject: 'History', progress: 85, grade: 'A' },
-  { id: 'c4', name: 'Creative Writing', subject: 'Literature', progress: 40, grade: 'C+' },
+  { id: 'c0', name: 'INDUCCION TICS - ESTUDIANTES', subject: 'Ingeniería', grade: '0.00' },
+  { id: 'c1', name: 'CREATIVIDAD Y PENSAMIENTO INNOVADOR', subject: 'Ingeniería', grade: '2.51' },
+  { id: 'c2', name: 'DESARROLLO WEB', subject: 'Ingeniería', grade: '1.38' },
+  { id: 'c3', name: 'SECURIDAD EN REDES', subject: 'Ingeniería', grade: '1.46' },
+  { id: 'c4', name: 'DISEÑO DE SOFTWARE', subject: 'Ingeniería', grade: '2.70' },
+  { id: 'c5', name: 'ESTADISTICA DESCRIPTIVA', subject: 'Ingeniería', grade: '1.50' },
+  { id: 'c6', name: 'CALCULO MULTIVARIADO', subject: 'Ingeniería', grade: '1.78' },
 ];
 
 export const teacherCourses: Course[] = [
   { id: 'c2', name: 'Modern Physics', subject: 'Science' },
   { id: 'c5', name: 'Quantum Mechanics', subject: 'Science' },
-];
-
-export const studentGrades: Grade[] = [
-  { id: 'g1', courseName: 'Advanced Calculus', assessment: 'Midterm Exam', score: 88, total: 100 },
-  { id: 'g2', courseName: 'Modern Physics', assessment: 'Lab Report 1', score: 92, total: 100 },
-  { id: 'g3', courseName: 'World History', assessment: 'Essay on Renaissance', score: 95, total: 100 },
-  { id: 'g4', courseName: 'Creative Writing', assessment: 'Short Story Submission', score: 78, total: 100 },
 ];
 
 export const studentCalendar: CalendarEvent[] = [

@@ -8,7 +8,6 @@ import {
 import type { User } from '@/lib/types';
 import {
   studentCourses,
-  studentGrades,
   studentCalendar,
   studentFinances,
 } from '@/lib/data';
@@ -20,7 +19,6 @@ import {
   CardTitle,
   CardFooter
 } from '@/components/ui/card';
-import { Progress } from '@/components/ui/progress';
 import {
   Table,
   TableBody,
@@ -39,9 +37,9 @@ interface StudentDashboardProps {
 
 const getGreeting = () => {
   const hour = new Date().getHours();
-  if (hour < 12) return 'Good morning';
-  if (hour < 18) return 'Good afternoon';
-  return 'Good evening';
+  if (hour < 12) return 'Buenos días';
+  if (hour < 18) return 'Buenas tardes';
+  return 'Buenas noches';
 };
 
 const getStatusColor = (status: 'Paid' | 'Due' | 'Overdue') => {
@@ -60,7 +58,7 @@ export default function StudentDashboard({ user }: StudentDashboardProps) {
           {getGreeting()}, {user.name.split(' ')[0]}!
         </h2>
         <p className="text-muted-foreground">
-          Here's your academic overview for today.
+          Aquí está tu resumen académico de hoy.
         </p>
       </div>
 
@@ -68,32 +66,46 @@ export default function StudentDashboard({ user }: StudentDashboardProps) {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <BookOpen className="h-5 w-5 text-primary" />
-            Subject Progress
+            Mis Cursos
           </CardTitle>
           <CardDescription>
-            Your progress in your current courses.
+            Tus cursos actuales y sus calificaciones.
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-6">
-          {studentCourses.map((course) => (
-            <div key={course.id}>
-              <div className="mb-2 flex justify-between">
-                <p className="font-medium">{course.name}</p>
-                <p className="text-sm text-muted-foreground">{course.progress}%</p>
-              </div>
-              <Progress value={course.progress} aria-label={`${course.name} progress`} />
-            </div>
-          ))}
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Nombre del curso</TableHead>
+                <TableHead>Materia</TableHead>
+                <TableHead className="text-right">Calificación</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {studentCourses.map((course) => (
+                <TableRow key={course.id}>
+                  <TableCell className="font-medium">{course.name}</TableCell>
+                  <TableCell>{course.subject}</TableCell>
+                  <TableCell className="text-right">
+                    {course.grade}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         </CardContent>
+        <CardFooter>
+            <Button variant="outline" className="ml-auto">Ver Todas las Calificaciones <ArrowRight className="ml-2 h-4 w-4"/></Button>
+        </CardFooter>
       </Card>
 
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Calendar className="h-5 w-5 text-primary" />
-            Upcoming
+            Próximamente
           </CardTitle>
-          <CardDescription>Your schedule for today.</CardDescription>
+          <CardDescription>Tu horario para hoy.</CardDescription>
         </CardHeader>
         <CardContent>
           <ul className="space-y-4">
@@ -120,52 +132,18 @@ export default function StudentDashboard({ user }: StudentDashboardProps) {
         </CardContent>
       </Card>
       
-      <Card className="lg:col-span-2">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <GraduationCap className="h-5 w-5 text-primary" />
-            Recent Grades
-          </CardTitle>
-          <CardDescription>Your latest assessment scores.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Course</TableHead>
-                <TableHead>Assessment</TableHead>
-                <TableHead className="text-right">Score</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {studentGrades.map((grade) => (
-                <TableRow key={grade.id}>
-                  <TableCell className="font-medium">{grade.courseName}</TableCell>
-                  <TableCell>{grade.assessment}</TableCell>
-                  <TableCell className="text-right">
-                    {grade.score}/{grade.total}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </CardContent>
-        <CardFooter>
-            <Button variant="outline" className="ml-auto">View All Grades <ArrowRight className="ml-2 h-4 w-4"/></Button>
-        </CardFooter>
-      </Card>
-
-      <Card>
+      <Card className="lg:col-span-3">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <CreditCard className="h-5 w-5 text-primary" />
-            Finances
+            Finanzas
           </CardTitle>
-          <CardDescription>Your account balance and fees.</CardDescription>
+          <CardDescription>El saldo de tu cuenta y tus pagos.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {studentFinances.map((item) => (
-            <div key={item.id}>
+            <div key={item.id} className="flex flex-col justify-between rounded-lg border p-4">
                 <div className="flex justify-between items-center">
                     <div>
                         <p className="font-medium">{item.description}</p>
@@ -175,10 +153,12 @@ export default function StudentDashboard({ user }: StudentDashboardProps) {
                     </div>
                     <Badge className={getStatusColor(item.status)} variant="outline">{item.status}</Badge>
                 </div>
-                <Separator className="my-3" />
             </div>
           ))}
-          <Button className="w-full" variant="secondary">Go to Billing</Button>
+          </div>
+          <div className="flex justify-end pt-4">
+            <Button variant="secondary">Ir a Facturación</Button>
+          </div>
         </CardContent>
       </Card>
 

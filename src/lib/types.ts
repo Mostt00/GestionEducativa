@@ -17,14 +17,6 @@ export type Course = {
   teacher?: string;
 };
 
-export type Grade = {
-  id: string;
-  courseName: string;
-  assessment: string;
-  score: number;
-  total: number;
-};
-
 export type CalendarEvent = {
   id: string;
   title: string;
