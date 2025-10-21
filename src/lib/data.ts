@@ -1,4 +1,4 @@
-import type { User, Course, CalendarEvent, Finance } from './types';
+import type { User, Course, CalendarEvent, Finance, Corte } from './types';
 
 export const users: User[] = [
   { id: '1', name: 'Brayan Arley Arias Santiago', email: 'brayan@school.com', avatarId: 'student-avatar', role: 'student' },
@@ -7,7 +7,7 @@ export const users: User[] = [
   { id: '4', name: 'Diana Miller', email: 'diana@school.com', avatarId: 'coordinator-avatar', role: 'coordinator' },
 ];
 
-const courseAssignments = {
+const courseAssignments: { [key: string]: Corte[] } = {
   c2: [
     {
       id: 'corte1',
@@ -57,7 +57,7 @@ export const teacherCourses: Course[] = [
 
 export const studentCalendar: CalendarEvent[] = [
   { id: 'e1', title: 'Clase de Física Moderna', time: '10:00 AM - 11:30 AM', type: 'class' },
-  { id 'e2', title: 'Entrega tarea de Cálculo', time: '11:59 PM', type: 'deadline' },
+  { id: 'e2', title: 'Entrega tarea de Cálculo', time: '11:59 PM', type: 'deadline' },
   { id: 'e3', title: 'Grupo de estudio de Historia', time: '4:00 PM - 5:00 PM', type: 'event' },
 ];
 
