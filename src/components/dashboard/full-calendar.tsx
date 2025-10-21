@@ -55,7 +55,7 @@ export function FullCalendar() {
       acc[dateKey].push(event);
       return acc;
     }, {} as Record<string, CalendarEvent[]>);
-  }, [studentCalendar]);
+  }, []);
   
   const handlePrevMonth = () => {
     setCurrentDate(subMonths(currentDate, 1));
@@ -82,10 +82,6 @@ export function FullCalendar() {
               <ChevronRight className="h-4 w-4" />
             </Button>
           </div>
-          <Button disabled>
-            <PlusCircle className="mr-2 h-4 w-4" />
-            Añadir Nota
-          </Button>
         </div>
 
         <div className="grid grid-cols-7 border-t border-l border-border">
@@ -98,20 +94,29 @@ export function FullCalendar() {
           {daysInMonth.map((day) => {
             const dateKey = format(day, 'yyyy-MM-dd');
             const dayEvents = eventsByDate[dateKey] || [];
+            const isCurrentMonth = isSameMonth(day, currentDate);
             return (
               <div
                 key={day.toString()}
                 className={cn(
-                  'h-40 p-2 border-r border-b flex flex-col relative',
-                  !isSameMonth(day, currentDate) && 'bg-muted/50 text-muted-foreground opacity-50'
+                  'h-40 p-2 border-r border-b flex flex-col relative group',
+                  !isCurrentMonth && 'bg-muted/50 text-muted-foreground opacity-50'
                 )}
               >
-                <span className={cn(
-                    'font-medium',
-                    isSameDay(day, new Date()) && 'flex items-center justify-center h-6 w-6 rounded-full bg-primary text-primary-foreground'
-                )}>
-                  {format(day, 'd')}
-                </span>
+                <div className="flex justify-between items-start">
+                    <span className={cn(
+                        'font-medium',
+                        isSameDay(day, new Date()) && 'flex items-center justify-center h-6 w-6 rounded-full bg-primary text-primary-foreground'
+                    )}>
+                    {format(day, 'd')}
+                    </span>
+                    {isCurrentMonth && (
+                        <Button variant="ghost" size="icon" className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity" disabled>
+                            <PlusCircle className="h-4 w-4" />
+                        </Button>
+                    )}
+                </div>
+
                 <div className="mt-1 space-y-1 overflow-y-auto">
                     {dayEvents.map(event => (
                         <Badge key={event.id} variant="outline" className={cn("w-full justify-start text-left whitespace-normal h-auto", getEventTypeStyle(event.type))}>
