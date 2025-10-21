@@ -95,14 +95,12 @@ export function DashboardSidebar({ user }: DashboardSidebarProps) {
             <SidebarMenuItem key={item.label}>
               <Link href={item.href} passHref legacyBehavior>
                 <SidebarMenuButton
-                  asChild
+                  as="a"
                   isActive={pathname === item.href}
                   tooltip={{ children: item.label }}
                 >
-                  <>
-                    <item.icon />
-                    {state === 'expanded' && <span>{item.label}</span>}
-                  </>
+                  <item.icon />
+                  {state === 'expanded' && <span>{item.label}</span>}
                 </SidebarMenuButton>
               </Link>
             </SidebarMenuItem>
@@ -113,11 +111,9 @@ export function DashboardSidebar({ user }: DashboardSidebarProps) {
          <SidebarMenu>
           <SidebarMenuItem>
              <Link href="#" passHref legacyBehavior>
-                <SidebarMenuButton asChild>
-                  <>
-                    <LogOut />
-                    {state === 'expanded' && <span>Cerrar Sesión</span>}
-                  </>
+                <SidebarMenuButton as="a">
+                  <LogOut />
+                  {state === 'expanded' && <span>Cerrar Sesión</span>}
                 </SidebarMenuButton>
               </Link>
            </SidebarMenuItem>

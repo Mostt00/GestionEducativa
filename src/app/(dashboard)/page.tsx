@@ -1,30 +1,55 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import type { Role, User } from '@/lib/types';
-import { users } from '@/lib/data';
-import StudentDashboard from '@/components/dashboard/student-dashboard';
-import AdminDashboard from '@/components/dashboard/admin-dashboard';
-import TeacherDashboard from '@/components/dashboard/teacher-dashboard';
-import CoordinatorDashboard from '@/components/dashboard/coordinator-dashboard';
+import Link from 'next/link';
+import { studentCourses } from '@/lib/data';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  CardFooter,
+} from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { ArrowRight } from 'lucide-react';
 
-export default function DashboardPage() {
-  // This state is managed in the layout, but we need a user object here for the dashboards
-  // Let's find the student user by default for the initial render of the dashboard page
-  const [user, setUser] = useState<User | null>(null);
-
-  useEffect(() => {
-    const studentUser = users.find((u) => u.role === 'student');
-    if (studentUser) {
-      setUser(studentUser);
-    }
-  }, []);
-
-  if (!user) {
-    return null; // Or a loading spinner
-  }
-
-  // The actual dashboard rendered is determined by the role in the layout state.
-  // For the main page, we can just render the student dashboard as a default.
-  return <StudentDashboard user={user} />;
+export default function CoursesPage() {
+  return (
+    <div className="space-y-6">
+       <div>
+        <h1 className="font-headline text-2xl font-bold tracking-tight text-foreground">
+            Mis Cursos
+        </h1>
+        <p className="text-muted-foreground">
+            Explora el contenido y los detalles de cada uno de tus cursos.
+        </p>
+      </div>
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {studentCourses.map((course) => (
+          <Card key={course.id} className="flex flex-col">
+            <CardHeader>
+              <CardTitle className="leading-tight">{course.name}</CardTitle>
+              <CardDescription>
+                <Badge variant="outline">{course.subject}</Badge>
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="flex-grow">
+              {/* Aquí se podría añadir más contenido editable en el futuro */}
+              <p className="text-sm text-muted-foreground">
+                Calificación actual: {course.grade}
+              </p>
+            </CardContent>
+            <CardFooter>
+              <Button asChild className="w-full">
+                <Link href={`/courses/${course.id}`}>
+                  Ver Detalles <ArrowRight className="ml-2 h-4 w-4" />
+                </Link>
+              </Button>
+            </CardFooter>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
 }
