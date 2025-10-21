@@ -26,6 +26,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { usePathname } from 'next/navigation';
+import Link from 'next/link';
 
 interface DashboardSidebarProps {
   user: User;
@@ -51,21 +52,21 @@ const getNavItemsByRole = (role: User['role']) => {
       return [
         commonItems[0],
         { href: '/courses', label: 'Cursos', icon: BookOpen },
-        { href: '#', label: 'Libro de Calificaciones', icon: GraduationCap },
+        { href: '/grades', label: 'Libro de Calificaciones', icon: GraduationCap },
         ...commonItems.slice(1),
       ];
     case 'admin':
       return [
         commonItems[0],
         { href: '#', label: 'Gestión de Usuarios', icon: Users },
-        { href: '#', label: 'Gestión de Cursos', icon: BookOpen },
+        { href: '/courses', label: 'Gestión de Cursos', icon: BookOpen },
         { href: '#', label: 'Analíticas del Sistema', icon: Briefcase },
         ...commonItems.slice(1),
       ];
     case 'coordinator':
       return [
         commonItems[0],
-        { href: '#', label: 'Currículo', icon: BookOpen },
+        { href: '/courses', label: 'Currículo', icon: BookOpen },
         { href: '#', label: 'Asignaciones de Profesores', icon: Users },
         ...commonItems.slice(1),
       ];
@@ -92,14 +93,18 @@ export function DashboardSidebar({ user }: DashboardSidebarProps) {
         <SidebarMenu>
           {navItems.map((item) => (
             <SidebarMenuItem key={item.label}>
-              <SidebarMenuButton
-                href={item.href}
-                isActive={pathname === item.href}
-                tooltip={{ children: item.label }}
-              >
-                <item.icon />
-                {state === 'expanded' && <span>{item.label}</span>}
-              </SidebarMenuButton>
+              <Link href={item.href} passHref legacyBehavior>
+                <SidebarMenuButton
+                  asChild
+                  isActive={pathname === item.href}
+                  tooltip={{ children: item.label }}
+                >
+                  <>
+                    <item.icon />
+                    {state === 'expanded' && <span>{item.label}</span>}
+                  </>
+                </SidebarMenuButton>
+              </Link>
             </SidebarMenuItem>
           ))}
         </SidebarMenu>
@@ -107,10 +112,14 @@ export function DashboardSidebar({ user }: DashboardSidebarProps) {
       <SidebarFooter>
          <SidebarMenu>
           <SidebarMenuItem>
-             <SidebarMenuButton href="#">
-               <LogOut />
-               {state === 'expanded' && <span>Cerrar Sesión</span>}
-             </SidebarMenuButton>
+             <Link href="#" passHref legacyBehavior>
+                <SidebarMenuButton asChild>
+                  <>
+                    <LogOut />
+                    {state === 'expanded' && <span>Cerrar Sesión</span>}
+                  </>
+                </SidebarMenuButton>
+              </Link>
            </SidebarMenuItem>
            {state === 'expanded' && <SidebarMenuItem>
             <div className="w-full p-2">
