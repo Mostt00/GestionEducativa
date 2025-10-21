@@ -37,6 +37,7 @@ export type CalendarEvent = {
   title: string;
   time: string;
   type: 'class' | 'deadline' | 'event';
+  date: Date;
 };
 
 export type Finance = {

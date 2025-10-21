@@ -55,11 +55,23 @@ export const teacherCourses: Course[] = [
   { id: 'c5', name: 'Mecánica Cuántica', subject: 'Ciencia' },
 ];
 
+// Get current year and month to make calendar events relevant
+const now = new Date();
+const year = now.getFullYear();
+const month = now.getMonth();
+
 export const studentCalendar: CalendarEvent[] = [
-  { id: 'e1', title: 'Clase de Física Moderna', time: '10:00 AM - 11:30 AM', type: 'class' },
-  { id: 'e2', title: 'Entrega tarea de Cálculo', time: '11:59 PM', type: 'deadline' },
-  { id: 'e3', title: 'Grupo de estudio de Historia', time: '4:00 PM - 5:00 PM', type: 'event' },
+    { id: 'e1', title: 'Desarrollo Web', time: '10:00 AM', type: 'class', date: new Date(year, month, 2) },
+    { id: 'e2', title: 'Entrega Proyecto 1', time: '11:59 PM', type: 'deadline', date: new Date(year, month, 5) },
+    { id: 'e3', title: 'Reunión Grupo de Estudio', time: '4:00 PM', type: 'event', date: new Date(year, month, 5) },
+    { id: 'e4', title: 'Cálculo Multivariado', time: '08:00 AM', type: 'class', date: new Date(year, month, 9) },
+    { id: 'e5', title: 'Seguridad en Redes', time: '10:00 AM', type: 'class', date: new Date(year, month, 9) },
+    { id: 'e6', title: 'Quiz 2 - Cálculo', time: '08:00 AM', type: 'deadline', date: new Date(year, month, 12) },
+    { id: 'e7', title: 'Desarrollo Web', time: '10:00 AM', type: 'class', date: new Date(year, month, 16) },
+    { id: 'e8', title: 'Cálculo Multivariado', time: '08:00 AM', type: 'class', date: new Date(year, month, 23) },
+    { id: 'e9', title: 'Presentación Creatividad', time: 'Todo el día', type: 'event', date: new Date(year, month, 28) },
 ];
+
 
 export const studentFinances: Finance[] = [
     { id: 'f1', description: 'Matrícula Semestre de Otoño', amount: 5500, status: 'Pagado', dueDate: '2024-08-01' },
