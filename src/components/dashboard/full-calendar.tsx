@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef, useEffect, KeyboardEvent } from 'react';
 import {
   format,
   startOfMonth,
@@ -14,13 +14,15 @@ import {
   subMonths,
 } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { studentCalendar } from '@/lib/data';
+import { studentCalendar as initialEvents } from '@/lib/data';
 import type { CalendarEvent } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ChevronLeft, ChevronRight, PlusCircle, BookOpen, Calendar as CalendarIcon } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { ChevronLeft, ChevronRight, PlusCircle, BookOpen, Calendar as CalendarIcon, StickyNote } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useToast } from '@/hooks/use-toast';
 
 const getEventTypeStyle = (type: CalendarEvent['type']) => {
     switch (type) {
@@ -30,13 +32,34 @@ const getEventTypeStyle = (type: CalendarEvent['type']) => {
             return 'bg-red-100 text-red-800 border-red-200 dark:bg-red-900/50 dark:text-red-300 dark:border-red-800';
         case 'event':
             return 'bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-900/50 dark:text-yellow-300 dark:border-yellow-800';
+        case 'note':
+            return 'bg-green-100 text-green-800 border-green-200 dark:bg-green-900/50 dark:text-green-300 dark:border-green-800';
         default:
             return 'bg-gray-100 text-gray-800 border-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600';
     }
 }
 
+const getEventIcon = (type: CalendarEvent['type']) => {
+    switch(type) {
+        case 'class': return <BookOpen className="h-3.5 w-3.5 mt-0.5"/>;
+        case 'note': return <StickyNote className="h-3.5 w-3.5 mt-0.5"/>
+        default: return <CalendarIcon className="h-3.5 w-3.5 mt-0.5" />;
+    }
+}
+
 export function FullCalendar() {
   const [currentDate, setCurrentDate] = useState(new Date());
+  const [events, setEvents] = useState<CalendarEvent[]>(initialEvents);
+  const [editingDateKey, setEditingDateKey] = useState<string | null>(null);
+  const [newNote, setNewNote] = useState('');
+  const inputRef = useRef<HTMLInputElement>(null);
+  const { toast } = useToast();
+
+  useEffect(() => {
+    if (editingDateKey && inputRef.current) {
+      inputRef.current.focus();
+    }
+  }, [editingDateKey]);
 
   const firstDayOfMonth = startOfMonth(currentDate);
   const lastDayOfMonth = endOfMonth(currentDate);
@@ -47,7 +70,7 @@ export function FullCalendar() {
   });
 
   const eventsByDate = useMemo(() => {
-    return studentCalendar.reduce((acc, event) => {
+    return events.reduce((acc, event) => {
       const dateKey = format(new Date(event.date), 'yyyy-MM-dd');
       if (!acc[dateKey]) {
         acc[dateKey] = [];
@@ -55,7 +78,7 @@ export function FullCalendar() {
       acc[dateKey].push(event);
       return acc;
     }, {} as Record<string, CalendarEvent[]>);
-  }, []);
+  }, [events]);
   
   const handlePrevMonth = () => {
     setCurrentDate(subMonths(currentDate, 1));
@@ -63,6 +86,33 @@ export function FullCalendar() {
 
   const handleNextMonth = () => {
     setCurrentDate(addMonths(currentDate, 1));
+  };
+  
+  const handleAddNoteClick = (dateKey: string) => {
+    setEditingDateKey(dateKey);
+  }
+
+  const handleNoteKeyDown = (e: KeyboardEvent<HTMLInputElement>, day: Date) => {
+    if (e.key === 'Enter') {
+      if (newNote.trim()) {
+        const newEvent: CalendarEvent = {
+          id: `note-${Date.now()}`,
+          title: newNote,
+          type: 'note',
+          date: day,
+        };
+        setEvents(prev => [...prev, newEvent]);
+        toast({
+            title: "Nota añadida",
+            description: `Se añadió la nota "${newNote}" al calendario.`,
+        });
+        setNewNote('');
+        setEditingDateKey(null);
+      }
+    } else if (e.key === 'Escape') {
+      setNewNote('');
+      setEditingDateKey(null);
+    }
   };
 
   const weekDays = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'];
@@ -95,6 +145,8 @@ export function FullCalendar() {
             const dateKey = format(day, 'yyyy-MM-dd');
             const dayEvents = eventsByDate[dateKey] || [];
             const isCurrentMonth = isSameMonth(day, currentDate);
+            const isEditing = editingDateKey === dateKey;
+
             return (
               <div
                 key={day.toString()}
@@ -110,26 +162,41 @@ export function FullCalendar() {
                     )}>
                     {format(day, 'd')}
                     </span>
-                    {isCurrentMonth && (
-                        <Button variant="ghost" size="icon" className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity" disabled>
+                    {isCurrentMonth && !isEditing && (
+                        <Button variant="ghost" size="icon" className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => handleAddNoteClick(dateKey)}>
                             <PlusCircle className="h-4 w-4" />
                         </Button>
                     )}
                 </div>
 
-                <div className="mt-1 space-y-1 overflow-y-auto">
-                    {dayEvents.map(event => (
-                        <Badge key={event.id} variant="outline" className={cn("w-full justify-start text-left whitespace-normal h-auto", getEventTypeStyle(event.type))}>
-                           <div className="flex items-start gap-1.5">
-                            {event.type === 'class' ? <BookOpen className="h-3.5 w-3.5 mt-0.5"/> : <CalendarIcon className="h-3.5 w-3.5 mt-0.5" />}
-                            <div className="flex flex-col">
-                                <span className="font-semibold text-xs">{event.title}</span>
-                                <span className="text-xs">{event.time}</span>
+                {isEditing ? (
+                  <div className="mt-1">
+                    <Input
+                      ref={inputRef}
+                      type="text"
+                      placeholder="Añadir nota..."
+                      value={newNote}
+                      onChange={(e) => setNewNote(e.target.value)}
+                      onKeyDown={(e) => handleNoteKeyDown(e, day)}
+                      onBlur={() => setEditingDateKey(null)}
+                      className="h-8 text-sm"
+                    />
+                  </div>
+                ) : (
+                  <div className="mt-1 space-y-1 overflow-y-auto">
+                      {dayEvents.map(event => (
+                          <Badge key={event.id} variant="outline" className={cn("w-full justify-start text-left whitespace-normal h-auto", getEventTypeStyle(event.type))}>
+                            <div className="flex items-start gap-1.5">
+                              {getEventIcon(event.type)}
+                              <div className="flex flex-col">
+                                  <span className="font-semibold text-xs">{event.title}</span>
+                                  {event.time && <span className="text-xs">{event.time}</span>}
+                              </div>
                             </div>
-                           </div>
-                        </Badge>
-                    ))}
-                </div>
+                          </Badge>
+                      ))}
+                  </div>
+                )}
               </div>
             );
           })}

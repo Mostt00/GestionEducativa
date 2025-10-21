@@ -35,8 +35,8 @@ export type Course = {
 export type CalendarEvent = {
   id: string;
   title: string;
-  time: string;
-  type: 'class' | 'deadline' | 'event';
+  time?: string;
+  type: 'class' | 'deadline' | 'event' | 'note';
   date: Date;
 };
 
