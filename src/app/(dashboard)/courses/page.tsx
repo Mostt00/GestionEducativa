@@ -1,4 +1,6 @@
-import { ArrowRight, BookOpen, Filter } from 'lucide-react';
+'use client';
+
+import { ArrowRight } from 'lucide-react';
 import { studentCourses } from '@/lib/data';
 import {
   Card,
@@ -21,26 +23,11 @@ import { Button } from '@/components/ui/button';
 export default function CoursesPage() {
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-            <h2 className="font-headline text-2xl font-bold tracking-tight text-foreground">
-                Mis Cursos
-            </h2>
-            <p className="text-muted-foreground">
-                Gestiona y revisa todos tus cursos matriculados.
-            </p>
-        </div>
-        <Button variant="outline">
-            <Filter className="mr-2 h-4 w-4" />
-            Filtrar por Semestre
-        </Button>
-      </div>
-
       <Card>
         <CardHeader>
-          <CardTitle>Cursos Actuales</CardTitle>
+          <CardTitle>Mis Cursos</CardTitle>
           <CardDescription>
-            Estos son los cursos en los que estás matriculado actualmente.
+            Gestiona y revisa todos tus cursos matriculados.
           </CardDescription>
         </CardHeader>
         <CardContent>
