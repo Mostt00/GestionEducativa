@@ -13,14 +13,9 @@ interface DashboardLayoutProps {
 function InnerDashboardLayout({ user, setRole, children }: DashboardLayoutProps) {
     const { state } = useSidebar();
     return (
-        <div className="min-h-screen w-full">
+        <div className="grid min-h-screen w-full md:grid-cols-[auto_1fr]">
             <DashboardSidebar user={user} />
-            <div
-                className={
-                    'flex flex-col h-full transition-[margin-left] duration-200 ease-linear' +
-                    (state === 'expanded' ? ' md:ml-64' : ' md:ml-14')
-                }
-            >
+            <div className="flex flex-col">
                 <DashboardHeader user={user} setRole={setRole} />
                 <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
                     {children}
