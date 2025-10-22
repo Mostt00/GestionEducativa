@@ -21,16 +21,15 @@ const storage = getStorage();
 
 // This is a mock of a backend function, as client-side user creation is not secure.
 // In a real app, this would be a Firebase Cloud Function.
-const createAuthUser = async (email: string, password_not_used: string) => {
-    // In a real scenario, you'd never pass the password to the client.
-    // This function simulates creating a user and returning a UID.
-    console.log(`Simulating creation of user ${email} on the backend.`);
+const createAuthUserOnBackend = async (email: string, password_not_used: string) => {
+    // In a real scenario, you'd never handle the password on the client.
+    // This function simulates an async backend call that creates a user and returns a UID.
+    console.log(`[Backend Simulation] Creating auth user for ${email}.`);
     // Simulate network delay
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    return {
-        uid: `fake-uid-${Date.now()}`,
-        email: email,
-    };
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    const fakeUid = `fake-uid-${Date.now()}`;
+    console.log(`[Backend Simulation] User created with UID: ${fakeUid}.`);
+    return { uid: fakeUid };
 };
 
 const uploadImage = async (file: File, uid: string): Promise<string> => {
@@ -44,19 +43,18 @@ export const createUser = async (data: UserData) => {
         throw new Error("La contraseña es requerida para nuevos usuarios.");
     }
     
-    // 1. Create user in Auth (simulated backend call)
-    const userCredential = await createAuthUser(data.email, data.password);
-    const user = { uid: userCredential.uid };
+    // 1. Create user in Auth via a secure backend call (simulated)
+    const { uid } = await createAuthUserOnBackend(data.email, data.password);
 
     // 2. Upload photo if it exists
     let photoURL = '';
     if (data.photoFile) {
-        photoURL = await uploadImage(data.photoFile, user.uid);
+        photoURL = await uploadImage(data.photoFile, uid);
     }
 
     // 3. Create user document in Firestore
     const userData = {
-        uid: user.uid,
+        uid: uid,
         name: data.name,
         email: data.email,
         role: data.role,
@@ -68,10 +66,12 @@ export const createUser = async (data: UserData) => {
         birthDate: data.birthDate || null,
     };
     
-    await setDoc(doc(firestore, "users", user.uid), userData);
+    console.log("Intentando guardar usuario en Firestore con UID:", uid);
+    await setDoc(doc(firestore, "users", uid), userData);
+    console.log("✅ Usuario guardado correctamente en Firestore");
     
     // We return the full user object with the generated ID
-    return { ...userData, id: user.uid };
+    return { ...userData, id: uid };
 };
 
 export const updateUser = async (uid: string, data: Partial<UserData>) => {
