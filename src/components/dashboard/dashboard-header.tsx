@@ -1,16 +1,12 @@
 'use client';
 
-import type { Dispatch, SetStateAction } from 'react';
 import {
   Bell,
-  ChevronDown,
   LogOut,
-  Shield,
   Settings,
   User as UserIcon,
 } from 'lucide-react';
-import type { Role, User } from '@/lib/types';
-import { users } from '@/lib/data';
+import type { User } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
@@ -21,42 +17,11 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 interface DashboardHeaderProps {
   user: User;
-  setRole: Dispatch<SetStateAction<Role>>;
-}
-
-function RoleSwitcher({ currentRole, setRole }: { currentRole: Role, setRole: Dispatch<SetStateAction<Role>> }) {
-  return (
-    <div className="flex items-center gap-2">
-      <label htmlFor="role-switcher" className="text-sm font-medium text-muted-foreground">
-        Ver como:
-      </label>
-      <Select value={currentRole} onValueChange={(value) => setRole(value as Role)}>
-        <SelectTrigger className="w-[180px]">
-          <SelectValue placeholder="Selecciona un rol" />
-        </SelectTrigger>
-        <SelectContent>
-          {users.map((u) => (
-            <SelectItem key={u.id} value={u.role}>
-              <span className="font-medium capitalize">{u.role === 'student' ? 'Estudiante' : u.role === 'teacher' ? 'Profesor' : u.role === 'admin' ? 'Admin' : 'Coordinador'}</span>
-              <span className="text-muted-foreground"> ({u.name})</span>
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    </div>
-  );
 }
 
 function UserNav({ user }: { user: User }) {
@@ -100,7 +65,7 @@ function UserNav({ user }: { user: User }) {
   );
 }
 
-export function DashboardHeader({ user, setRole }: DashboardHeaderProps) {
+export function DashboardHeader({ user }: DashboardHeaderProps) {
   const getTitle = () => {
     switch(user.role) {
       case 'student': return 'Panel de Estudiante';
@@ -118,9 +83,6 @@ export function DashboardHeader({ user, setRole }: DashboardHeaderProps) {
         {getTitle()}
       </h1>
       <div className="ml-auto flex items-center gap-4">
-        <div className="hidden md:block">
-          <RoleSwitcher currentRole={user.role} setRole={setRole} />
-        </div>
         <Button variant="ghost" size="icon" className="rounded-full">
           <Bell className="h-5 w-5" />
           <span className="sr-only">Ver notificaciones</span>

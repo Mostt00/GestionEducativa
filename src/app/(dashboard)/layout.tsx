@@ -1,22 +1,26 @@
 'use client';
 import React from 'react';
-import { useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { DashboardLayout } from '@/components/dashboard/dashboard-layout';
-import type { Role, User, CalendarEvent } from '@/lib/types';
-import { users, studentCalendar } from '@/lib/data';
+import type { Role, User } from '@/lib/types';
+import { users } from '@/lib/data';
 import { ThemeProvider } from 'next-themes';
+
+const getRoleFromPathname = (pathname: string): Role => {
+  if (pathname.startsWith('/teacher')) return 'teacher';
+  if (pathname.startsWith('/admin')) return 'admin';
+  if (pathname.startsWith('/coordinator')) return 'coordinator';
+  return 'student';
+};
 
 export default function AppLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const [role, setRole] = useState<Role>('student');
+  const pathname = usePathname();
+  const role = getRoleFromPathname(pathname);
   const user = users.find((u) => u.role === role) as User;
-  
-  // The props passing via cloneElement is removed as it's not reliable.
-  // Child pages that need user data will get it from the context or another state management solution.
-  // For now, the user object is passed directly to components that need it, like DashboardLayout.
 
   return (
     <ThemeProvider
@@ -25,7 +29,7 @@ export default function AppLayout({
       enableSystem
       disableTransitionOnChange
     >
-      <DashboardLayout user={user} setRole={setRole}>
+      <DashboardLayout user={user}>
         {children}
       </DashboardLayout>
     </ThemeProvider>
