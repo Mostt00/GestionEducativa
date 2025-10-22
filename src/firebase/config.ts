@@ -1,10 +1,9 @@
-// Este archivo se generará dinámicamente con tu configuración de Firebase
-// Por ahora, lo dejamos como un marcador de posición.
+// Este archivo se generó dinámicamente con tu configuración de Firebase.
 export const firebaseConfig = {
-  apiKey: "AIzaSyXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
-  authDomain: "your-project-id.firebaseapp.com",
-  projectId: "your-project-id",
-  storageBucket: "your-project-id.appspot.com",
-  messagingSenderId: "123456789012",
-  appId: "1:123456789012:web:xxxxxxxxxxxxxxxxxxxxxx",
+  "projectId": "studio-6088436226-785cf",
+  "appId": "1:1084839828509:web:ab03e5b4e3a33e9db33af4",
+  "apiKey": "AIzaSyCa2kVRu4UK1jmQqsOdY5wLSxI3QLLNGng",
+  "authDomain": "studio-6088436226-785cf.firebaseapp.com",
+  "measurementId": "",
+  "messagingSenderId": "1084839828509"
 };
