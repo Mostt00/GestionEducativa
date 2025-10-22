@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import type { User } from '@/lib/types';
 import { users as mockUsers } from '@/lib/data'; // Import mock data
 import { PlusCircle } from 'lucide-react';
@@ -12,14 +12,45 @@ import { UserForm } from '@/components/admin/users/user-form';
 import { useToast } from '@/hooks/use-toast';
 import { DeleteUserDialog } from '@/components/admin/users/delete-user-dialog';
 
+const USERS_STORAGE_KEY = 'campus-hub-users';
+
 export default function AdminUsersPage() {
-  const [users, setUsers] = useState<User[]>(mockUsers);
-  const [isLoading, setIsLoading] = useState(false);
+  const [users, setUsers] = useState<User[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [userToDelete, setUserToDelete] = useState<User | null>(null);
   
   const { toast } = useToast();
+
+  useEffect(() => {
+    try {
+      const storedUsers = localStorage.getItem(USERS_STORAGE_KEY);
+      if (storedUsers) {
+        setUsers(JSON.parse(storedUsers));
+      } else {
+        setUsers(mockUsers);
+      }
+    } catch (error) {
+      console.error("Failed to load users from localStorage", error);
+      setUsers(mockUsers);
+    }
+    setIsLoading(false);
+  }, []);
+
+  const persistUsers = (updatedUsers: User[]) => {
+    setUsers(updatedUsers);
+    try {
+      localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(updatedUsers));
+    } catch (error) {
+      console.error("Failed to save users to localStorage", error);
+      toast({
+        variant: 'destructive',
+        title: 'Error de guardado',
+        description: 'No se pudieron guardar los cambios en el almacenamiento local.',
+      });
+    }
+  };
 
   const handleEditUser = (user: User) => {
     setSelectedUser(user);
@@ -32,16 +63,18 @@ export default function AdminUsersPage() {
   };
 
   const handleFormSuccess = (updatedOrNewUser: User) => {
+    let updatedUsers;
     if (selectedUser) {
       // Update existing user
-      setUsers(prevUsers => prevUsers.map(u => u.id === updatedOrNewUser.id ? updatedOrNewUser : u));
+      updatedUsers = users.map(u => u.id === updatedOrNewUser.id ? updatedOrNewUser : u);
     } else {
       // Add new user
-      setUsers(prevUsers => [updatedOrNewUser, ...prevUsers]);
+      updatedUsers = [updatedOrNewUser, ...users];
     }
-     setIsFormOpen(false);
-     setSelectedUser(null);
-  }
+    persistUsers(updatedUsers);
+    setIsFormOpen(false);
+    setSelectedUser(null);
+  };
 
   const handleFormClose = () => {
     setIsFormOpen(false);
@@ -54,9 +87,10 @@ export default function AdminUsersPage() {
   
   const handleDeleteConfirm = () => {
       if (!userToDelete) return;
-      setUsers(prevUsers => prevUsers.filter(u => u.id !== userToDelete.id));
+      const updatedUsers = users.filter(u => u.id !== userToDelete.id);
+      persistUsers(updatedUsers);
       toast({
-          title: "Usuario Eliminado (Simulado)",
+          title: "Usuario Eliminado",
           description: `${userToDelete.name} ha sido eliminado de la lista.`,
       });
       setUserToDelete(null);
