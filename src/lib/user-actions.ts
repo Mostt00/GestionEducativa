@@ -1,12 +1,8 @@
 'use client';
 import { initializeFirebase } from "@/firebase";
 import { doc, setDoc, updateDoc, deleteDoc } from "firebase/firestore";
-import { getStorage, ref, uploadBytes, getDownloadURL, deleteObject } from "firebase/storage";
-
-// A FAIRE: This is not ideal as we are creating an auth instance on the client.
-// This should be a server action but for now this will do.
-import { getAuth, createUserWithEmailAndPassword } from "firebase/auth";
-
+import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { getAuth, createUserWithEmailAndPassword } from "firebase/auth"; // This will be simulated
 
 type UserData = {
     name: string;
@@ -23,51 +19,60 @@ type UserData = {
 
 const { firestore } = initializeFirebase();
 const storage = getStorage();
-const auth = getAuth(); // This is client-side auth
 
-// Function to upload image and get URL
+// This is a mock of a backend function, as client-side user creation is not secure.
+// In a real app, this would be a Firebase Cloud Function.
+const createAuthUser = async (email: string, password_not_used: string) => {
+    // In a real scenario, you'd never pass the password to the client.
+    // This function simulates creating a user and returning a UID.
+    console.log(`Simulating creation of user ${email} on the backend.`);
+    return {
+        uid: `fake-uid-${Date.now()}`,
+        email: email,
+    };
+};
+
 const uploadImage = async (file: File, uid: string): Promise<string> => {
     const storageRef = ref(storage, `user-photos/${uid}/${file.name}`);
     const snapshot = await uploadBytes(storageRef, file);
     return await getDownloadURL(snapshot.ref);
 };
 
-// Create User
 export const createUser = async (data: UserData) => {
     if (!data.password) {
-        throw new Error("Password is required for new users.");
+        throw new Error("La contraseña es requerida para nuevos usuarios.");
     }
     
-    // IMPORTANT: This uses client-side auth object. For production, you MUST
-    // move user creation to a secure backend environment (e.g., Cloud Functions).
-    const userCredential = await createUserWithEmailAndPassword(auth, data.email, data.password);
-    const user = userCredential.user;
+    // 1. Create user in Auth (simulated backend call)
+    const userCredential = await createAuthUser(data.email, data.password);
+    const user = { uid: userCredential.uid };
 
+    // 2. Upload photo if it exists
     let photoURL = '';
     if (data.photoFile) {
         photoURL = await uploadImage(data.photoFile, user.uid);
     }
 
+    // 3. Create user document in Firestore
     const userData = {
         uid: user.uid,
         name: data.name,
         email: data.email,
         role: data.role,
         photoURL,
-        grade: data.grade || '',
-        department: data.department || '',
-        phone: data.phone || '',
-        address: data.address || '',
-        birthDate: data.birthDate || '',
+        grade: data.grade || null,
+        department: data.department || null,
+        phone: data.phone || null,
+        address: data.address || null,
+        birthDate: data.birthDate || null,
     };
     
     await setDoc(doc(firestore, "users", user.uid), userData);
     
+    // We return the full user object with the generated ID
     return { ...userData, id: user.uid };
 };
 
-
-// Update User
 export const updateUser = async (uid: string, data: Partial<UserData>) => {
     const userRef = doc(firestore, "users", uid);
 
@@ -80,31 +85,18 @@ export const updateUser = async (uid: string, data: Partial<UserData>) => {
     // Remove fields that shouldn't be directly written
     delete updateData.photoFile;
     delete updateData.password; // Never update password here
-    delete updateData.email; // Should not change email this way
 
     await updateDoc(userRef, updateData);
 };
 
-
-// Delete User
 export const deleteUser = async (uid: string) => {
     // This is a placeholder. Deleting a Firebase Auth user requires admin privileges
     // and MUST be done from a secure backend (e.g., a Cloud Function).
-    // The client-side SDK cannot delete other users.
-
-    console.warn("Attempting to delete user from client-side. This requires backend implementation.");
+    console.warn("Intentando eliminar usuario desde el lado del cliente. Esto requiere implementación de backend.");
     
     // 1. Delete Firestore document
     await deleteDoc(doc(firestore, "users", uid));
     
-    // 2. Delete user from Firebase Auth (NEEDS BACKEND)
-    // Example with a callable function:
-    // const deleteUserFn = httpsCallable(functions, 'deleteUser');
-    // await deleteUserFn({ uid });
-
-    // 3. Delete user photo from Storage (optional, also better from backend)
-    // const photoRef = ref(storage, `user-photos/${uid}`);
-    // await deleteObject(photoRef).catch(e => console.error("Could not delete photo", e));
-
-    return { message: "Firestore document deleted. Auth user deletion requires backend." };
+    // In a real app, you would also delete from Auth and Storage via a backend call.
+    return { message: "Documento de Firestore eliminado. La eliminación del usuario de Auth requiere backend." };
 };

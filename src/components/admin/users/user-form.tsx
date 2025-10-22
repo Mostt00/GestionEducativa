@@ -5,7 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useState } from 'react';
 import { ArrowLeft, Loader2, Save, Upload } from 'lucide-react';
-import type { User, Role } from '@/lib/types';
+import type { User } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { createUser, updateUser } from '@/lib/user-actions';
 
@@ -42,10 +42,9 @@ const formSchema = z.object({
   address: z.string().optional(),
   birthDate: z.string().optional(),
   photoFile: z.instanceof(File).optional(),
-  id: z.string().optional(), // Added to differentiate create/update
 }).refine(data => {
     // Password is required only for new users (when id is not present)
-    if (!data.id && (!data.password || data.password.length < 6)) {
+    if (!('id' in data) && (!data.password || data.password.length < 6)) {
         return false;
     }
     return true;
@@ -55,7 +54,7 @@ const formSchema = z.object({
 });
 
 
-type FormValues = z.infer<typeof formSchema>;
+type FormValues = z.infer<typeof formSchema> & { id?: string };
 
 interface UserFormProps {
   user?: User | null;
@@ -70,7 +69,7 @@ export function UserForm({ user, onClose }: UserFormProps) {
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      id: user?.id,
+      id: user?.uid,
       name: user?.name || '',
       email: user?.email || '',
       role: user?.role || 'student',
