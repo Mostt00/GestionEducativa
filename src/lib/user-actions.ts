@@ -2,7 +2,6 @@
 import { initializeFirebase } from "@/firebase";
 import { doc, setDoc, updateDoc, deleteDoc } from "firebase/firestore";
 import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
-import { getAuth, createUserWithEmailAndPassword } from "firebase/auth"; // This will be simulated
 
 type UserData = {
     name: string;
@@ -26,6 +25,8 @@ const createAuthUser = async (email: string, password_not_used: string) => {
     // In a real scenario, you'd never pass the password to the client.
     // This function simulates creating a user and returning a UID.
     console.log(`Simulating creation of user ${email} on the backend.`);
+    // Simulate network delay
+    await new Promise(resolve => setTimeout(resolve, 1000));
     return {
         uid: `fake-uid-${Date.now()}`,
         email: email,
