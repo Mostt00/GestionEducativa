@@ -2,8 +2,9 @@
 
 import { useState, useEffect } from 'react';
 import type { User } from '@/lib/types';
-import { users as mockUsers } from '@/lib/data'; // Import mock data
 import { PlusCircle } from 'lucide-react';
+import { useFirestore } from '@/firebase';
+import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -11,8 +12,7 @@ import { UserTable } from '@/components/admin/users/user-table';
 import { UserForm } from '@/components/admin/users/user-form';
 import { useToast } from '@/hooks/use-toast';
 import { DeleteUserDialog } from '@/components/admin/users/delete-user-dialog';
-
-const USERS_STORAGE_KEY = 'campus-hub-users';
+import { deleteUser as deleteUserAction } from '@/lib/user-actions';
 
 export default function AdminUsersPage() {
   const [users, setUsers] = useState<User[]>([]);
@@ -21,36 +21,33 @@ export default function AdminUsersPage() {
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [userToDelete, setUserToDelete] = useState<User | null>(null);
   
+  const firestore = useFirestore();
   const { toast } = useToast();
 
   useEffect(() => {
-    try {
-      const storedUsers = localStorage.getItem(USERS_STORAGE_KEY);
-      if (storedUsers) {
-        setUsers(JSON.parse(storedUsers));
-      } else {
-        setUsers(mockUsers);
-      }
-    } catch (error) {
-      console.error("Failed to load users from localStorage", error);
-      setUsers(mockUsers);
-    }
-    setIsLoading(false);
-  }, []);
+    if (!firestore) return;
 
-  const persistUsers = (updatedUsers: User[]) => {
-    setUsers(updatedUsers);
-    try {
-      localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(updatedUsers));
-    } catch (error) {
-      console.error("Failed to save users to localStorage", error);
+    setIsLoading(true);
+    
+    const usersQuery = query(collection(firestore, 'users'), orderBy('name', 'asc'));
+
+    const unsubscribe = onSnapshot(usersQuery, (snapshot) => {
+      const usersData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as User));
+      setUsers(usersData);
+      setIsLoading(false);
+    }, (error) => {
+      console.error("Error fetching users from Firestore:", error);
       toast({
         variant: 'destructive',
-        title: 'Error de guardado',
-        description: 'No se pudieron guardar los cambios en el almacenamiento local.',
+        title: 'Error de Carga',
+        description: 'No se pudieron cargar los usuarios desde Firestore.',
       });
-    }
-  };
+      setIsLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, [firestore, toast]);
+
 
   const handleEditUser = (user: User) => {
     setSelectedUser(user);
@@ -62,18 +59,13 @@ export default function AdminUsersPage() {
     setIsFormOpen(true);
   };
 
-  const handleFormSuccess = (updatedOrNewUser: User) => {
-    let updatedUsers;
-    if (selectedUser) {
-      // Update existing user
-      updatedUsers = users.map(u => u.id === updatedOrNewUser.id ? updatedOrNewUser : u);
-    } else {
-      // Add new user
-      updatedUsers = [updatedOrNewUser, ...users];
-    }
-    persistUsers(updatedUsers);
+  const handleFormSuccess = () => {
     setIsFormOpen(false);
     setSelectedUser(null);
+    toast({
+        title: selectedUser ? 'Usuario Actualizado' : 'Usuario Creado',
+        description: `Los datos se han ${selectedUser ? 'actualizado' : 'guardado'} correctamente.`,
+    });
   };
 
   const handleFormClose = () => {
@@ -85,15 +77,25 @@ export default function AdminUsersPage() {
     setUserToDelete(user);
   };
   
-  const handleDeleteConfirm = () => {
+  const handleDeleteConfirm = async () => {
       if (!userToDelete) return;
-      const updatedUsers = users.filter(u => u.id !== userToDelete.id);
-      persistUsers(updatedUsers);
-      toast({
-          title: "Usuario Eliminado",
-          description: `${userToDelete.name} ha sido eliminado de la lista.`,
-      });
-      setUserToDelete(null);
+      
+      try {
+        await deleteUserAction(userToDelete.uid);
+        toast({
+            title: "Usuario Eliminado",
+            description: `${userToDelete.name} ha sido eliminado del sistema.`,
+        });
+      } catch (error: any) {
+        console.error('Error deleting user:', error);
+        toast({
+            variant: 'destructive',
+            title: 'Error al Eliminar',
+            description: error.message || 'No se pudo eliminar el usuario.',
+        });
+      } finally {
+        setUserToDelete(null);
+      }
   };
 
   if (isFormOpen) {
