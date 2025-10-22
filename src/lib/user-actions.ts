@@ -26,8 +26,8 @@ type UserData = {
 // This is a workaround to create users from the client-side without signing out the current admin user.
 const secondaryApp = initializeApp(firebaseConfig, "secondary");
 const secondaryAuth = getAuth(secondaryApp);
-const firestore = getFirestore();
-const storage = getStorage();
+const firestore = getFirestore(secondaryApp);
+const storage = getStorage(secondaryApp);
 
 export const createUser = async (data: UserData) => {
     if (!secondaryAuth) {
