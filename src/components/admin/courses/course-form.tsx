@@ -34,7 +34,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 const formSchema = z.object({
   nombre: z.string().min(3, 'El nombre debe tener al menos 3 caracteres.'),
   descripcion: z.string().min(10, 'La descripción debe tener al menos 10 caracteres.'),
-  codigo: z.string().min(3, 'El código debe tener al menos 3 caracteres.'),
   profesorAsignado: z.string().optional(),
   grado: z.string().min(1, 'El grado o nivel es requerido.'),
   tipoInstitucion: z.enum(['colegio', 'universidad'], { required_error: 'Debe seleccionar un tipo de institución.' }),
@@ -60,7 +59,6 @@ export function CourseForm({ course, teachers, onClose, onSuccess }: CourseFormP
     defaultValues: {
       nombre: course?.nombre || '',
       descripcion: course?.descripcion || '',
-      codigo: course?.codigo || '',
       profesorAsignado: course?.profesorAsignado || 'unassigned',
       grado: course?.grado || '',
       tipoInstitucion: course?.tipoInstitucion,
@@ -78,7 +76,7 @@ export function CourseForm({ course, teachers, onClose, onSuccess }: CourseFormP
 
     setIsLoading(true);
     try {
-      const courseData: CourseData = {
+      const courseData: Omit<Course, 'id' | 'codigo' | 'fechaCreacion'> = {
         ...data,
         profesorAsignado: data.profesorAsignado === 'unassigned' ? '' : data.profesorAsignado || '',
       };
@@ -126,13 +124,11 @@ export function CourseForm({ course, teachers, onClose, onSuccess }: CourseFormP
                 </FormItem>
               )} />
               
-              <FormField control={form.control} name="codigo" render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Código del Curso</FormLabel>
-                  <FormControl><Input placeholder="ej. MAT101" {...field} /></FormControl>
-                  <FormMessage />
-                </FormItem>
-              )} />
+              <div className="space-y-2">
+                <Label>Código del Curso</Label>
+                <Input value={course?.codigo || 'Se generará automáticamente'} disabled />
+                <FormDescription>El código no se puede modificar.</FormDescription>
+              </div>
 
               <FormField control={form.control} name="descripcion" render={({ field }) => (
                 <FormItem className="md:col-span-2">

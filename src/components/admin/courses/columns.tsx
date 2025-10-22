@@ -12,6 +12,8 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Badge } from '@/components/ui/badge';
 import type { Course, User } from '@/lib/types';
+import { format } from 'date-fns';
+import { es } from 'date-fns/locale';
 
 const institutionTranslations: Record<Course['tipoInstitucion'], string> = {
   colegio: 'Colegio',
@@ -69,9 +71,13 @@ export const createCourseColumns = ({ onEdit, onDelete, teachers }: ColumnsProps
       },
     },
     {
-      accessorKey: 'grado',
-      header: 'Grado/Nivel',
-      cell: ({ row }) => <span>{row.original.grado}</span>
+        accessorKey: 'fechaCreacion',
+        header: 'Fecha de Creación',
+        cell: ({ row }) => {
+            const fecha = row.original.fechaCreacion;
+            if (!fecha || !fecha.toDate) return 'N/A';
+            return <span>{format(fecha.toDate(), "dd/MM/yyyy", { locale: es })}</span>
+        },
     },
     {
       id: 'actions',

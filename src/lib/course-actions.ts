@@ -12,8 +12,8 @@ import {
 } from "firebase/firestore";
 import type { Course } from "./types";
 
-// Type for the data used to create/update a course, without the ID
-export type CourseData = Omit<Course, 'id' | 'fechaCreacion'>;
+// Type for the data used to create/update a course, without the ID, codigo and fechaCreacion
+export type CourseData = Omit<Course, 'id' | 'codigo' | 'fechaCreacion'>;
 
 /**
  * Listens for real-time updates to the courses collection.
@@ -39,6 +39,17 @@ export const listenToCourses = (
 };
 
 /**
+ * Generates a unique course code.
+ * @param courseName - The name of the course.
+ * @returns A unique code (e.g., MA4582).
+ */
+const generateCourseCode = (courseName: string): string => {
+    const prefix = courseName.substring(0, 2).toUpperCase();
+    const randomNumber = Math.floor(1000 + Math.random() * 9000); // 4-digit random number
+    return `${prefix}${randomNumber}`;
+};
+
+/**
  * Creates a new course in Firestore.
  * @param firestore - The Firestore instance.
  * @param courseData - The data for the new course.
@@ -46,8 +57,10 @@ export const listenToCourses = (
  */
 export const createCourse = async (firestore: Firestore, courseData: CourseData) => {
   const coursesCollection = collection(firestore, "cursos");
+  const codigo = generateCourseCode(courseData.nombre);
   await addDoc(coursesCollection, {
     ...courseData,
+    codigo,
     fechaCreacion: serverTimestamp(),
   });
 };
@@ -61,7 +74,9 @@ export const createCourse = async (firestore: Firestore, courseData: CourseData)
  */
 export const updateCourse = async (firestore: Firestore, courseId: string, courseData: Partial<CourseData>) => {
   const courseDoc = doc(firestore, "cursos", courseId);
-  await updateDoc(courseDoc, courseData);
+  // We ensure `codigo` is not part of the update data.
+  const { codigo, ...updateData } = courseData as any;
+  await updateDoc(courseDoc, updateData);
 };
 
 /**
