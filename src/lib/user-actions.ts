@@ -3,7 +3,7 @@
 import { doc, setDoc, updateDoc, deleteDoc, getFirestore } from "firebase/firestore";
 import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { getAuth, createUserWithEmailAndPassword } from "firebase/auth";
-import { initializeApp } from "firebase/app";
+import { initializeApp, getApps } from "firebase/app";
 import { firebaseConfig } from "@/firebase/config";
 import type { User, Role } from './types';
 
@@ -24,7 +24,7 @@ type UserData = {
 
 // Create a temporary secondary Firebase app instance to manage users
 // This is a workaround to create users from the client-side without signing out the current admin user.
-const secondaryApp = initializeApp(firebaseConfig, "secondary");
+const secondaryApp = getApps().find(app => app.name === 'secondary') || initializeApp(firebaseConfig, "secondary");
 const secondaryAuth = getAuth(secondaryApp);
 const firestore = getFirestore(secondaryApp);
 const storage = getStorage(secondaryApp);
@@ -59,7 +59,7 @@ export const createUser = async (data: UserData) => {
         email: data.email,
         role: data.role,
         photoURL: photoURL,
-        studentType: data.studentType || undefined,
+        studentType: data.role === 'student' ? data.studentType : undefined,
         grade: data.grade || '',
         department: data.department || '',
         phone: data.phone || '',
@@ -67,6 +67,9 @@ export const createUser = async (data: UserData) => {
         birthDate: data.birthDate || '',
     };
     
+    // Remove undefined fields before saving
+    Object.keys(userProfile).forEach(key => (userProfile as any)[key] === undefined && delete (userProfile as any)[key]);
+
     await setDoc(userDocRef, userProfile);
 
     // Return the complete user object
@@ -87,9 +90,9 @@ export const updateUser = async (id: string, data: Partial<UserData>) => {
     const updateData: Partial<User> = {
         name: data.name,
         role: data.role,
-        studentType: data.studentType,
+        studentType: data.role === 'student' ? data.studentType : undefined,
         grade: data.grade,
-        department: data.department,
+        department: data.role !== 'student' ? data.department : undefined,
         phone: data.phone,
         address: data.address,
         birthDate: data.birthDate,
@@ -97,7 +100,7 @@ export const updateUser = async (id: string, data: Partial<UserData>) => {
     };
     
     // Remove undefined fields before updating
-    Object.keys(updateData).forEach(key => updateData[key as keyof typeof updateData] === undefined && delete updateData[key as keyof typeof updateData]);
+    Object.keys(updateData).forEach(key => (updateData as any)[key] === undefined && delete (updateData as any)[key]);
 
     await updateDoc(userDocRef, updateData);
 
