@@ -9,6 +9,7 @@ export type User = {
   photoURL?: string;
   role: Role;
   phone?: string;
+  studentType?: 'colegio' | 'universidad';
   grade?: string; // For students
   department?: string; // For teachers/coordinators
   address?: string;
@@ -35,7 +36,7 @@ export type Course = {
   subject: string;
   progress?: number;
   grade?: string;
-  teacher?: string;
+teacher?: string;
   cortes?: Corte[];
 };
 

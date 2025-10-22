@@ -36,6 +36,7 @@ const formSchema = z.object({
   email: z.string().email('Por favor, introduce un correo electrónico válido.'),
   password: z.string().optional(),
   role: z.enum(['student', 'teacher', 'coordinator', 'admin']),
+  studentType: z.enum(['colegio', 'universidad']).optional(),
   grade: z.string().optional(),
   department: z.string().optional(),
   phone: z.string().optional(),
@@ -64,6 +65,10 @@ interface UserFormProps {
   onSuccess: (user: User) => void;
 }
 
+const collegeGrades = Array.from({ length: 11 }, (_, i) => `${i + 1}`);
+const universitySemesters = Array.from({ length: 10 }, (_, i) => `${i + 1}º Semestre`);
+
+
 export function UserForm({ user, onClose, onSuccess }: UserFormProps) {
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
@@ -76,6 +81,7 @@ export function UserForm({ user, onClose, onSuccess }: UserFormProps) {
       name: user?.name || '',
       email: user?.email || '',
       role: user?.role || 'student',
+      studentType: user?.studentType,
       grade: user?.grade || '',
       department: user?.department || '',
       phone: user?.phone || '',
@@ -85,6 +91,7 @@ export function UserForm({ user, onClose, onSuccess }: UserFormProps) {
   });
 
   const selectedRole = form.watch('role');
+  const studentType = form.watch('studentType');
 
   const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -98,11 +105,21 @@ export function UserForm({ user, onClose, onSuccess }: UserFormProps) {
     setIsLoading(true);
     try {
       let result;
+      const finalData = { ...data };
+      if (data.role !== 'student') {
+        finalData.studentType = undefined;
+        finalData.grade = undefined;
+      }
+      if (data.role === 'student' && data.studentType === 'colegio') {
+         finalData.grade = `${data.grade}`;
+      }
+
+
       if (user) {
-        result = await updateUser(user.id, data);
+        result = await updateUser(user.id, finalData);
         toast({ title: 'Usuario actualizado', description: `Los datos de ${data.name} se han actualizado.` });
       } else {
-        result = await createUser(data);
+        result = await createUser(finalData);
         toast({ title: 'Usuario creado', description: `${data.name} ha sido añadido al sistema.` });
       }
       onSuccess(result as User);
@@ -153,7 +170,7 @@ export function UserForm({ user, onClose, onSuccess }: UserFormProps) {
                 <FormField control={form.control} name="name" render={({ field }) => (
                     <FormItem>
                         <FormLabel>Nombre Completo</FormLabel>
-                        <FormControl><Input placeholder="John Doe" {...field} /></FormControl>
+                        <FormControl><Input placeholder="John Doe" {...field} value={field.value || ''} /></FormControl>
                         <FormMessage />
                     </FormItem>
                 )} />
@@ -161,7 +178,7 @@ export function UserForm({ user, onClose, onSuccess }: UserFormProps) {
                 <FormField control={form.control} name="email" render={({ field }) => (
                     <FormItem>
                         <FormLabel>Correo Electrónico</FormLabel>
-                        <FormControl><Input type="email" placeholder="john.doe@example.com" {...field} disabled={!!user} /></FormControl>
+                        <FormControl><Input type="email" placeholder="john.doe@example.com" {...field} disabled={!!user} value={field.value || ''} /></FormControl>
                         <FormMessage />
                     </FormItem>
                 )} />
@@ -170,7 +187,7 @@ export function UserForm({ user, onClose, onSuccess }: UserFormProps) {
                     <FormField control={form.control} name="password" render={({ field }) => (
                         <FormItem>
                             <FormLabel>Contraseña</FormLabel>
-                            <FormControl><Input type="password" placeholder="••••••••" {...field} /></FormControl>
+                            <FormControl><Input type="password" placeholder="••••••••" {...field} value={field.value || ''} /></FormControl>
                             <FormDescription>Mínimo 6 caracteres.</FormDescription>
                             <FormMessage />
                         </FormItem>
@@ -194,20 +211,59 @@ export function UserForm({ user, onClose, onSuccess }: UserFormProps) {
                 )} />
 
                 {selectedRole === 'student' && (
-                     <FormField control={form.control} name="grade" render={({ field }) => (
+                  <>
+                    <FormField control={form.control} name="studentType" render={({ field }) => (
+                      <FormItem>
+                          <FormLabel>Tipo de Estudiante</FormLabel>
+                          <Select onValueChange={(value) => { field.onChange(value); form.setValue('grade', ''); }} defaultValue={field.value}>
+                          <FormControl><SelectTrigger><SelectValue placeholder="Selecciona el tipo" /></SelectTrigger></FormControl>
+                          <SelectContent>
+                              <SelectItem value="colegio">Colegio</SelectItem>
+                              <SelectItem value="universidad">Universidad</SelectItem>
+                          </SelectContent>
+                          </Select>
+                          <FormMessage />
+                      </FormItem>
+                    )} />
+
+                    {studentType === 'colegio' && (
+                      <FormField control={form.control} name="grade" render={({ field }) => (
                         <FormItem>
-                            <FormLabel>Grado/Semestre</FormLabel>
-                            <FormControl><Input placeholder="ej. 10º Grado o 3er Semestre" {...field} /></FormControl>
+                            <FormLabel>Grado</FormLabel>
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl><SelectTrigger><SelectValue placeholder="Selecciona el grado" /></SelectTrigger></FormControl>
+                            <SelectContent>
+                                {collegeGrades.map(grade => <SelectItem key={grade} value={grade}>{grade}</SelectItem>)}
+                            </SelectContent>
+                            </Select>
                             <FormMessage />
                         </FormItem>
-                    )} />
+                      )} />
+                    )}
+
+                    {studentType === 'universidad' && (
+                      <FormField control={form.control} name="grade" render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Semestre</FormLabel>
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl><SelectTrigger><SelectValue placeholder="Selecciona el semestre" /></SelectTrigger></FormControl>
+                            <SelectContent>
+                                {universitySemesters.map(semester => <SelectItem key={semester} value={semester}>{semester}</SelectItem>)}
+                            </SelectContent>
+                            </Select>
+                            <FormMessage />
+                        </FormItem>
+                      )} />
+                    )}
+                  </>
                 )}
+
 
                 {(selectedRole === 'teacher' || selectedRole === 'coordinator') && (
                      <FormField control={form.control} name="department" render={({ field }) => (
                         <FormItem>
                             <FormLabel>Departamento/Área</FormLabel>
-                            <FormControl><Input placeholder="ej. Ciencias de la Computación" {...field} /></FormControl>
+                            <FormControl><Input placeholder="ej. Ciencias de la Computación" {...field} value={field.value || ''} /></FormControl>
                             <FormMessage />
                         </FormItem>
                     )} />
@@ -216,7 +272,7 @@ export function UserForm({ user, onClose, onSuccess }: UserFormProps) {
                 <FormField control={form.control} name="phone" render={({ field }) => (
                     <FormItem>
                         <FormLabel>Teléfono</FormLabel>
-                        <FormControl><Input type="tel" placeholder="+1 234 567 890" {...field} /></FormControl>
+                        <FormControl><Input type="tel" placeholder="+1 234 567 890" {...field} value={field.value || ''} /></FormControl>
                         <FormMessage />
                     </FormItem>
                 )} />
@@ -224,7 +280,7 @@ export function UserForm({ user, onClose, onSuccess }: UserFormProps) {
                 <FormField control={form.control} name="birthDate" render={({ field }) => (
                     <FormItem>
                         <FormLabel>Fecha de Nacimiento</FormLabel>
-                        <FormControl><Input type="date" {...field} /></FormControl>
+                        <FormControl><Input type="date" {...field} value={field.value || ''} /></FormControl>
                         <FormMessage />
                     </FormItem>
                 )} />
@@ -232,7 +288,7 @@ export function UserForm({ user, onClose, onSuccess }: UserFormProps) {
                  <FormField control={form.control} name="address" render={({ field }) => (
                     <FormItem className="md:col-span-2">
                         <FormLabel>Dirección</FormLabel>
-                        <FormControl><Input placeholder="123 Main St, Anytown, USA" {...field} /></FormControl>
+                        <FormControl><Input placeholder="123 Main St, Anytown, USA" {...field} value={field.value || ''} /></FormControl>
                         <FormMessage />
                     </FormItem>
                 )} />
