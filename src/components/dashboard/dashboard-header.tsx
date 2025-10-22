@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -38,6 +39,16 @@ function UserNav({ user }: { user: User }) {
       router.push('/login');
     }
   };
+  
+  const getBasePath = (role: User['role']) => {
+    switch (role) {
+        case 'student': return 'estudiantes';
+        case 'teacher': return 'docentes';
+        case 'admin': return 'admin';
+        case 'coordinator': return 'coordinadores';
+        default: return '';
+    }
+  }
 
   return (
     <DropdownMenu>
@@ -64,7 +75,7 @@ function UserNav({ user }: { user: User }) {
           <span>Perfil</span>
         </DropdownMenuItem>
         <DropdownMenuItem>
-          <Link href={`/${user.role === 'student' ? 'estudiantes' : user.role}/configuracion`} className='flex items-center w-full'>
+          <Link href={`/${getBasePath(user.role)}/configuracion`} className='flex items-center w-full'>
             <Settings className="mr-2 h-4 w-4" />
             <span>Configuración</span>
           </Link>
