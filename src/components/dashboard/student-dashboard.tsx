@@ -33,6 +33,8 @@ import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { isToday, isTomorrow } from 'date-fns';
+import { NewsCarousel } from './news-carousel';
+
 
 interface StudentDashboardProps {
   user: User;
@@ -108,6 +110,8 @@ export default function StudentDashboard({ user }: StudentDashboardProps) {
 
   return (
     <div className="flex flex-col gap-6">
+        <NewsCarousel />
+
       <div>
         <h2 className="font-headline text-2xl font-bold tracking-tight text-foreground">
           ¡{greeting}, {user.name.split(' ')[0]}!
