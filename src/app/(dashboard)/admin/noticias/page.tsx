@@ -16,17 +16,19 @@ import {
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Loader2, Save } from 'lucide-react';
+import { Loader2, Save, Upload } from 'lucide-react';
 import Image from 'next/image';
 import { Skeleton } from '@/components/ui/skeleton';
 import { PopulateNewsButton } from '@/components/admin/news/populate-news-button';
+
+type EditableNewsItem = Omit<NewsItem, 'id'> & { imageFile?: File; imagePreview?: string };
 
 export default function AdminNewsPage() {
   const firestore = useFirestore();
   const { toast } = useToast();
   const [news, setNews] = useState<NewsItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [editingItems, setEditingItems] = useState<Record<string, NewsItem>>({});
+  const [editingItems, setEditingItems] = useState<Record<string, EditableNewsItem>>({});
   const [savingId, setSavingId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -62,20 +64,41 @@ export default function AdminNewsPage() {
     }));
   };
 
+  const handleImageChange = (id: string, event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      setEditingItems((prev) => ({
+        ...prev,
+        [id]: {
+          ...prev[id],
+          imageFile: file,
+          imagePreview: URL.createObjectURL(file),
+        },
+      }));
+    }
+  };
+
   const handleSave = async (id: string) => {
     if (!firestore) return;
     setSavingId(id);
     const itemToSave = editingItems[id];
 
-    // Destructure to remove id before sending to update function
-    const { id: itemId, ...updateData } = itemToSave;
-    
     try {
-      await updateNewsItem(firestore, id, updateData);
+      await updateNewsItem(firestore, id, itemToSave);
       toast({
         title: 'Noticia actualizada',
         description: `El artículo "${itemToSave.title}" ha sido guardado.`,
       });
+      // Clear the preview and file after successful upload
+      setEditingItems(prev => ({
+        ...prev,
+        [id]: {
+          ...prev[id],
+          imageFile: undefined,
+          imagePreview: undefined
+        }
+      }));
+
     } catch (error) {
       console.error('Error saving news item:', error);
       toast({
@@ -112,7 +135,6 @@ export default function AdminNewsPage() {
                         <div className="space-y-4 mt-4">
                             <Skeleton className="h-10 w-full" />
                             <Skeleton className="h-10 w-full" />
-                            <Skeleton className="h-10 w-full" />
                         </div>
                     </CardContent>
                     <CardFooter>
@@ -142,19 +164,27 @@ export default function AdminNewsPage() {
                     return (
                     <Card key={item.id}>
                         <CardHeader>
-                        <CardTitle className="leading-tight">{item.title}</CardTitle>
-                        <CardDescription>
+                          <CardTitle className="leading-tight">{editedItem.title}</CardTitle>
+                          <CardDescription>
                             Gestiona el contenido de esta tarjeta.
-                        </CardDescription>
+                          </CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-4">
-                            <div className="relative aspect-video w-full overflow-hidden rounded-lg">
-                                <Image
-                                src={editedItem.src}
-                                alt={editedItem.title}
-                                fill
-                                className="object-cover"
-                                />
+                            <div className="space-y-2">
+                              <Label>Imagen Actual</Label>
+                              <div className="relative aspect-video w-full overflow-hidden rounded-lg">
+                                  <Image
+                                  src={editedItem.imagePreview || editedItem.src}
+                                  alt={editedItem.title}
+                                  fill
+                                  className="object-cover"
+                                  />
+                              </div>
+                              <Input id={`picture-upload-${item.id}`} type="file" accept="image/*" className="hidden" onChange={(e) => handleImageChange(item.id, e)} />
+                              <Label htmlFor={`picture-upload-${item.id}`} className="cursor-pointer inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2 text-center w-full">
+                                  <Upload className="mr-2 h-4 w-4" />
+                                  Cambiar Imagen
+                              </Label>
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor={`title-${item.id}`}>Título</Label>
@@ -170,14 +200,6 @@ export default function AdminNewsPage() {
                                 id={`category-${item.id}`}
                                 value={editedItem.category}
                                 onChange={(e) => handleInputChange(item.id, 'category', e.target.value)}
-                                />
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor={`src-${item.id}`}>URL de la Imagen</Label>
-                                <Input
-                                id={`src-${item.id}`}
-                                value={editedItem.src}
-                                onChange={(e) => handleInputChange(item.id, 'src', e.target.value)}
                                 />
                             </div>
                         </CardContent>

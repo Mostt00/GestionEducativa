@@ -9,6 +9,7 @@ import {
   type Firestore,
   getDocs
 } from "firebase/firestore";
+import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import type { NewsItem } from "./types";
 import { initialNewsData } from "./data";
 
@@ -39,13 +40,25 @@ export const listenToNews = (
  * Updates an existing news item in Firestore.
  * @param firestore - The Firestore instance.
  * @param newsId - The ID of the news item to update.
- * @param newsData - The data to update.
+ * @param newsData - The data to update, can include a file to upload.
  * @returns A promise that resolves when the item is updated.
  */
-export const updateNewsItem = async (firestore: Firestore, newsId: string, newsData: Partial<Omit<NewsItem, 'id'>>) => {
+export const updateNewsItem = async (firestore: Firestore, newsId: string, newsData: Partial<Omit<NewsItem, 'id'>> & { imageFile?: File }) => {
+  const { imageFile, ...textData } = newsData;
+  const storage = getStorage();
+  let finalData = { ...textData };
+
+  if (imageFile) {
+    const storageRef = ref(storage, `news-images/${newsId}/${imageFile.name}`);
+    const snapshot = await uploadBytes(storageRef, imageFile);
+    const downloadURL = await getDownloadURL(snapshot.ref);
+    finalData.src = downloadURL;
+  }
+
   const newsDoc = doc(firestore, "news", newsId);
-  await updateDoc(newsDoc, newsData);
+  await updateDoc(newsDoc, finalData);
 };
+
 
 /**
  * Populates the news collection with initial data if it's empty.
