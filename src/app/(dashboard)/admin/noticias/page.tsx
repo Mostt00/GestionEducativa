@@ -9,7 +9,6 @@ import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
@@ -20,6 +19,7 @@ import { Loader2, Save, Upload } from 'lucide-react';
 import Image from 'next/image';
 import { Skeleton } from '@/components/ui/skeleton';
 import { PopulateNewsButton } from '@/components/admin/news/populate-news-button';
+import isEqual from 'lodash.isequal';
 
 type EditableNewsItem = Omit<NewsItem, 'id'> & { imageFile?: File; imagePreview?: string };
 
@@ -29,7 +29,8 @@ export default function AdminNewsPage() {
   const [news, setNews] = useState<NewsItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [editingItems, setEditingItems] = useState<Record<string, EditableNewsItem>>({});
-  const [savingId, setSavingId] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const [hasChanges, setHasChanges] = useState(false);
 
   useEffect(() => {
     if (!firestore) return;
@@ -56,8 +57,15 @@ export default function AdminNewsPage() {
 
     return () => unsubscribe();
   }, [firestore, toast]);
+  
+  // Effect to check for changes
+  useEffect(() => {
+    const originalItems = news.reduce((acc, item) => ({ ...acc, [item.id]: item }), {});
+    setHasChanges(!isEqual(originalItems, editingItems));
+  }, [editingItems, news]);
 
-  const handleInputChange = (id: string, field: keyof NewsItem, value: string) => {
+
+  const handleInputChange = (id: string, field: keyof EditableNewsItem, value: string) => {
     setEditingItems((prev) => ({
       ...prev,
       [id]: { ...prev[id], [field]: value },
@@ -78,48 +86,54 @@ export default function AdminNewsPage() {
     }
   };
 
-  const handleSave = async (id: string) => {
+  const handleSaveAll = async () => {
     if (!firestore) return;
-    setSavingId(id);
-    const itemToSave = editingItems[id];
+    setIsSaving(true);
+    
+    const updatePromises = news.map(originalItem => {
+        const editedItem = editingItems[originalItem.id];
+        // Check if the item has actually changed before updating
+        if (!isEqual(originalItem, editedItem)) {
+            return updateNewsItem(firestore, originalItem.id, editedItem);
+        }
+        return Promise.resolve();
+    });
 
     try {
-      await updateNewsItem(firestore, id, itemToSave);
+      await Promise.all(updatePromises);
       toast({
-        title: 'Noticia actualizada',
-        description: `El artículo "${itemToSave.title}" ha sido guardado.`,
+        title: 'Noticias actualizadas',
+        description: 'Todos los cambios han sido guardados.',
       });
-      // Clear the preview and file after successful upload
-      setEditingItems(prev => ({
-        ...prev,
-        [id]: {
-          ...prev[id],
-          imageFile: undefined,
-          imagePreview: undefined
-        }
-      }));
-
     } catch (error) {
-      console.error('Error saving news item:', error);
+      console.error('Error saving news items:', error);
       toast({
         variant: 'destructive',
         title: 'Error al guardar',
-        description: 'No se pudo actualizar la noticia.',
+        description: 'No se pudieron actualizar todas las noticias.',
       });
     } finally {
-      setSavingId(null);
+      setIsSaving(false);
     }
   };
 
   return (
     <div className="space-y-6">
-       <div>
-        <h1 className="font-headline text-2xl font-bold tracking-tight text-foreground">
-            Gestión de Noticias
-        </h1>
-        <p className="text-muted-foreground">
-            Edita el contenido del carrusel de noticias principal.
-        </p>
+      <div className="flex items-center justify-between">
+        <div>
+            <h1 className="font-headline text-2xl font-bold tracking-tight text-foreground">
+                Gestión de Noticias
+            </h1>
+            <p className="text-muted-foreground">
+                Edita el contenido del carrusel de noticias principal.
+            </p>
+        </div>
+        <div className="flex gap-2">
+            <Button onClick={handleSaveAll} disabled={isSaving || !hasChanges}>
+                {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+                Guardar Cambios
+            </Button>
+        </div>
       </div>
 
       {isLoading ? (
@@ -137,9 +151,6 @@ export default function AdminNewsPage() {
                             <Skeleton className="h-10 w-full" />
                         </div>
                     </CardContent>
-                    <CardFooter>
-                        <Skeleton className="h-10 w-24 ml-auto" />
-                    </CardFooter>
                 </Card>
             ))}
         </div>
@@ -203,20 +214,6 @@ export default function AdminNewsPage() {
                                 />
                             </div>
                         </CardContent>
-                        <CardFooter>
-                        <Button
-                            className="ml-auto"
-                            onClick={() => handleSave(item.id)}
-                            disabled={savingId === item.id}
-                        >
-                            {savingId === item.id ? (
-                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            ) : (
-                            <Save className="mr-2 h-4 w-4" />
-                            )}
-                            Guardar
-                        </Button>
-                        </CardFooter>
                     </Card>
                     );
                 })}
