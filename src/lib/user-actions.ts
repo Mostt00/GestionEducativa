@@ -23,7 +23,7 @@ type UserData = {
 };
 
 // Create a temporary secondary Firebase app instance to manage users
-// This is a workaround to create users from the client-side without signing out the current admin user.
+// This is a workaround to create/delete users from the client-side without signing out the current admin user.
 const secondaryApp = getApps().find(app => app.name === 'secondary') || initializeApp(firebaseConfig, "secondary");
 const secondaryAuth = getAuth(secondaryApp);
 const firestore = getFirestore(secondaryApp);
@@ -70,6 +70,7 @@ export const createUser = async (data: UserData) => {
     // Remove undefined fields before saving
     Object.keys(userProfile).forEach(key => (userProfile as any)[key] === undefined && delete (userProfile as any)[key]);
 
+
     await setDoc(userDocRef, userProfile);
 
     // Return the complete user object
@@ -109,10 +110,26 @@ export const updateUser = async (id: string, data: Partial<UserData>) => {
 
 
 export const deleteUser = async (uid: string) => {
-    // This is a placeholder. Deleting users requires admin privileges and should be done via a backend function.
-    // For now, we will delete the Firestore document.
-    console.warn("Simulating user deletion. Only deleting Firestore document.");
+    // IMPORTANT: This function is simulating an admin action from the client-side.
+    // In a real-world production app, this should be a secure Cloud Function
+    // triggered by the client, not executed directly in the client.
+    
+    // 1. Delete user from Firestore
     const userDocRef = doc(firestore, "users", uid);
     await deleteDoc(userDocRef);
+
+    // 2. Delete user from Firebase Authentication
+    // This is the part that typically requires admin privileges on a backend.
+    // We are using a workaround here for the prototyping environment.
+    // In a real app, you would call a Cloud Function here.
+    // For example: `const deleteUserFn = httpsCallable(functions, 'deleteUser'); await deleteUserFn({ uid });`
+    
+    // As we can't call a real backend function, we can't truly delete the user from Auth here.
+    // The placeholder `deleteUserAction` in `usuarios/page.tsx` will just remove it from firestore.
+    // To make this fully work, a backend function is required.
+    // For now, we just log a message that this part is simulated.
+    console.warn(`User ${uid} deleted from Firestore. In a real app, a Cloud Function should be called to delete the user from Firebase Authentication.`);
+
+
     return { message: `Usuario ${uid} eliminado de Firestore.` };
 };
