@@ -1,11 +1,63 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Carousel, Card } from "@/components/ui/apple-cards-carousel";
+import type { NewsItem } from "@/lib/types";
+import { useFirestore } from "@/firebase";
+import { listenToNews } from "@/lib/news-actions";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export function NewsCarousel() {
-  const cards = data.map((card, index) => (
-    <Card key={card.src} card={card} index={index} />
+  const [news, setNews] = useState<NewsItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const firestore = useFirestore();
+
+  useEffect(() => {
+    if (!firestore) return;
+
+    const unsubscribe = listenToNews(
+      firestore,
+      (newsData) => {
+        setNews(newsData);
+        setIsLoading(false);
+      },
+      (error) => {
+        console.error("Failed to load news for carousel", error);
+        setIsLoading(false);
+      }
+    );
+
+    return () => unsubscribe();
+  }, [firestore]);
+
+  if (isLoading) {
+    return (
+        <div className="w-full h-full py-4">
+            <h2 className="max-w-7xl pl-4 mx-auto text-xl md:text-3xl font-bold text-neutral-800 dark:text-neutral-200 font-headline">
+                Noticias y Anuncios
+            </h2>
+             <div className="flex items-start w-full max-w-7xl mx-auto overflow-hidden space-x-8 md:space-x-14 px-4 md:px-8 py-14">
+                <div className="shrink-0 w-[80%] md:w-[60%]">
+                    <Skeleton className="rounded-2xl md:rounded-3xl w-full h-[25vh] md:h-[30vh]" />
+                </div>
+                 <div className="shrink-0 w-[80%] md:w-[60%]">
+                    <Skeleton className="rounded-2xl md:rounded-3xl w-full h-[25vh] md:h-[30vh]" />
+                </div>
+            </div>
+        </div>
+    );
+  }
+
+  if (news.length === 0) {
+    return null; // Don't render anything if there are no news items
+  }
+
+  const cards = news.map((card, index) => (
+    <Card 
+        key={card.id} 
+        card={{...card, content: <DummyContent />}} // content is still dummy
+        index={index} 
+    />
   ));
 
   return (
@@ -19,6 +71,7 @@ export function NewsCarousel() {
   );
 }
 
+// DummyContent remains as a placeholder for the expanded card view, which is not editable.
 const DummyContent = () => {
   return (
     <>
@@ -30,9 +83,9 @@ const DummyContent = () => {
             <p
               className="text-neutral-600 dark:text-neutral-400 text-base md:text-xl font-sans max-w-3xl mx-auto">
               <span className="font-bold text-neutral-700 dark:text-neutral-200">
-                Esta es una noticia de ejemplo.
+                Este es un contenido de ejemplo.
               </span>{" "}
-              Aquí iría el contenido detallado del anuncio o la noticia, explicando los puntos más importantes a la comunidad educativa. Se puede incluir texto formateado e imágenes para enriquecer la comunicación.
+              Aquí iría el contenido detallado del anuncio o la noticia, explicando los puntos más importantes a la comunidad educativa. La edición de este contenido no es parte del alcance actual.
             </p>
             <img
               src="https://assets.aceternity.com/macbook.png"
@@ -46,37 +99,3 @@ const DummyContent = () => {
     </>
   );
 };
-
-const data = [
-  {
-    category: "Inteligencia Artificial",
-    title: "Nuevas herramientas de IA para docentes.",
-    src: "https://images.unsplash.com/photo-1593508512255-86ab42a8e620?q=80&w=3556&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-    content: <DummyContent />,
-  },
-  {
-    category: "Eventos",
-    title: "Semana cultural: Inscríbete a los talleres.",
-    src: "https://images.unsplash.com/photo-1531554694128-c4c6665f59c2?q=80&w=3387&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-    content: <DummyContent />,
-  },
-  {
-    category: "Académico",
-    title: "Nuevas fechas para exámenes finales.",
-    src: "https://images.unsplash.com/photo-1713869791518-a770879e60dc?q=80&w=2333&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-    content: <DummyContent />,
-  },
-
-  {
-    category: "Tecnología",
-    title: "Actualización de la plataforma Moodle.",
-    src: "https://images.unsplash.com/photo-1599202860130-f600f4948364?q=80&w=2515&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-    content: <DummyContent />,
-  },
-  {
-    category: "Comunidad",
-    title: "Campaña de donación para la biblioteca.",
-    src: "https://images.unsplash.com/photo-1602081957921-9137a5d6eaee?q=80&w=2793&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-    content: <DummyContent />,
-  },
-];

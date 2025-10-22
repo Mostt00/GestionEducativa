@@ -63,3 +63,10 @@ export type Finance = {
   status: 'Pagado' | 'Pendiente' | 'Vencido';
   dueDate: string;
 };
+
+export type NewsItem = {
+    id: string;
+    title: string;
+    category: string;
+    src: string;
+}

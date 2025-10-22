@@ -1,0 +1,143 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Represents a user's profile information.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "The user's unique ID from Firebase Authentication."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "The user's email address."
+        },
+        "name": {
+          "type": "string",
+          "description": "The user's full name."
+        },
+        "photoURL": {
+            "type": "string",
+            "format": "uri",
+            "description": "The URL of the user's profile picture, hosted in Firebase Storage."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["student", "teacher", "admin", "coordinator"],
+          "description": "The user's role in the system."
+        },
+        "phone": {
+            "type": "string",
+            "description": "The user's phone number."
+        },
+        "grade": {
+            "type": "string",
+            "description": "The student's current grade or semester."
+        },
+        "department": {
+            "type": "string",
+            "description": "The department for a teacher or coordinator."
+        },
+        "address": {
+            "type": "string",
+            "description": "The user's home address."
+        },
+        "birthDate": {
+            "type": "string",
+            "format": "date",
+            "description": "The user's date of birth."
+        }
+      },
+      "required": ["uid", "email", "role", "name"]
+    },
+    "Course": {
+      "title": "Course",
+      "description": "Represents a course in the educational system.",
+      "type": "object",
+      "properties": {
+        "nombre": {
+          "type": "string",
+          "description": "The name of the course."
+        },
+        "descripcion": {
+          "type": "string",
+          "description": "A brief description of the course."
+        },
+        "profesorAsignado": {
+          "type": "string",
+          "description": "The UID of the teacher assigned to the course."
+        },
+        "codigo": {
+          "type": "string",
+          "description": "The unique code for the course (e.g., MAT101)."
+        },
+        "grado": {
+          "type": "string",
+          "description": "The grade or level for which the course is intended (e.g., 10th Grade, 1st Semester)."
+        },
+        "tipoInstitucion": {
+          "type": "string",
+          "enum": ["colegio", "universidad"],
+          "description": "The type of institution the course belongs to."
+        },
+        "cortePeriodo": {
+          "type": "number",
+          "enum": [1, 2, 3],
+          "description": "The current term or period of the course."
+        },
+        "fechaCreacion": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the course was created."
+        }
+      },
+      "required": ["nombre", "codigo", "tipoInstitucion"]
+    },
+    "NewsItem": {
+      "title": "News Item",
+      "description": "Represents a single news item in the carousel.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "The main title of the news card."
+        },
+        "category": {
+          "type": "string",
+          "description": "The category or small paragraph for the news card."
+        },
+        "src": {
+          "type": "string",
+          "format": "uri",
+          "description": "The URL for the news card's background image."
+        }
+      },
+      "required": ["title", "category", "src"]
+    }
+  },
+  "auth": {
+    "providers": ["email"]
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Stores public and private profile information for each user."
+    },
+    "/cursos/{cursoId}": {
+      "schema": {
+        "$ref": "#/entities/Course"
+      },
+      "description": "Stores information about all available courses in the system."
+    },
+    "/news/{newsId}": {
+      "schema": {
+        "$ref": "#/entities/NewsItem"
+      },
+      "description": "Stores the data for the news carousel items."
+    }
+  }
+}

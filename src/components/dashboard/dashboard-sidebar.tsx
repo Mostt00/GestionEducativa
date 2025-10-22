@@ -8,6 +8,7 @@ import {
   GraduationCap,
   LayoutDashboard,
   LogOut,
+  Newspaper,
   Settings,
   Shield,
   Users,
@@ -61,6 +62,7 @@ const getNavItemsByRole = (role: User['role']) => {
         { href: '/admin', label: 'Panel', icon: LayoutDashboard },
         { href: '/admin/usuarios', label: 'Gestión de Usuarios', icon: Users },
         { href: '/admin/cursos', label: 'Gestión de Cursos', icon: BookOpen },
+        { href: '/admin/noticias', label: 'Gestión de Noticias', icon: Newspaper },
         { href: '/admin/analiticas', label: 'Analíticas', icon: Briefcase },
         ...commonItems,
       ];
