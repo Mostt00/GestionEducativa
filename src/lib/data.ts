@@ -72,6 +72,15 @@ export const studentCalendar: CalendarEvent[] = [
     { id: 'e9', title: 'Presentación Creatividad', time: 'Todo el día', type: 'event', date: new Date(year, month, 28) },
 ];
 
+export const teacherCalendar: CalendarEvent[] = [
+    { id: 't1', title: 'Clase: Física Moderna', time: '09:00 AM', type: 'class', date: new Date(year, month, 3) },
+    { id: 't2', title: 'Reunión de departamento', time: '02:00 PM', type: 'event', date: new Date(year, month, 6) },
+    { id: 't3', title: 'Límite para subir notas Corte 1', time: '11:59 PM', type: 'deadline', date: new Date(year, month, 10) },
+    { id: 't4', title: 'Clase: Mecánica Cuántica', time: '11:00 AM', type: 'class', date: new Date(year, month, 11) },
+    { id: 't5', title: 'Horas de consulta', time: '03:00 PM - 05:00 PM', type: 'event', date: new Date(year, month, 17) },
+    { id: 't6', title: 'Preparar examen parcial', type: 'note', date: new Date(year, month, 18) },
+];
+
 
 export const studentFinances: Finance[] = [
     { id: 'f1', description: 'Matrícula Semestre de Otoño', amount: 5500, status: 'Pagado', dueDate: '2024-08-01' },

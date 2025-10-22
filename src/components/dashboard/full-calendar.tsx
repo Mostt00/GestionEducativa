@@ -14,7 +14,6 @@ import {
   subMonths,
 } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { studentCalendar as initialEvents } from '@/lib/data';
 import type { CalendarEvent } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -47,13 +46,21 @@ const getEventIcon = (type: CalendarEvent['type']) => {
     }
 }
 
-export function FullCalendar() {
+interface FullCalendarProps {
+  events: CalendarEvent[];
+}
+
+export function FullCalendar({ events: initialEvents }: FullCalendarProps) {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [events, setEvents] = useState<CalendarEvent[]>(initialEvents);
   const [editingDateKey, setEditingDateKey] = useState<string | null>(null);
   const [newNote, setNewNote] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
+
+  useEffect(() => {
+    setEvents(initialEvents);
+  }, [initialEvents]);
 
   useEffect(() => {
     if (editingDateKey && inputRef.current) {

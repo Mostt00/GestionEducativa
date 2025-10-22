@@ -1,6 +1,7 @@
 'use client';
 
 import { FullCalendar } from '@/components/dashboard/full-calendar';
+import { studentCalendar } from '@/lib/data';
 
 export default function CalendarPage() {
   return (
@@ -13,7 +14,7 @@ export default function CalendarPage() {
             Organiza tu horario, eventos y entregas en un solo lugar.
         </p>
       </div>
-      <FullCalendar />
+      <FullCalendar events={studentCalendar} />
     </div>
   );
 }
