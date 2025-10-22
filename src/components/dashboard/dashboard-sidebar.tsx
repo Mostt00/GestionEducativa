@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -132,7 +133,7 @@ export function DashboardSidebar({ user }: DashboardSidebarProps) {
             <div className="w-full p-2">
               <div className="flex items-center gap-3 rounded-lg bg-muted p-2">
                 <Avatar className="h-10 w-10">
-                   <AvatarImage src={avatar?.imageUrl} alt={user.name} />
+                   <AvatarImage src={avatar?.imageUrl} alt={user.name} className="object-cover" />
                    <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
                 </Avatar>
                 <div className="overflow-hidden">

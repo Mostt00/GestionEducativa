@@ -55,7 +55,7 @@ function UserNav({ user }: { user: User }) {
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-10 w-10 rounded-full">
           <Avatar className="h-10 w-10">
-            <AvatarImage src={avatar?.imageUrl} alt={user.name} data-ai-hint="person portrait" />
+            <AvatarImage src={avatar?.imageUrl} alt={user.name} data-ai-hint="person portrait" className="object-cover" />
             <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
           </Avatar>
         </Button>
@@ -74,7 +74,7 @@ function UserNav({ user }: { user: User }) {
           <UserIcon className="mr-2 h-4 w-4" />
           <span>Perfil</span>
         </DropdownMenuItem>
-        <DropdownMenuItem>
+        <DropdownMenuItem asChild>
           <Link href={`/${getBasePath(user.role)}/configuracion`} className='flex items-center w-full'>
             <Settings className="mr-2 h-4 w-4" />
             <span>Configuración</span>
