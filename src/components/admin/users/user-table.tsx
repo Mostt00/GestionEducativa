@@ -30,6 +30,9 @@ import {
     DropdownMenuTrigger,
   } from "@/components/ui/dropdown-menu"
 import { Skeleton } from '@/components/ui/skeleton';
+import { DeleteUserDialog } from './delete-user-dialog';
+import type { User } from '@/lib/types';
+import { columns as createColumns } from './columns';
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
@@ -37,13 +40,28 @@ interface DataTableProps<TData, TValue> {
   isLoading: boolean;
 }
 
-export function UserTable<TData, TValue>({
-  columns,
+export function UserTable<TData extends User, TValue>({
   data,
   isLoading,
-}: DataTableProps<TData, TValue>) {
+}: Omit<DataTableProps<TData, TValue>, 'columns'> & { columns: ColumnDef<TData, TValue>[] }) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [selectedUser, setSelectedUser] = useState<TData | null>(null);
+
+  const handleEdit = (user: TData) => {
+    // This should be handled by the parent component, but we keep the prop for consistency
+    console.log('Edit user:', user);
+  };
+
+  const handleDelete = (user: TData) => {
+    setSelectedUser(user);
+    setIsDeleteDialogOpen(true);
+  };
+  
+  // Pass the actual handler functions to `createColumns`
+  const columns = createColumns({ onEdit: handleEdit, onDelete: handleDelete });
+
 
   const table = useReactTable({
     data,
@@ -91,6 +109,11 @@ export function UserTable<TData, TValue>({
 
   return (
     <div>
+        { selectedUser && <DeleteUserDialog
+            user={selectedUser}
+            isOpen={isDeleteDialogOpen}
+            onClose={() => setIsDeleteDialogOpen(false)}
+        /> }
         <div className="flex items-center py-4 gap-4">
             <Input
             placeholder="Filtrar por nombre..."

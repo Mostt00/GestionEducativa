@@ -14,8 +14,6 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import type { User } from '@/lib/types';
-import { useState } from 'react';
-import { DeleteUserDialog } from './delete-user-dialog';
 
 const getRoleBadgeVariant = (role: User['role']) => {
   switch (role) {
@@ -33,20 +31,10 @@ const getRoleBadgeVariant = (role: User['role']) => {
 
 interface ColumnsProps {
     onEdit: (user: User) => void;
+    onDelete: (user: User) => void;
 }
 
-export const columns = ({ onEdit }: ColumnsProps): ColumnDef<User>[] => {
-    
-    // eslint-disable-next-line react-hooks/rules-of-hooks
-    const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-    // eslint-disable-next-line react-hooks/rules-of-hooks
-    const [selectedUser, setSelectedUser] = useState<User | null>(null);
-
-    const handleDeleteClick = (user: User) => {
-        setSelectedUser(user);
-        setIsDeleteDialogOpen(true);
-    };
-
+export const columns = ({ onEdit, onDelete }: ColumnsProps): ColumnDef<User>[] => {
     return [
         {
         accessorKey: 'name',
@@ -104,11 +92,6 @@ export const columns = ({ onEdit }: ColumnsProps): ColumnDef<User>[] => {
 
             return (
             <>
-                { selectedUser && <DeleteUserDialog
-                    user={selectedUser}
-                    isOpen={isDeleteDialogOpen}
-                    onClose={() => setIsDeleteDialogOpen(false)}
-                /> }
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                     <Button variant="ghost" className="h-8 w-8 p-0">
@@ -123,7 +106,7 @@ export const columns = ({ onEdit }: ColumnsProps): ColumnDef<User>[] => {
                     </DropdownMenuItem>
                     <DropdownMenuItem
                         className="text-red-600 focus:text-red-600 focus:bg-red-50 dark:focus:bg-red-900/40"
-                        onClick={() => handleDeleteClick(user)}
+                        onClick={() => onDelete(user)}
                     >
                         Eliminar Usuario
                     </DropdownMenuItem>

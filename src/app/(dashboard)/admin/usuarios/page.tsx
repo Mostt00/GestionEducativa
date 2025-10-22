@@ -11,8 +11,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { UserTable } from '@/components/admin/users/user-table';
 import { columns } from '@/components/admin/users/columns';
 import { UserForm } from '@/components/admin/users/user-form';
-import { useAuth } from '@/firebase';
-import { useRouter } from 'next/navigation';
 
 export default function AdminUsersPage() {
   const [users, setUsers] = useState<User[]>([]);
@@ -21,21 +19,6 @@ export default function AdminUsersPage() {
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
 
   const firestore = useFirestore();
-  const { user: authUser, loading: authLoading } = useAuth();
-  const router = useRouter();
-
-  // Role check
-  useEffect(() => {
-    if (!authLoading && authUser) {
-      // In a real app, you'd fetch user role from Firestore here
-      const currentUserData = users.find(u => u.uid === authUser.uid);
-      if (currentUserData && currentUserData.role !== 'admin') {
-        // router.push('/no-autorizado'); // Redirect if not admin
-        console.warn("Access denied: User is not an admin.");
-      }
-    }
-  }, [authUser, authLoading, router, users]);
-
 
   useEffect(() => {
     if (!firestore) return;

@@ -42,7 +42,9 @@ const formSchema = z.object({
   address: z.string().optional(),
   birthDate: z.string().optional(),
   photoFile: z.instanceof(File).optional(),
+  id: z.string().optional(), // Added to differentiate create/update
 }).refine(data => {
+    // Password is required only for new users (when id is not present)
     if (!data.id && (!data.password || data.password.length < 6)) {
         return false;
     }
@@ -53,7 +55,7 @@ const formSchema = z.object({
 });
 
 
-type FormValues = z.infer<typeof formSchema> & { id?: string };
+type FormValues = z.infer<typeof formSchema>;
 
 interface UserFormProps {
   user?: User | null;
