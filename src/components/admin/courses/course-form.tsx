@@ -35,7 +35,7 @@ const formSchema = z.object({
   nombre: z.string().min(3, 'El nombre debe tener al menos 3 caracteres.'),
   descripcion: z.string().min(10, 'La descripción debe tener al menos 10 caracteres.'),
   codigo: z.string().min(3, 'El código debe tener al menos 3 caracteres.'),
-  profesorAsignado: z.string().optional().default(''),
+  profesorAsignado: z.string().optional(),
   grado: z.string().min(1, 'El grado o nivel es requerido.'),
   tipoInstitucion: z.enum(['colegio', 'universidad'], { required_error: 'Debe seleccionar un tipo de institución.' }),
   cortePeriodo: z.coerce.number().min(1).max(3),
@@ -61,7 +61,7 @@ export function CourseForm({ course, teachers, onClose, onSuccess }: CourseFormP
       nombre: course?.nombre || '',
       descripcion: course?.descripcion || '',
       codigo: course?.codigo || '',
-      profesorAsignado: course?.profesorAsignado || '',
+      profesorAsignado: course?.profesorAsignado || 'unassigned',
       grado: course?.grado || '',
       tipoInstitucion: course?.tipoInstitucion,
       cortePeriodo: course?.cortePeriodo || 1,
@@ -78,7 +78,10 @@ export function CourseForm({ course, teachers, onClose, onSuccess }: CourseFormP
 
     setIsLoading(true);
     try {
-      const courseData: CourseData = data;
+      const courseData: CourseData = {
+        ...data,
+        profesorAsignado: data.profesorAsignado === 'unassigned' ? '' : data.profesorAsignado || '',
+      };
       
       if (course) {
         await updateCourse(firestore, course.id, courseData);
@@ -185,7 +188,7 @@ export function CourseForm({ course, teachers, onClose, onSuccess }: CourseFormP
                   <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl><SelectTrigger><SelectValue placeholder="Selecciona un profesor" /></SelectTrigger></FormControl>
                     <SelectContent>
-                      <SelectItem value="">Sin Asignar</SelectItem>
+                      <SelectItem value="unassigned">Sin Asignar</SelectItem>
                       {teachers.map(teacher => (
                         <SelectItem key={teacher.id} value={teacher.id}>{teacher.name}</SelectItem>
                       ))}
