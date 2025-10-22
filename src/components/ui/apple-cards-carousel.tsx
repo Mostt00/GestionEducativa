@@ -64,7 +64,7 @@ export const Card = ({
       onHoverEnd={() => setActive(false)}
       className="rounded-2xl md:rounded-3xl overflow-hidden group"
     >
-      <div className="relative w-full h-[30vh] md:h-[40vh] overflow-hidden">
+      <div className="relative w-full h-[15vh] md:h-[20vh] overflow-hidden">
         <motion.div
           layoutId={`image-${card.src}`}
           className="w-full h-full"
