@@ -10,8 +10,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { useToast } from '@/hooks/use-toast';
-import { deleteUser } from '@/lib/user-actions';
 import type { User } from '@/lib/types';
 import { useState } from 'react';
 
@@ -19,30 +17,17 @@ interface DeleteUserDialogProps {
   user: User;
   isOpen: boolean;
   onClose: () => void;
+  onConfirm: () => void;
 }
 
-export function DeleteUserDialog({ user, isOpen, onClose }: DeleteUserDialogProps) {
-  const { toast } = useToast();
+export function DeleteUserDialog({ user, isOpen, onClose, onConfirm }: DeleteUserDialogProps) {
   const [isDeleting, setIsDeleting] = useState(false);
 
   const handleDelete = async () => {
     setIsDeleting(true);
-    try {
-      await deleteUser(user.uid);
-      toast({
-        title: 'Usuario Eliminado',
-        description: `${user.name} ha sido eliminado permanentemente del sistema.`,
-      });
-      onClose();
-    } catch (error: any) {
-      toast({
-        variant: 'destructive',
-        title: 'Error al eliminar',
-        description: error.message || 'No se pudo eliminar el usuario.',
-      });
-    } finally {
-        setIsDeleting(false);
-    }
+    // In local mode, we just call the confirm handler which updates the state
+    onConfirm();
+    setIsDeleting(false);
   };
 
   return (

@@ -43,7 +43,10 @@ const formSchema = z.object({
   birthDate: z.string().optional(),
   photoFile: z.instanceof(File).optional(),
 }).refine(data => {
-    if (!('id' in data) && (!data.password || data.password.length < 6)) {
+    // For new users (who don't have an 'id' from the original user object), password is required.
+    // We check for user.id by looking outside the schema data.
+    // This is a bit of a workaround because the user object is not part of the form data.
+    if (!('id' in (data as any)) && (!data.password || data.password.length < 6)) {
         return false;
     }
     return true;
@@ -58,7 +61,7 @@ type FormValues = z.infer<typeof formSchema> & { id?: string };
 interface UserFormProps {
   user?: User | null;
   onClose: () => void;
-  onSuccess: () => void;
+  onSuccess: (user: User) => void;
 }
 
 export function UserForm({ user, onClose, onSuccess }: UserFormProps) {
@@ -94,14 +97,15 @@ export function UserForm({ user, onClose, onSuccess }: UserFormProps) {
   const onSubmit = async (data: FormValues) => {
     setIsLoading(true);
     try {
+      let result;
       if (user) {
-        await updateUser(user.uid, data);
+        result = await updateUser(user.id, data);
         toast({ title: 'Usuario actualizado', description: `Los datos de ${data.name} se han actualizado.` });
       } else {
-        await createUser(data);
+        result = await createUser(data);
         toast({ title: 'Usuario creado', description: `${data.name} ha sido añadido al sistema.` });
       }
-      onSuccess();
+      onSuccess(result as User);
     } catch (error: any) {
       console.error('Error saving user:', error);
       toast({

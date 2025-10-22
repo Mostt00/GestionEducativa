@@ -32,7 +32,6 @@ import {
     DropdownMenuTrigger,
   } from "@/components/ui/dropdown-menu"
 import { Skeleton } from '@/components/ui/skeleton';
-import { DeleteUserDialog } from './delete-user-dialog';
 import type { User } from '@/lib/types';
 import { columns as createColumns } from './columns';
 
@@ -53,18 +52,12 @@ export function UserTable<TData extends User, TValue>({
   data,
   isLoading,
   onEdit,
-}: Omit<DataTableProps<TData, TValue>, 'columns'> & { onEdit: (user: TData) => void }) {
+  onDelete
+}: Omit<DataTableProps<TData, TValue>, 'columns'> & { onEdit: (user: TData) => void, onDelete: (user: TData) => void }) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
-  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-  const [selectedUser, setSelectedUser] = useState<TData | null>(null);
-
-  const handleDelete = (user: TData) => {
-    setSelectedUser(user);
-    setIsDeleteDialogOpen(true);
-  };
   
-  const columns = createColumns({ onEdit: onEdit, onDelete: handleDelete });
+  const columns = createColumns({ onEdit, onDelete });
 
   const table = useReactTable({
     data,
@@ -114,11 +107,6 @@ export function UserTable<TData extends User, TValue>({
 
   return (
     <div>
-        { selectedUser && <DeleteUserDialog
-            user={selectedUser}
-            isOpen={isDeleteDialogOpen}
-            onClose={() => setIsDeleteDialogOpen(false)}
-        /> }
         <div className="flex items-center py-4 gap-4">
             <Input
             placeholder="Filtrar por nombre..."
