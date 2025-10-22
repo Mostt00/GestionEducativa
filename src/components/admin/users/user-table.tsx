@@ -10,6 +10,8 @@ import {
   SortingState,
   getFilteredRowModel,
   ColumnFiltersState,
+  getFacetedRowModel,
+  getFacetedUniqueValues,
 } from '@tanstack/react-table';
 
 import {
@@ -43,25 +45,19 @@ interface DataTableProps<TData, TValue> {
 export function UserTable<TData extends User, TValue>({
   data,
   isLoading,
-}: Omit<DataTableProps<TData, TValue>, 'columns'> & { columns: ColumnDef<TData, TValue>[] }) {
+  onEdit,
+}: Omit<DataTableProps<TData, TValue>, 'columns'> & { onEdit: (user: TData) => void }) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<TData | null>(null);
-
-  const handleEdit = (user: TData) => {
-    // This should be handled by the parent component, but we keep the prop for consistency
-    console.log('Edit user:', user);
-  };
 
   const handleDelete = (user: TData) => {
     setSelectedUser(user);
     setIsDeleteDialogOpen(true);
   };
   
-  // Pass the actual handler functions to `createColumns`
-  const columns = createColumns({ onEdit: handleEdit, onDelete: handleDelete });
-
+  const columns = createColumns({ onEdit: onEdit, onDelete: handleDelete });
 
   const table = useReactTable({
     data,
@@ -72,6 +68,8 @@ export function UserTable<TData extends User, TValue>({
     getSortedRowModel: getSortedRowModel(),
     onColumnFiltersChange: setColumnFilters,
     getFilteredRowModel: getFilteredRowModel(),
+    getFacetedRowModel: getFacetedRowModel(),
+    getFacetedUniqueValues: getFacetedUniqueValues(),
     state: {
       sorting,
       columnFilters,
@@ -135,22 +133,17 @@ export function UserTable<TData extends User, TValue>({
                 ?.getFacetedUniqueValues() &&
                 Array.from(table.getColumn("role")!.getFacetedUniqueValues().keys())
                 .map((role) => {
+                    const currentFilter = table.getColumn("role")?.getFilterValue() as string[] ?? [];
                     return (
                     <DropdownMenuCheckboxItem
                         key={role}
                         className="capitalize"
-                        checked={
-                            (table.getColumn("role")?.getFilterValue() as string[] ?? []).includes(role)
-                        }
+                        checked={currentFilter.includes(role)}
                         onCheckedChange={(value) => {
-                            const currentRoles = table.getColumn("role")?.getFilterValue() as string[] ?? [];
-                            if (value) {
-                                table.getColumn("role")?.setFilterValue([...currentRoles, role]);
-                            } else {
-                                table.getColumn("role")?.setFilterValue(
-                                    currentRoles.filter(r => r !== role)
-                                );
-                            }
+                            const newFilter = value 
+                                ? [...currentFilter, role]
+                                : currentFilter.filter(r => r !== role);
+                            table.getColumn("role")?.setFilterValue(newFilter.length ? newFilter : undefined);
                         }}
                     >
                         {role}
