@@ -42,6 +42,13 @@ interface DataTableProps<TData, TValue> {
   isLoading: boolean;
 }
 
+const roleTranslations: Record<User['role'], string> = {
+    admin: 'Administrador',
+    teacher: 'Profesor',
+    coordinator: 'Coordinador',
+    student: 'Estudiante',
+};
+
 export function UserTable<TData extends User, TValue>({
   data,
   isLoading,
@@ -146,7 +153,7 @@ export function UserTable<TData extends User, TValue>({
                             table.getColumn("role")?.setFilterValue(newFilter.length ? newFilter : undefined);
                         }}
                     >
-                        {role}
+                        {roleTranslations[role as User['role']] || role}
                     </DropdownMenuCheckboxItem>
                     )
                 })}

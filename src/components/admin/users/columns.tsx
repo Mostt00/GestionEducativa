@@ -29,6 +29,13 @@ const getRoleBadgeVariant = (role: User['role']) => {
   }
 };
 
+const roleTranslations: Record<User['role'], string> = {
+    admin: 'Administrador',
+    teacher: 'Profesor',
+    coordinator: 'Coordinador',
+    student: 'Estudiante',
+  };
+
 interface ColumnsProps {
     onEdit: (user: User) => void;
     onDelete: (user: User) => void;
@@ -68,11 +75,14 @@ export const columns = ({ onEdit, onDelete }: ColumnsProps): ColumnDef<User>[] =
         {
         accessorKey: 'role',
         header: 'Rol',
-        cell: ({ row }) => (
-            <Badge variant={getRoleBadgeVariant(row.getValue('role'))} className="capitalize">
-            {row.getValue('role')}
-            </Badge>
-        ),
+        cell: ({ row }) => {
+            const role = row.getValue('role') as User['role'];
+            return (
+                <Badge variant={getRoleBadgeVariant(role)} className="capitalize">
+                {roleTranslations[role] || role}
+                </Badge>
+            )
+        },
         filterFn: (row, id, value) => {
             return value.includes(row.getValue(id));
         },
