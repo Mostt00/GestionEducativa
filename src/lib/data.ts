@@ -88,6 +88,13 @@ export const adminCalendar: CalendarEvent[] = [
     { id: 'a5', title: 'Revisión de Políticas', type: 'note', date: new Date(year, month, 25) },
 ];
 
+export const coordinatorCalendar: CalendarEvent[] = [
+    { id: 'co1', title: 'Revisión Currículo de Ciencias', time: '10:00 AM', type: 'event', date: new Date(year, month, 4) },
+    { id: 'co2', title: 'Reunión Asignación Docentes', time: '01:00 PM', type: 'event', date: new Date(year, month, 8) },
+    { id: 'co3', title: 'Fecha Límite Propuestas de Cursos', type: 'deadline', date: new Date(year, month, 18) },
+    { id: 'co4', title: 'Revisar métricas de rendimiento', type: 'note', date: new Date(year, month, 22) },
+];
+
 export const studentFinances: Finance[] = [
     { id: 'f1', description: 'Matrícula Semestre de Otoño', amount: 5500, status: 'Pagado', dueDate: '2024-08-01' },
     { id: 'f2', description: 'Tasa de Laboratorio - Física', amount: 150, status: 'Pendiente', dueDate: '2024-09-15' },
