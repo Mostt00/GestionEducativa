@@ -25,15 +25,16 @@ import {
 } from '@/components/ui/sidebar';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { useAuth } from '@/firebase';
 
 interface DashboardSidebarProps {
   user: User;
 }
 
 const getNavItemsByRole = (role: User['role']) => {
-  const basePath = `/${role === 'student' ? 'estudiantes' : role}`;
+  const basePath = `/${role === 'student' ? 'estudiantes' : role === 'teacher' ? 'docentes' : role === 'coordinator' ? 'coordinadores' : 'admin' }`;
 
   const commonItems = [
     { href: `${basePath}/calendario`, label: 'Calendario', icon: Calendar },
@@ -84,6 +85,15 @@ export function DashboardSidebar({ user }: DashboardSidebarProps) {
   const avatar = PlaceHolderImages.find((img) => img.id === user.avatarId);
   const { state } = useSidebar();
   const pathname = usePathname();
+  const { auth } = useAuth();
+  const router = useRouter();
+
+  const handleSignOut = async () => {
+    if (auth) {
+      await auth.signOut();
+      router.push('/login');
+    }
+  };
 
   return (
     <Sidebar collapsible="icon">
@@ -113,12 +123,10 @@ export function DashboardSidebar({ user }: DashboardSidebarProps) {
       <SidebarFooter>
          <SidebarMenu>
           <SidebarMenuItem>
-             <Link href="#">
-                <SidebarMenuButton>
-                  <LogOut />
-                  {state === 'expanded' && <span>Cerrar Sesión</span>}
-                </SidebarMenuButton>
-              </Link>
+             <SidebarMenuButton onClick={handleSignOut}>
+               <LogOut />
+               {state === 'expanded' && <span>Cerrar Sesión</span>}
+             </SidebarMenuButton>
            </SidebarMenuItem>
            {state === 'expanded' && <SidebarMenuItem>
             <div className="w-full p-2">

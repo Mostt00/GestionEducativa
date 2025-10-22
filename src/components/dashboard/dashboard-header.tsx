@@ -20,6 +20,8 @@ import {
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Link from 'next/link';
+import { useAuth } from '@/firebase';
+import { useRouter } from 'next/navigation';
 
 interface DashboardHeaderProps {
   user: User;
@@ -27,6 +29,15 @@ interface DashboardHeaderProps {
 
 function UserNav({ user }: { user: User }) {
   const avatar = PlaceHolderImages.find((img) => img.id === user.avatarId);
+  const { auth } = useAuth();
+  const router = useRouter();
+
+  const handleSignOut = async () => {
+    if (auth) {
+      await auth.signOut();
+      router.push('/login');
+    }
+  };
 
   return (
     <DropdownMenu>
@@ -53,11 +64,13 @@ function UserNav({ user }: { user: User }) {
           <span>Perfil</span>
         </DropdownMenuItem>
         <DropdownMenuItem>
-          <Settings className="mr-2 h-4 w-4" />
-          <span>Configuración</span>
+          <Link href={`/${user.role === 'student' ? 'estudiantes' : user.role}/configuracion`} className='flex items-center w-full'>
+            <Settings className="mr-2 h-4 w-4" />
+            <span>Configuración</span>
+          </Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem>
+        <DropdownMenuItem onClick={handleSignOut}>
           <LogOut className="mr-2 h-4 w-4" />
           <span>Cerrar sesión</span>
         </DropdownMenuItem>

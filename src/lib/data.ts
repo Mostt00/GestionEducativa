@@ -1,10 +1,10 @@
 import type { User, Course, CalendarEvent, Finance, Corte } from './types';
 
 export const users: User[] = [
-  { id: '1', name: 'Brayan Arley Arias Santiago', email: 'brayan@school.com', avatarId: 'student-avatar', role: 'student', phone: '3115551234' },
-  { id: '2', name: 'Dr. Bob Williams', email: 'bob@school.com', avatarId: 'teacher-avatar', role: 'teacher' },
-  { id: '3', name: 'Charlie Brown', email: 'charlie@school.com', avatarId: 'admin-avatar', role: 'admin' },
-  { id: '4', name: 'Diana Miller', email: 'diana@school.com', avatarId: 'coordinator-avatar', role: 'coordinator' },
+  { id: '1', name: 'Brayan Arley Arias Santiago', email: 'brayan.estudiante2025@gmail.com', avatarId: 'student-avatar', role: 'student', phone: '3115551234' },
+  { id: '2', name: 'Dr. Bob Williams', email: 'profesor.cienciascomputacion@gmail.com', avatarId: 'teacher-avatar', role: 'teacher' },
+  { id: '3', name: 'Charlie Brown', email: 'administracion.tecnoalta@gmail.com', avatarId: 'admin-avatar', role: 'admin' },
+  { id: '4', name: 'Diana Miller', email: 'coordinador.proyectos@gmail.com', avatarId: 'coordinator-avatar', role: 'coordinator' },
 ];
 
 const courseAssignments: { [key: string]: Corte[] } = {
