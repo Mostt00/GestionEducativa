@@ -51,6 +51,49 @@
         }
       },
       "required": ["uid", "email", "role", "name"]
+    },
+    "Course": {
+      "title": "Course",
+      "description": "Represents a course in the educational system.",
+      "type": "object",
+      "properties": {
+        "nombre": {
+          "type": "string",
+          "description": "The name of the course."
+        },
+        "descripcion": {
+          "type": "string",
+          "description": "A brief description of the course."
+        },
+        "profesorAsignado": {
+          "type": "string",
+          "description": "The UID of the teacher assigned to the course."
+        },
+        "codigo": {
+          "type": "string",
+          "description": "The unique code for the course (e.g., MAT101)."
+        },
+        "grado": {
+          "type": "string",
+          "description": "The grade or level for which the course is intended (e.g., 10th Grade, 1st Semester)."
+        },
+        "tipoInstitucion": {
+          "type": "string",
+          "enum": ["colegio", "universidad"],
+          "description": "The type of institution the course belongs to."
+        },
+        "cortePeriodo": {
+          "type": "number",
+          "enum": [1, 2, 3],
+          "description": "The current term or period of the course."
+        },
+        "fechaCreacion": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the course was created."
+        }
+      },
+      "required": ["nombre", "codigo", "tipoInstitucion"]
     }
   },
   "auth": {
@@ -62,6 +105,12 @@
         "$ref": "#/entities/UserProfile"
       },
       "description": "Stores public and private profile information for each user."
+    },
+    "/cursos/{cursoId}": {
+      "schema": {
+        "$ref": "#/entities/Course"
+      },
+      "description": "Stores information about all available courses in the system."
     }
   }
 }

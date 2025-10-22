@@ -32,13 +32,21 @@ export type Corte = {
 
 export type Course = {
   id: string;
-  name: string;
-  subject: string;
+  nombre: string;
+  descripcion: string;
+  profesorAsignado: string; // Teacher's UID
+  codigo: string;
+  grado: string;
+  tipoInstitucion: 'colegio' | 'universidad';
+  cortePeriodo: 1 | 2 | 3;
+  fechaCreacion?: any; // Firestore Timestamp
+  // Old fields for student view, can be phased out or adapted
+  subject?: string;
   progress?: number;
   grade?: string;
-teacher?: string;
   cortes?: Corte[];
 };
+
 
 export type CalendarEvent = {
   id: string;
