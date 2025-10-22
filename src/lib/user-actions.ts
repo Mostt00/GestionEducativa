@@ -2,7 +2,8 @@
 
 import { doc, setDoc, updateDoc, deleteDoc, getFirestore } from "firebase/firestore";
 import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
-import { createUserWithEmailAndPassword, initializeApp } from "firebase/auth";
+import { getAuth, createUserWithEmailAndPassword } from "firebase/auth";
+import { initializeApp } from "firebase/app";
 import { firebaseConfig } from "@/firebase/config";
 import type { User, Role } from './types';
 
@@ -24,7 +25,7 @@ type UserData = {
 // Create a temporary secondary Firebase app instance to manage users
 // This is a workaround to create users from the client-side without signing out the current admin user.
 const secondaryApp = initializeApp(firebaseConfig, "secondary");
-const secondaryAuth = secondaryApp.auth ? secondaryApp.auth() : undefined;
+const secondaryAuth = getAuth(secondaryApp);
 const firestore = getFirestore();
 const storage = getStorage();
 
@@ -111,10 +112,4 @@ export const deleteUser = async (uid: string) => {
     const userDocRef = doc(firestore, "users", uid);
     await deleteDoc(userDocRef);
     return { message: `Usuario ${uid} eliminado de Firestore.` };
-};
-
-// This function is no longer needed
-export const syncUsers = async () => {
-    console.log("Sync function is not needed when using live Firestore data.");
-    return Promise.resolve();
 };
