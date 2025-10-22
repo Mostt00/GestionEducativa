@@ -1,12 +1,18 @@
 export type Role = 'student' | 'teacher' | 'admin' | 'coordinator';
 
 export type User = {
-  id: string;
+  id: string; // This will be the Firebase Auth UID
+  uid: string; // Explicitly keeping uid as it's used in Firestore docs
   name: string;
   email: string;
-  avatarId: string;
+  avatarId?: string; // Kept for placeholder, but photoURL will be primary
+  photoURL?: string;
   role: Role;
   phone?: string;
+  grade?: string; // For students
+  department?: string; // For teachers/coordinators
+  address?: string;
+  birthDate?: string;
 };
 
 export type Assignment = {
