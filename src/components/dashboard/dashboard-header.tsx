@@ -93,11 +93,11 @@ function UserNav({ user }: { user: User }) {
 export function DashboardHeader({ user }: DashboardHeaderProps) {
   const getTitle = () => {
     switch(user.role) {
-      case 'student': return 'Panel de Estudiante';
-      case 'teacher': return 'Panel de Docente';
-      case 'admin': return 'Panel de Administrador';
-      case 'coordinator': return 'Panel de Coordinador';
-      default: return 'Panel';
+      case 'student': return 'Bienvenido Estudiante';
+      case 'teacher': return 'Bienvenido Docente';
+      case 'admin': return 'Bienvenido Administrador';
+      case 'coordinator': return 'Bienvenido Coordinador';
+      default: return 'Bienvenido';
     }
   }
 
