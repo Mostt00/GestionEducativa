@@ -1,22 +1,38 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import type { Role, User } from '@/lib/types';
-import { users } from '@/lib/data';
+import { useEffect, useState } from 'react';
+import { useAuth, useFirestore } from '@/firebase';
+import { doc, getDoc } from 'firebase/firestore';
+import type { User } from '@/lib/types';
 import StudentDashboard from '@/components/dashboard/student-dashboard';
-import TeacherDashboard from '@/components/dashboard/teacher-dashboard';
-import AdminDashboard from '@/components/dashboard/admin-dashboard';
-import CoordinatorDashboard from '@/components/dashboard/coordinator-dashboard';
-import { usePathname } from 'next/navigation';
-
-// This component now acts as a router for dashboards based on the URL.
-// The role switcher logic is primarily in the layout.
 
 export default function DashboardPage() {
-  // In a real app, you'd get the user from auth context
-  // For now, we simulate this based on a state in the layout.
-  // This page will render the student dashboard by default.
-  const user = users.find((u) => u.role === 'student') as User;
+  const { user: firebaseUser, loading: authLoading } = useAuth();
+  const firestore = useFirestore();
+  const [appUser, setAppUser] = useState<User | null>(null);
+  const [userLoading, setUserLoading] = useState(true);
+
+  useEffect(() => {
+    if (!authLoading && firebaseUser && firestore) {
+      const userDocRef = doc(firestore, 'users', firebaseUser.uid);
+      getDoc(userDocRef).then((docSnap) => {
+        if (docSnap.exists()) {
+          setAppUser({ id: docSnap.id, ...docSnap.data() } as User);
+        }
+        setUserLoading(false);
+      });
+    } else if (!authLoading && !firebaseUser) {
+      setUserLoading(false);
+    }
+  }, [authLoading, firebaseUser, firestore]);
+
+  if (authLoading || userLoading) {
+    return <div className="flex h-full w-full items-center justify-center"><p>Cargando panel del estudiante...</p></div>;
+  }
   
-  return <StudentDashboard user={user} />;
+  if (!appUser) {
+    return <div className="flex h-full w-full items-center justify-center"><p>No se pudo cargar la información del usuario.</p></div>;
+  }
+
+  return <StudentDashboard user={appUser} />;
 }

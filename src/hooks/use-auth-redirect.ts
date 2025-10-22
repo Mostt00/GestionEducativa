@@ -1,21 +1,10 @@
-// hooks/useAuthRedirect.ts
 'use client';
 
 import { useEffect } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { useAuth } from '@/firebase';
 
-const roleEmails: Record<string, string> = {
-    'brayan.estudiante2025@gmail.com': '/estudiantes',
-    'profesor.cienciascomputacion@gmail.com': '/docentes',
-    'coordinador.proyectos@gmail.com': '/coordinadores',
-    'administracion.tecnoalta@gmail.com': '/admin',
-};
-
-const getRolePath = (email: string | null | undefined) => {
-    if (!email) return undefined;
-    return roleEmails[email.toLowerCase()];
-}
+const publicRoutes = ['/login'];
 
 export function useAuthRedirect() {
   const { user, loading } = useAuth();
@@ -23,29 +12,26 @@ export function useAuthRedirect() {
   const pathname = usePathname();
 
   useEffect(() => {
-    // Si la carga ha terminado y no hay usuario, redirigir a /login
-    if (!loading && !user) {
-      if (pathname !== '/login') {
-        router.push('/login');
-      }
+    if (loading) {
+      return; // Wait until loading is complete
+    }
+
+    const isPublic = publicRoutes.includes(pathname);
+
+    // If there's no user and they're not on a public page, redirect to login
+    if (!user && !isPublic) {
+      router.push('/login');
       return;
     }
 
-    // Si hay un usuario, comprobamos si está en la página correcta
-    if (user) {
-      const expectedPath = getRolePath(user.email);
-      
-      // Si el usuario está en la página de login, redirigirlo a su dashboard
-      if (pathname === '/login') {
-        router.push(expectedPath || '/'); // Redirige a su dashboard o a la raíz como fallback
-        return;
-      }
-      
-      // Si el usuario está en una ruta que no le corresponde (y no es una sub-ruta), redirigir.
-      if (expectedPath && !pathname.startsWith(expectedPath)) {
-         router.push(expectedPath);
-      }
+    // If there is a user and they are on the login page, redirect them away.
+    // The logic to redirect to the correct dashboard is now handled in the login page itself.
+    if (user && isPublic) {
+      // We don't know the role here, so we redirect to a safe default page.
+      // The layout for that page will then handle the final role-based redirection.
+      router.push('/');
     }
+
   }, [user, loading, router, pathname]);
 
   return { user, loading };

@@ -1,12 +1,12 @@
 'use client';
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { DashboardLayout } from '@/components/dashboard/dashboard-layout';
 import type { Role, User } from '@/lib/types';
-import { users } from '@/lib/data';
 import { ThemeProvider } from 'next-themes';
-import { useAuth } from '@/firebase';
+import { useAuth, useFirestore } from '@/firebase';
 import { useAuthRedirect } from '@/hooks/use-auth-redirect';
+import { doc, getDoc } from 'firebase/firestore';
 
 const getRoleFromPathname = (pathname: string): Role => {
   if (pathname.startsWith('/docentes')) return 'teacher';
@@ -21,13 +21,44 @@ export default function AppLayout({
   children: React.ReactNode;
 }) {
   const { user: firebaseUser, loading } = useAuthRedirect();
+  const firestore = useFirestore();
+  const [appUser, setAppUser] = useState<User | null>(null);
+  const [userLoading, setUserLoading] = useState(true);
   const pathname = usePathname();
-  const role = getRoleFromPathname(pathname);
+  const router = useRouter();
   
-  // Find the user from mock data based on the authenticated Firebase user's email
-  const user = users.find((u) => u.email.toLowerCase() === firebaseUser?.email?.toLowerCase());
+  useEffect(() => {
+    if (loading) return; // Wait for Firebase Auth to be ready
+    if (!firebaseUser || !firestore) {
+      setUserLoading(false);
+      return;
+    };
 
-  if (loading || !firebaseUser || !user) {
+    const fetchUserData = async () => {
+      setUserLoading(true);
+      const userDocRef = doc(firestore, 'users', firebaseUser.uid);
+      const userDoc = await getDoc(userDocRef);
+
+      if (userDoc.exists()) {
+        setAppUser({ id: userDoc.id, ...userDoc.data() } as User);
+      } else {
+        // This case might happen if the Firestore document was deleted
+        // but the auth session still exists.
+        console.error("No user profile found in Firestore for UID:", firebaseUser.uid);
+        setAppUser(null);
+        // Optional: sign out and redirect
+        // await auth.signOut();
+        // router.push('/login');
+      }
+      setUserLoading(false);
+    };
+
+    fetchUserData();
+
+  }, [firebaseUser, firestore, loading, router]);
+
+
+  if (loading || userLoading || !firebaseUser || !appUser) {
     return (
       <div className="flex h-screen w-full items-center justify-center">
         <p>Cargando...</p>
@@ -35,8 +66,8 @@ export default function AppLayout({
     );
   }
   
-  // Ensure the role from path matches the user's actual role based on email
-  if (user.role !== role) {
+  const roleFromPath = getRoleFromPathname(pathname);
+  if (appUser.role !== roleFromPath) {
     // This can happen if a user manually types a URL for another role
     // We could redirect them, but for now we just show a generic loading/error state
     // to prevent showing the wrong dashboard. A better implementation would redirect.
@@ -54,7 +85,7 @@ export default function AppLayout({
       enableSystem
       disableTransitionOnChange
     >
-      <DashboardLayout user={user}>
+      <DashboardLayout user={appUser}>
         {children}
       </DashboardLayout>
     </ThemeProvider>

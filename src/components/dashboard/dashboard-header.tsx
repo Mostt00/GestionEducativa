@@ -1,4 +1,3 @@
-
 'use client';
 
 import {
@@ -19,7 +18,6 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { SidebarTrigger } from '@/components/ui/sidebar';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Link from 'next/link';
 import { useAuth } from '@/firebase';
 import { useRouter } from 'next/navigation';
@@ -29,7 +27,6 @@ interface DashboardHeaderProps {
 }
 
 function UserNav({ user }: { user: User }) {
-  const avatar = PlaceHolderImages.find((img) => img.id === user.avatarId);
   const { auth } = useAuth();
   const router = useRouter();
 
@@ -55,7 +52,7 @@ function UserNav({ user }: { user: User }) {
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-10 w-10 rounded-full">
           <Avatar className="h-10 w-10">
-            <AvatarImage src={avatar?.imageUrl} alt={user.name} data-ai-hint="person portrait" className="object-cover" />
+            <AvatarImage src={user.photoURL} alt={user.name} data-ai-hint="person portrait" className="object-cover" />
             <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
           </Avatar>
         </Button>

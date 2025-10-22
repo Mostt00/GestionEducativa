@@ -1,4 +1,3 @@
-
 'use client';
 
 import {
@@ -25,7 +24,6 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/firebase';
@@ -83,7 +81,6 @@ const getNavItemsByRole = (role: User['role']) => {
 
 export function DashboardSidebar({ user }: DashboardSidebarProps) {
   const navItems = getNavItemsByRole(user.role);
-  const avatar = PlaceHolderImages.find((img) => img.id === user.avatarId);
   const { state } = useSidebar();
   const pathname = usePathname();
   const { auth } = useAuth();
@@ -133,7 +130,7 @@ export function DashboardSidebar({ user }: DashboardSidebarProps) {
             <div className="w-full p-2">
               <div className="flex items-center gap-3 rounded-lg bg-muted p-2">
                 <Avatar className="h-10 w-10">
-                   <AvatarImage src={avatar?.imageUrl} alt={user.name} className="object-cover" />
+                   <AvatarImage src={user.photoURL} alt={user.name} className="object-cover" />
                    <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
                 </Avatar>
                 <div className="overflow-hidden">

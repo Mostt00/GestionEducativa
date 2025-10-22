@@ -17,15 +17,27 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { useAuth } from '@/firebase';
+import { useAuth, useFirestore } from '@/firebase';
 import { signInWithEmailAndPassword } from 'firebase/auth';
+import { doc, getDoc } from 'firebase/firestore';
+import type { User } from '@/lib/types';
 
-const roleEmails: Record<string, string> = {
-  'brayan.estudiante2025@gmail.com': '/estudiantes',
-  'profesor.cienciascomputacion@gmail.com': '/docentes',
-  'coordinador.proyectos@gmail.com': '/coordinadores',
-  'administracion.tecnoalta@gmail.com': '/admin',
+
+const getPathForRole = (role: User['role']) => {
+  switch (role) {
+    case 'student':
+      return '/estudiantes';
+    case 'teacher':
+      return '/docentes';
+    case 'admin':
+      return '/admin';
+    case 'coordinator':
+      return '/coordinadores';
+    default:
+      return '/login';
+  }
 };
+
 
 const loginSchema = z.object({
   email: z
@@ -41,6 +53,7 @@ export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
   const { auth } = useAuth();
+  const firestore = useFirestore();
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -53,36 +66,41 @@ export default function LoginPage() {
   const onSubmit = async (data: LoginFormValues) => {
     setIsLoading(true);
 
-    if (!auth) {
+    if (!auth || !firestore) {
         toast({
             variant: 'destructive',
             title: 'Error de configuración',
-            description: 'El servicio de autenticación no está disponible.',
+            description: 'El servicio de autenticación o base de datos no está disponible.',
         });
         setIsLoading(false);
         return;
     }
 
     try {
-      await signInWithEmailAndPassword(
+      const userCredential = await signInWithEmailAndPassword(
         auth,
         data.email,
         data.password
       );
       
-      const path = roleEmails[data.email.toLowerCase()];
+      const user = userCredential.user;
+      const userDocRef = doc(firestore, 'users', user.uid);
+      const userDoc = await getDoc(userDocRef);
 
-      if (path) {
+      if (userDoc.exists()) {
+        const userData = userDoc.data() as User;
+        const path = getPathForRole(userData.role);
         router.push(path);
       } else {
-        await auth.signOut();
+         await auth.signOut();
         toast({
           variant: 'destructive',
-          title: 'Rol no encontrado',
-          description: 'Tu usuario es válido pero no tiene un rol asignado en la aplicación.',
+          title: 'Perfil no encontrado',
+          description: 'Tu usuario es válido pero no tiene un perfil asignado en la aplicación.',
         });
         setIsLoading(false);
       }
+
     } catch (error: any) {
       toast({
         variant: 'destructive',
