@@ -31,8 +31,7 @@ const courseAssignments: { [key: string]: Corte[] } = {
       name: 'Corte 3 (40%)',
       assignments: [
         { id: 'a6', title: 'Proyecto Final: Aplicación Web', description: 'Desarrollo de una aplicación web interactiva con React.', grade: null, weight: 20 },
-        { id
-          : 'a7', title: 'Sustentación Proyecto Final', description: 'Presentación y defensa del proyecto final.', grade: null, weight: 20 },
+        { id: 'a7', title: 'Sustentación Proyecto Final', description: 'Presentación y defensa del proyecto final.', grade: null, weight: 20 },
       ],
     }
   ],
@@ -81,6 +80,13 @@ export const teacherCalendar: CalendarEvent[] = [
     { id: 't6', title: 'Preparar examen parcial', type: 'note', date: new Date(year, month, 18) },
 ];
 
+export const adminCalendar: CalendarEvent[] = [
+    { id: 'a1', title: 'Feriado Universitario', type: 'event', date: new Date(year, month, 1) },
+    { id: 'a2', title: 'Reunión del Consejo', time: '10:00 AM', type: 'event', date: new Date(year, month, 5) },
+    { id: 'a3', title: 'Plazo de Presupuesto', type: 'deadline', date: new Date(year, month, 15) },
+    { id: 'a4', title: 'Planificación Estratégica', time: 'Todo el día', type: 'event', date: new Date(year, month, 20) },
+    { id: 'a5', title: 'Revisión de Políticas', type: 'note', date: new Date(year, month, 25) },
+];
 
 export const studentFinances: Finance[] = [
     { id: 'f1', description: 'Matrícula Semestre de Otoño', amount: 5500, status: 'Pagado', dueDate: '2024-08-01' },
