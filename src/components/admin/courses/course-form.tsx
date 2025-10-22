@@ -50,6 +50,9 @@ interface CourseFormProps {
   onSuccess: () => void;
 }
 
+const collegeGrades = Array.from({ length: 11 }, (_, i) => `${i + 1}`);
+const universitySemesters = Array.from({ length: 10 }, (_, i) => `${i + 1}º Semestre`);
+
 export function CourseForm({ course, teachers, onClose, onSuccess }: CourseFormProps) {
   const [isLoading, setIsLoading] = useState(false);
   const firestore = useFirestore();
@@ -142,7 +145,7 @@ export function CourseForm({ course, teachers, onClose, onSuccess }: CourseFormP
               <FormField control={form.control} name="tipoInstitucion" render={({ field }) => (
                 <FormItem>
                   <FormLabel>Tipo de Institución</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <Select onValueChange={(value) => { field.onChange(value); form.setValue('grado', ''); }} defaultValue={field.value}>
                     <FormControl><SelectTrigger><SelectValue placeholder="Selecciona un tipo" /></SelectTrigger></FormControl>
                     <SelectContent>
                       <SelectItem value="colegio">Colegio</SelectItem>
@@ -153,6 +156,40 @@ export function CourseForm({ course, teachers, onClose, onSuccess }: CourseFormP
                 </FormItem>
               )} />
 
+              {tipoInstitucion && (
+                <>
+                    {tipoInstitucion === 'colegio' && (
+                        <FormField control={form.control} name="grado" render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Grado</FormLabel>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl><SelectTrigger><SelectValue placeholder="Selecciona el grado" /></SelectTrigger></FormControl>
+                                <SelectContent>
+                                    {collegeGrades.map(grade => <SelectItem key={grade} value={grade}>{grade}</SelectItem>)}
+                                </SelectContent>
+                                </Select>
+                                <FormMessage />
+                            </FormItem>
+                        )} />
+                    )}
+
+                    {tipoInstitucion === 'universidad' && (
+                        <FormField control={form.control} name="grado" render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Semestre</FormLabel>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl><SelectTrigger><SelectValue placeholder="Selecciona el semestre" /></SelectTrigger></FormControl>
+                                <SelectContent>
+                                    {universitySemesters.map(semester => <SelectItem key={semester} value={semester}>{semester}</SelectItem>)}
+                                </SelectContent>
+                                </Select>
+                                <FormMessage />
+                            </FormItem>
+                        )} />
+                    )}
+                </>
+              )}
+              
               {tipoInstitucion && (
                 <FormField control={form.control} name="cortePeriodo" render={({ field }) => (
                   <FormItem>
@@ -169,15 +206,6 @@ export function CourseForm({ course, teachers, onClose, onSuccess }: CourseFormP
                   </FormItem>
                 )} />
               )}
-              
-              <FormField control={form.control} name="grado" render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Grado o Nivel</FormLabel>
-                  <FormControl><Input placeholder="ej. 10°, 1er Semestre" {...field} /></FormControl>
-                  <FormDescription>El grado para colegio o semestre/nivel para universidad.</FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )} />
 
               <FormField control={form.control} name="profesorAsignado" render={({ field }) => (
                 <FormItem>
