@@ -145,9 +145,6 @@ export default function LoginPage() {
             </Button>
           </form>
         </Form>
-        <p className="mt-4 px-8 text-center text-sm text-muted-foreground">
-            Para crear los usuarios de prueba, ve a tu consola de Firebase Authentication y añádelos con los correos proporcionados y una contraseña de tu elección.
-        </p>
       </div>
     </div>
   );
