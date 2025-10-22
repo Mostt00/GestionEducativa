@@ -43,7 +43,6 @@ const formSchema = z.object({
   birthDate: z.string().optional(),
   photoFile: z.instanceof(File).optional(),
 }).refine(data => {
-    // Password is required only for new users (when id is not present)
     if (!('id' in data) && (!data.password || data.password.length < 6)) {
         return false;
     }
@@ -59,9 +58,10 @@ type FormValues = z.infer<typeof formSchema> & { id?: string };
 interface UserFormProps {
   user?: User | null;
   onClose: () => void;
+  onSuccess: () => void;
 }
 
-export function UserForm({ user, onClose }: UserFormProps) {
+export function UserForm({ user, onClose, onSuccess }: UserFormProps) {
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
   const [avatarPreview, setAvatarPreview] = useState<string | undefined>(user?.photoURL);
@@ -101,7 +101,7 @@ export function UserForm({ user, onClose }: UserFormProps) {
         await createUser(data);
         toast({ title: 'Usuario creado', description: `${data.name} ha sido añadido al sistema.` });
       }
-      onClose();
+      onSuccess();
     } catch (error: any) {
       console.error('Error saving user:', error);
       toast({
