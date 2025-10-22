@@ -17,7 +17,7 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { useAuth } from '@/firebase'; // Asumiendo que se exporta desde aquí
+import { useAuth } from '@/firebase';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 
 const roleEmails: Record<string, string> = {
@@ -40,7 +40,7 @@ export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
-  const { auth } = useAuth(); // Obtener la instancia de auth
+  const { auth } = useAuth();
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -64,23 +64,22 @@ export default function LoginPage() {
     }
 
     try {
-      const userCredential = await signInWithEmailAndPassword(
+      await signInWithEmailAndPassword(
         auth,
         data.email,
         data.password
       );
-      const user = userCredential.user;
       
-      const path = roleEmails[user.email?.toLowerCase() ?? ''];
+      const path = roleEmails[data.email.toLowerCase()];
 
       if (path) {
         router.push(path);
       } else {
-        await auth.signOut(); // Si el rol no se encuentra, cerramos sesión
+        await auth.signOut();
         toast({
           variant: 'destructive',
           title: 'Rol no encontrado',
-          description: 'Tu usuario es válido pero no tiene un rol asignado.',
+          description: 'Tu usuario es válido pero no tiene un rol asignado en la aplicación.',
         });
         setIsLoading(false);
       }
