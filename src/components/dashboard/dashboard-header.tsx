@@ -19,6 +19,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import Link from 'next/link';
 
 interface DashboardHeaderProps {
   user: User;
@@ -69,7 +70,7 @@ export function DashboardHeader({ user }: DashboardHeaderProps) {
   const getTitle = () => {
     switch(user.role) {
       case 'student': return 'Panel de Estudiante';
-      case 'teacher': return 'Panel de Profesor';
+      case 'teacher': return 'Panel de Docente';
       case 'admin': return 'Panel de Administrador';
       case 'coordinator': return 'Panel de Coordinador';
       default: return 'Panel';

@@ -42,7 +42,7 @@ export default function CoursesPage() {
             </CardContent>
             <CardFooter>
               <Button asChild className="w-full">
-                <Link href={`/courses/${course.id}`}>
+                <Link href={`/estudiantes/courses/${course.id}`}>
                   Ver Detalles <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
               </Button>

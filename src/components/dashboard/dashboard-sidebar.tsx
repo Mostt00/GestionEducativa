@@ -34,25 +34,29 @@ interface DashboardSidebarProps {
 
 const getNavItemsByRole = (role: User['role']) => {
   const commonItems = [
-    { href: '/calendar', label: 'Calendario', icon: Calendar },
-    { href: '/settings', label: 'Configuración', icon: Settings },
+    { href: '/estudiantes/calendar', label: 'Calendario', icon: Calendar },
+    { href: '/estudiantes/settings', label: 'Configuración', icon: Settings },
+  ];
+   const studentCommonItems = [
+    { href: `/${role === 'student' ? 'estudiantes' : role}/calendar`, label: 'Calendario', icon: Calendar },
+    { href: `/${role === 'student' ? 'estudiantes' : role}/settings`, label: 'Configuración', icon: Settings },
   ];
 
   switch (role) {
     case 'student':
       return [
-        { href: '/', label: 'Panel', icon: LayoutDashboard },
-        { href: '/courses', label: 'Cursos', icon: BookOpen },
-        { href: '/grades', label: 'Calificaciones', icon: GraduationCap },
-        { href: '/finances', label: 'Finanzas', icon: CreditCard },
+        { href: '/estudiantes', label: 'Panel', icon: LayoutDashboard },
+        { href: '/estudiantes/courses', label: 'Cursos', icon: BookOpen },
+        { href: '/estudiantes/grades', label: 'Calificaciones', icon: GraduationCap },
+        { href: '/estudiantes/finances', label: 'Finanzas', icon: CreditCard },
         ...commonItems,
       ];
     case 'teacher':
       return [
-        { href: '/teacher', label: 'Panel', icon: LayoutDashboard },
-        { href: '/teacher/courses', label: 'Gestión de Cursos', icon: BookOpen },
-        { href: '/teacher/grades', label: 'Libro de Calificaciones', icon: GraduationCap },
-        ...commonItems,
+        { href: '/docentes', label: 'Panel', icon: LayoutDashboard },
+        { href: '/docentes/courses', label: 'Gestión de Cursos', icon: BookOpen },
+        { href: '/docentes/grades', label: 'Libro de Calificaciones', icon: GraduationCap },
+        ...studentCommonItems,
       ];
     case 'admin':
       return [
@@ -60,18 +64,18 @@ const getNavItemsByRole = (role: User['role']) => {
         { href: '/admin/users', label: 'Gestión de Usuarios', icon: Users },
         { href: '/admin/courses', label: 'Gestión de Cursos', icon: BookOpen },
         { href: '/admin/analytics', label: 'Analíticas', icon: Briefcase },
-        ...commonItems,
+        ...studentCommonItems,
       ];
     case 'coordinator':
       return [
-        { href: '/coordinator', label: 'Panel', icon: LayoutDashboard },
-        { href: '/coordinator/curriculum', label: 'Currículo', icon: BookOpen },
-        { href: '/coordinator/assignments', label: 'Asignaciones', icon: Users },
-        ...commonItems,
+        { href: '/coordinadores', label: 'Panel', icon: LayoutDashboard },
+        { href: '/coordinadores/curriculum', label: 'Currículo', icon: BookOpen },
+        { href: '/coordinadores/assignments', label: 'Asignaciones', icon: Users },
+        ...studentCommonItems,
       ];
     default:
       return [
-        { href: '/', label: 'Panel', icon: LayoutDashboard },
+        { href: '/estudiantes', label: 'Panel', icon: LayoutDashboard },
         ...commonItems,
       ];
   }

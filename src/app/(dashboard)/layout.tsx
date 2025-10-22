@@ -7,9 +7,9 @@ import { users } from '@/lib/data';
 import { ThemeProvider } from 'next-themes';
 
 const getRoleFromPathname = (pathname: string): Role => {
-  if (pathname.startsWith('/teacher')) return 'teacher';
+  if (pathname.startsWith('/docentes')) return 'teacher';
   if (pathname.startsWith('/admin')) return 'admin';
-  if (pathname.startsWith('/coordinator')) return 'coordinator';
+  if (pathname.startsWith('/coordinadores')) return 'coordinator';
   return 'student';
 };
 

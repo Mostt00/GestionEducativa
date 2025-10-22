@@ -149,7 +149,7 @@ export default function StudentDashboard({ user }: StudentDashboardProps) {
           </CardContent>
           <CardFooter>
               <Button asChild variant="outline" className="ml-auto">
-                <Link href="/grades">
+                <Link href="/estudiantes/grades">
                     Ver Todas las Calificaciones <ArrowRight className="ml-2 h-4 w-4"/>
                 </Link>
               </Button>
@@ -194,7 +194,7 @@ export default function StudentDashboard({ user }: StudentDashboardProps) {
             </CardContent>
             <CardFooter>
                 <Button asChild variant="secondary" className="w-full">
-                    <Link href="/finances">
+                    <Link href="/estudiantes/finances">
                         Ir a Facturación
                     </Link>
                 </Button>

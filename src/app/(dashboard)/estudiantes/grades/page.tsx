@@ -51,7 +51,7 @@ export default function GradesPage() {
                   <TableCell>{course.grade}</TableCell>
                   <TableCell className="text-right">
                     <Button asChild variant="ghost" size="sm">
-                      <Link href={`/courses/${course.id}`}>
+                      <Link href={`/estudiantes/courses/${course.id}`}>
                         Ver Detalles <ArrowRight className="ml-2 h-4 w-4" />
                       </Link>
                     </Button>
