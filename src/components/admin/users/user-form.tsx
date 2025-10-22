@@ -62,7 +62,7 @@ type FormValues = z.infer<typeof formSchema> & { id?: string };
 interface UserFormProps {
   user?: User | null;
   onClose: () => void;
-  onSuccess: (user: User) => void;
+  onSuccess: (user?: User) => void;
 }
 
 const collegeGrades = Array.from({ length: 11 }, (_, i) => `${i + 1}`);
@@ -104,7 +104,6 @@ export function UserForm({ user, onClose, onSuccess }: UserFormProps) {
   const onSubmit = async (data: FormValues) => {
     setIsLoading(true);
     try {
-      let result;
       const finalData = { ...data };
       if (data.role !== 'student') {
         finalData.studentType = undefined;
@@ -116,13 +115,11 @@ export function UserForm({ user, onClose, onSuccess }: UserFormProps) {
 
 
       if (user) {
-        result = await updateUser(user.id, finalData);
-        toast({ title: 'Usuario actualizado', description: `Los datos de ${data.name} se han actualizado.` });
+        await updateUser(user.id, finalData);
       } else {
-        result = await createUser(finalData);
-        toast({ title: 'Usuario creado', description: `${data.name} ha sido añadido al sistema.` });
+        await createUser(finalData);
       }
-      onSuccess(result as User);
+      onSuccess();
     } catch (error: any) {
       console.error('Error saving user:', error);
       toast({
