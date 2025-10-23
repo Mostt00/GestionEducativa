@@ -87,9 +87,10 @@
         "codigo": { "type": "string", "description": "Auto-generated subject code." },
         "area": { "type": "string", "description": "The knowledge area (e.g., 'Ciencias')." },
         "tipo": { "type": "string", "enum": ["colegio", "universidad"] },
-        "programIds": { "type": "array", "items": { "type": "string" }, "description": "An array of program IDs this subject is associated with." }
+        "sedeId": { "type": "string" },
+        "programaId": { "type": "string" }
       },
-      "required": ["institutionId", "nombre", "codigo", "area", "tipo"]
+      "required": ["institutionId", "nombre", "codigo", "area", "tipo", "sedeId", "programaId"]
     }
   },
   "auth": {

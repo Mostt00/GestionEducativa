@@ -3,9 +3,9 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { ArrowLeft, Loader2, Save } from 'lucide-react';
-import type { BaseSubject } from '@/lib/types';
+import type { BaseSubject, Sede, Program } from '@/lib/types';
 
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -18,6 +18,8 @@ const formSchema = z.object({
   nombre: z.string().min(3, 'El nombre debe tener al menos 3 caracteres.'),
   area: z.string().min(3, 'El área es requerida.'),
   tipo: z.enum(['colegio', 'universidad'], { required_error: 'Debe seleccionar un tipo.' }),
+  sedeId: z.string({ required_error: 'Debe seleccionar una sede.' }),
+  programaId: z.string({ required_error: 'Debe seleccionar un programa.' }),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -26,18 +28,29 @@ interface Props {
   subject?: BaseSubject | null;
   onClose: () => void;
   onSuccess: (data: FormValues) => void;
+  sedes: Sede[];
+  programs: Program[];
 }
 
-export function BaseSubjectForm({ subject, onClose, onSuccess }: Props) {
+export function BaseSubjectForm({ subject, onClose, onSuccess, sedes, programs }: Props) {
   const [isLoading, setIsLoading] = useState(false);
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       nombre: subject?.nombre || '',
       area: subject?.area || '',
-      tipo: subject?.tipo || 'colegio',
+      tipo: subject?.tipo || undefined,
+      sedeId: subject?.sedeId || undefined,
+      programaId: subject?.programaId || undefined,
     },
   });
+
+  const selectedSedeId = form.watch('sedeId');
+
+  const filteredPrograms = useMemo(() => {
+    if (!selectedSedeId) return [];
+    return programs.filter(p => p.sedeId === selectedSedeId);
+  }, [selectedSedeId, programs]);
 
   const onSubmit = async (data: FormValues) => {
     setIsLoading(true);
@@ -96,6 +109,37 @@ export function BaseSubjectForm({ subject, onClose, onSuccess }: Props) {
                     <FormMessage />
                     </FormItem>
                 )} />
+
+                <FormField control={form.control} name="sedeId" render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>Sede</FormLabel>
+                    <Select onValueChange={(value) => { field.onChange(value); form.setValue('programaId', ''); }} defaultValue={field.value}>
+                        <FormControl><SelectTrigger><SelectValue placeholder="Selecciona una sede" /></SelectTrigger></FormControl>
+                        <SelectContent>
+                            {sedes.map(sede => (
+                                <SelectItem key={sede.id} value={sede.id}>{sede.nombre}</SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                    <FormMessage />
+                    </FormItem>
+                )} />
+                
+                <FormField control={form.control} name="programaId" render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>Programa</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value} disabled={!selectedSedeId}>
+                        <FormControl><SelectTrigger><SelectValue placeholder={!selectedSedeId ? "Selecciona una sede primero" : "Selecciona un programa"} /></SelectTrigger></FormControl>
+                        <SelectContent>
+                            {filteredPrograms.map(program => (
+                                <SelectItem key={program.id} value={program.id}>{program.nombre}</SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                    <FormMessage />
+                    </FormItem>
+                )} />
+
             </div>
 
             <div className="flex justify-end gap-4">

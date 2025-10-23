@@ -88,5 +88,6 @@ export type BaseSubject = {
     codigo: string;
     area: string;
     tipo: 'colegio' | 'universidad';
-    programIds?: string[];
+    sedeId: string;
+    programaId: string;
 }

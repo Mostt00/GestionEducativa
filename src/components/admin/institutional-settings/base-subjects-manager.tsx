@@ -22,14 +22,23 @@ interface Props {
 }
 
 function SubjectsTableToolbar({ table, programs, sedes }: { table: TanstackTable<BaseSubject>, programs: Program[], sedes: Sede[] }) {
-    const [selectedSedeId, setSelectedSedeId] = useState<string | undefined>();
-    const selectedSedeName = selectedSedeId ? sedes.find(s => s.id === selectedSedeId)?.nombre : 'Todas las sedes';
+    const selectedSedeId = table.getColumn('sedeId')?.getFilterValue() as string | undefined;
+    const selectedSedeName = selectedSedeId ? sedes.find(s => s.id === selectedSedeId)?.nombre : 'Todas';
     
+    const selectedProgramaId = table.getColumn('programaId')?.getFilterValue() as string | undefined;
+    const selectedProgramaName = selectedProgramaId ? programs.find(p => p.id === selectedProgramaId)?.nombre : 'Todos';
+
     const filteredPrograms = useMemo(() => {
         if (!selectedSedeId) return programs;
         return programs.filter(p => p.sedeId === selectedSedeId);
     }, [selectedSedeId, programs]);
 
+    const handleSedeChange = (sedeId: string | undefined) => {
+        table.getColumn('sedeId')?.setFilterValue(sedeId);
+        // Reset program filter when sede changes
+        table.getColumn('programaId')?.setFilterValue(undefined);
+    }
+    
     return (
         <div className="flex items-center gap-4">
             <Input
@@ -46,14 +55,14 @@ function SubjectsTableToolbar({ table, programs, sedes }: { table: TanstackTable
                     </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                    <DropdownMenuItem onClick={() => setSelectedSedeId(undefined)}>
+                    <DropdownMenuItem onClick={() => handleSedeChange(undefined)}>
                         Todas las sedes
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     {sedes.map(sede => (
                         <DropdownMenuItem 
                             key={sede.id}
-                            onClick={() => setSelectedSedeId(sede.id)}
+                            onClick={() => handleSedeChange(sede.id)}
                         >
                             {sede.nombre}
                         </DropdownMenuItem>
@@ -64,18 +73,23 @@ function SubjectsTableToolbar({ table, programs, sedes }: { table: TanstackTable
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                     <Button variant="outline" disabled={filteredPrograms.length === 0}>
-                       Programas
+                       Programa: {selectedProgramaName}
                        <ChevronsUpDown className="ml-2 h-4 w-4" />
                     </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                    <DropdownMenuLabel>Programas en {selectedSedeName || 'todas las sedes'}</DropdownMenuLabel>
+                    <DropdownMenuItem onClick={() => table.getColumn('programaId')?.setFilterValue(undefined)}>
+                        Todos los programas
+                    </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     {filteredPrograms.length > 0 ? filteredPrograms.map(program => (
-                        <DropdownMenuItem key={program.id} disabled>
+                        <DropdownMenuItem 
+                            key={program.id}
+                            onClick={() => table.getColumn('programaId')?.setFilterValue(program.id)}
+                        >
                             {program.nombre}
                         </DropdownMenuItem>
-                    )) : <DropdownMenuItem disabled>No hay programas</DropdownMenuItem>}
+                    )) : <DropdownMenuItem disabled>Selecciona una sede primero</DropdownMenuItem>}
                 </DropdownMenuContent>
             </DropdownMenu>
         </div>
@@ -164,6 +178,9 @@ export function BaseSubjectsManager({ institutionId }: Props) {
     }
   };
 
+  const sedeMap = useMemo(() => new Map(sedes.map(s => [s.id, s.nombre])), [sedes]);
+  const programMap = useMemo(() => new Map(programs.map(p => [p.id, p.nombre])), [programs]);
+
   const columns: ColumnDef<BaseSubject>[] = useMemo(() => [
     { accessorKey: 'codigo', header: 'Código' },
     {
@@ -176,9 +193,16 @@ export function BaseSubjectsManager({ institutionId }: Props) {
     },
     { accessorKey: 'area', header: 'Área' },
     { 
-      accessorKey: 'tipo', 
-      header: 'Tipo',
-      cell: ({ row }) => <Badge variant="outline" className="capitalize">{row.original.tipo}</Badge>
+      accessorKey: 'sedeId', 
+      header: 'Sede',
+      cell: ({ row }) => sedeMap.get(row.original.sedeId) || 'N/A',
+      filterFn: (row, id, value) => !value || value === row.getValue(id),
+    },
+    { 
+      accessorKey: 'programaId', 
+      header: 'Programa',
+      cell: ({ row }) => programMap.get(row.original.programaId) || 'N/A',
+      filterFn: (row, id, value) => !value || value === row.getValue(id),
     },
     {
       id: 'actions',
@@ -202,10 +226,16 @@ export function BaseSubjectsManager({ institutionId }: Props) {
         );
       },
     },
-  ], []);
+  ], [sedeMap, programMap]);
 
   if (isFormOpen) {
-    return <BaseSubjectForm subject={selectedItem} onSuccess={handleFormSuccess} onClose={handleFormClose} />;
+    return <BaseSubjectForm 
+        subject={selectedItem} 
+        onSuccess={handleFormSuccess} 
+        onClose={handleFormClose}
+        sedes={sedes}
+        programs={programs}
+    />;
   }
 
   return (
