@@ -10,6 +10,7 @@ import {
   useEffect,
   type ReactNode,
 } from 'react';
+import { FirebaseErrorListener } from '@/components/FirebaseErrorListener';
 
 type FirebaseContextValue = {
   app: FirebaseApp | null;
@@ -50,6 +51,7 @@ export function FirebaseProvider({
   return (
     <FirebaseContext.Provider value={{ app, auth, firestore, user, loading }}>
       {children}
+      <FirebaseErrorListener />
     </FirebaseContext.Provider>
   );
 }

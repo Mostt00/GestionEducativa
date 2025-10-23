@@ -13,6 +13,8 @@ import {
   type CollectionReference,
   type DocumentData,
 } from "firebase/firestore";
+import { errorEmitter } from "@/firebase/error-emitter";
+import { FirestorePermissionError } from "@/firebase/errors";
 
 type BaseEntity = { id: string };
 
@@ -26,13 +28,23 @@ export const listenToCollection = <T extends BaseEntity>(
   onError: (error: Error) => void
 ) => {
   const collRef = collection(firestore, collectionName) as CollectionReference<Omit<T, 'id'>>;
+  
   const unsubscribe = onSnapshot(collRef, (snapshot) => {
     const data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as T));
     callback(data);
   }, (error) => {
     console.error(`Error listening to ${collectionName}:`, error);
-    onError(new Error(`Failed to load data from ${collectionName}.`));
+
+    // Emit a detailed permission error for diagnosis
+    const permissionError = new FirestorePermissionError({
+        path: collRef.path,
+        operation: 'list',
+    });
+    errorEmitter.emit('permission-error', permissionError);
+
+    onError(new Error(`Failed to load data from ${collectionName}. Check security rules.`));
   });
+
   return unsubscribe;
 };
 
@@ -57,9 +69,15 @@ export const createDocument = <T extends object>(
   data: T
 ) => {
   const collRef = collection(firestore, collectionName);
-  return addDoc(collRef, {
-    ...data,
-    fechaCreacion: serverTimestamp(),
+  const docData = { ...data, fechaCreacion: serverTimestamp() };
+  return addDoc(collRef, docData).catch(serverError => {
+    const permissionError = new FirestorePermissionError({
+      path: `${collectionName}/<auto-id>`,
+      operation: 'create',
+      requestResourceData: docData,
+    });
+    errorEmitter.emit('permission-error', permissionError);
+    throw serverError; // Re-throw original error
   });
 };
 
@@ -73,9 +91,15 @@ export const updateDocument = <T extends object>(
   data: Partial<T>
 ) => {
   const docRef = doc(firestore, collectionName, docId);
-  return updateDoc(docRef, {
-    ...data,
-    fechaModificacion: serverTimestamp(),
+  const docData = { ...data, fechaModificacion: serverTimestamp() };
+  return updateDoc(docRef, docData).catch(serverError => {
+    const permissionError = new FirestorePermissionError({
+        path: docRef.path,
+        operation: 'update',
+        requestResourceData: docData,
+    });
+    errorEmitter.emit('permission-error', permissionError);
+    throw serverError; // Re-throw original error
   });
 };
 
@@ -88,5 +112,12 @@ export const deleteDocument = async (
   docId: string
 ) => {
   const docRef = doc(firestore, collectionName, docId);
-  await deleteDoc(docRef);
+  return deleteDoc(docRef).catch(serverError => {
+    const permissionError = new FirestorePermissionError({
+        path: docRef.path,
+        operation: 'delete',
+    });
+    errorEmitter.emit('permission-error', permissionError);
+    throw serverError; // Re-throw original error
+  });
 };
