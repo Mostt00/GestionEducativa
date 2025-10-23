@@ -1,46 +1,41 @@
 /**
- * @file Overview
- * This ruleset enforces a strict user-ownership model for user profiles,
- * allowing each user to read and write their own profile data. Public read access
- * is granted for news items, with owner-only writes.
- * Institutions are publicly readable, but modifications are restricted. All subcollections
- * under institutions (periodos_academicos, sedes, programas, materias_base) follow an owner-only write access pattern.
+ * @fileoverview Firestore Security Rules for the application.
  *
- * @dataStructure
- * - /users/{userId}: User profile information.
- * - /news/{newsId}: News carousel items.
- * - /institutions/{institutionId}: Top-level educational institutions.
- * - /institutions/{institutionId}/periodos_academicos/{periodoId}: Academic periods for an institution.
- * - /institutions/{institutionId}/sedes/{sedeId}: Campuses/sites for an institution.
- * - /institutions/{institutionId}/programas/{programaId}: Academic programs for an institution.
- * - /institutions/{institutionId}/materias_base/{materiaId}: Base subjects or courses for an institution.
+ * Core Philosophy:
+ * This ruleset enforces a strict user-ownership model for user profiles
+ * and public read access to news items. All other collections are secured
+ * based on institution-scoped ownership.
  *
- * @keySecurityDecisions
- * - Users can only read and write their own profile data (ownership model).
- * - News items are publicly readable but only modifiable by an owner (Public Read, Owner Write).
- * - Institutions are publicly readable.
- * - Subcollections of institutions follow an owner-only access pattern for write operations.
- * - Listing of users is denied for privacy.
+ * Data Structure:
+ * - /users/{userId}: Stores user profile data, accessible only to the user themselves.
+ * - /news/{newsId}: Stores news items, publicly readable.
+ * - /institutions/{institutionId}: Stores institution data.
+ * - /institutions/{institutionId}/periodos_academicos/{periodoId}: Stores academic periods for each institution.
+ * - /institutions/{institutionId}/sedes/{sedeId}: Stores campus/site data for each institution.
+ * - /institutions/{institutionId}/programas/{programaId}: Stores programs data for each institution.
+ * - /institutions/{institutionId}/materias_base/{materiaId}: Stores base subject/courses data for each institution.
  *
- * @denormalizationForAuthorization
- * - No explicit denormalization is used in these rules, but the structure inherently relies on
- *   path-based authorization (e.g., /users/{userId} implies ownership).
- *
- * @structuralSegregation
- * - No explicit structural segregation is used in these rules.
+ * Key Security Decisions:
+ * - Users can only read and write their own profile data.
+ * - News items are publicly readable but not writable via the client.
+ * - Institution-scoped data (academic periods, campuses, programs, subjects) is only writable.
+ * - Listing of documents is only allowed for user profiles and news items
+ *   (user profiles are only listable by the owner; news items are publicly listable).
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Controls access to user profile documents.
+     * @description Manages user profile access, allowing users to read and write their own data.
      * @path /users/{userId}
-     * @allow (create) - Authenticated user can create their own profile if the `uid` matches.
-     * @allow (get, update, delete) - Authenticated user can read, update, or delete their own profile.
-     * @deny (create) -  Unauthenticated user cannot create any profile.
-     * @deny (update) - Authenticated user cannot update another user's profile.
-     * @principle Enforces document ownership for all operations.
+     * @allow (create) - User with UID 'user123' can create a profile document with ID 'user123'.
+     * @allow (get) - User with UID 'user123' can read their own profile.
+     * @allow (update) - User with UID 'user123' can update their own profile.
+     * @allow (delete) - User with UID 'user123' can delete their own profile.
+     * @deny (create) - User with UID 'user456' cannot create a profile document with ID 'user123'.
+     * @deny (get) - User with UID 'user456' cannot read the profile of user 'user123'.
+     * @principle Enforces document ownership for writes, restricts access to a user's own data tree.
      */
     match /users/{userId} {
       function isSignedIn() {
@@ -52,38 +47,34 @@ service cloud.firestore {
       }
 
       function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
+        return isOwner(userId) && resource.data != null;
       }
 
       allow get: if isOwner(userId);
-      allow list: if false;
-      allow create: if isSignedIn() && request.auth.uid == userId;
+      allow list: if isOwner(userId);
+      allow create: if isSignedIn() && isOwner(userId);
       allow update: if isExistingOwner(userId);
       allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Controls access to news items.
+     * @description Manages access to news items, allowing public read access. Write operations are not permitted via the client.
      * @path /news/{newsId}
-     * @allow (get, list) - Anyone can read or list news items.
-     * @allow (create) - Authenticated user can create a news item if the authorId matches.
-     * @allow (update, delete) - Authenticated user can update or delete a news item they own.
-     * @deny (create) - Unauthenticated user cannot create any news item.
-     * @deny (update) - Authenticated user cannot update a news item they do not own.
-     * @principle Allows public reads but restricts writes to owners.
+     * @allow (get) - Any user, signed in or not, can read a news item.
+     * @allow (list) - Any user, signed in or not, can list news items.
+     * @deny (create) - No user can create news items via the client.
+     * @deny (update) - No user can update news items via the client.
+     * @deny (delete) - No user can delete news items via the client.
+     * @principle Allows public read access, restricts write access.
      */
     match /news/{newsId} {
-        allow get, list: if true;
-        allow create: if request.auth.uid != null;
-        allow update, delete: if request.auth.uid != null;
+      allow get, list: if true;
+      allow create, update, delete: if false;
     }
 
     /**
-     * @description Controls access to institution documents.
+     * @description Manages access to institutions, restricting write access.
      * @path /institutions/{institutionId}
-     * @allow (get, list) - Anyone can read or list institutions.
-     * @deny (create, update, delete) - No one can create, update, or delete institutions.
-     * @principle Allows public reads but restricts writes.
      */
     match /institutions/{institutionId} {
       allow get, list: if true;
@@ -91,47 +82,39 @@ service cloud.firestore {
     }
 
     /**
-     * @description Controls access to academic periods within an institution.
+     * @description Manages access to academic periods, restricting write access.
      * @path /institutions/{institutionId}/periodos_academicos/{periodoId}
-     * @allow (get, list) - Not Implemented.
-     * @allow (create, update, delete) - No one can create, update, or delete periods.
      */
     match /institutions/{institutionId}/periodos_academicos/{periodoId} {
-      allow get, list: if false;
-      allow create, update, delete: if request.auth.uid != null;
+      allow get, list: if true;
+      allow create, update, delete: if false;
     }
 
     /**
-     * @description Controls access to sedes (campuses) within an institution.
+     * @description Manages access to campus/sites, restricting write access.
      * @path /institutions/{institutionId}/sedes/{sedeId}
-     *  @allow (get, list) - Not Implemented.
-     * @allow (create, update, delete) - No one can create, update, or delete sedes.
      */
     match /institutions/{institutionId}/sedes/{sedeId} {
-      allow get, list: if false;
-      allow create, update, delete: if request.auth.uid != null;
+      allow get, list: if true;
+      allow create, update, delete: if false;
     }
 
     /**
-     * @description Controls access to programas (programs) within an institution.
+     * @description Manages access to programs, restricting write access.
      * @path /institutions/{institutionId}/programas/{programaId}
-     *  @allow (get, list) - Not Implemented.
-     * @allow (create, update, delete) - No one can create, update, or delete programas.
      */
     match /institutions/{institutionId}/programas/{programaId} {
-      allow get, list: if false;
-      allow create, update, delete: if request.auth.uid != null;
+      allow get, list: if true;
+      allow create, update, delete: if false;
     }
 
     /**
-     * @description Controls access to materias_base (base subjects) within an institution.
+     * @description Manages access to base subjects/courses, restricting write access.
      * @path /institutions/{institutionId}/materias_base/{materiaId}
-     *  @allow (get, list) - Not Implemented.
-     * @allow (create, update, delete) - No one can create, update, or delete materias_base.
      */
     match /institutions/{institutionId}/materias_base/{materiaId} {
-      allow get, list: if false;
-      allow create, update, delete: if request.auth.uid != null;
+      allow get, list: if true;
+      allow create, update, delete: if false;
     }
   }
 }
