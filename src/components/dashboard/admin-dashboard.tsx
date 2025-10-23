@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Users, BookOpen, Briefcase, PlusCircle } from 'lucide-react';
 import { UserRoleChart, type UserRoleData } from './charts';
 import { NewsCarousel } from './news-carousel';
+import Link from 'next/link';
 
 interface AdminDashboardProps {
   user: User;
@@ -138,17 +139,23 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
               <CardDescription>Realiza tareas administrativas comunes.</CardDescription>
             </CardHeader>
             <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1">
-              <Button>
-                <Users className="mr-2 h-4 w-4" />
-                Gestionar Usuarios
+              <Button asChild>
+                <Link href="/admin/usuarios">
+                  <Users className="mr-2 h-4 w-4" />
+                  Gestionar Usuarios
+                </Link>
               </Button>
-              <Button>
-                <BookOpen className="mr-2 h-4 w-4" />
-                Gestionar Cursos
+              <Button asChild>
+                <Link href="/admin/cursos">
+                  <BookOpen className="mr-2 h-4 w-4" />
+                  Gestionar Cursos
+                </Link>
               </Button>
-              <Button variant="secondary">
-                <PlusCircle className="mr-2 h-4 w-4" />
-                Añadir Nuevo Anuncio
+              <Button asChild variant="secondary">
+                <Link href="/admin/noticias">
+                  <PlusCircle className="mr-2 h-4 w-4" />
+                  Añadir Nuevo Anuncio
+                </Link>
               </Button>
             </CardContent>
           </Card>
