@@ -20,6 +20,9 @@ type UserData = {
     birthDate?: string;
     photoFile?: File;
     photoURL?: string;
+    institutionId?: string;
+    sedeId?: string;
+    programaId?: string;
 };
 
 // Create a temporary secondary Firebase app instance to manage users
@@ -76,6 +79,9 @@ export const createUser = async (data: UserData) => {
         phone: data.phone || '',
         address: data.address || '',
         birthDate: data.birthDate || '',
+        institutionId: data.institutionId,
+        sedeId: data.sedeId,
+        programaId: data.programaId,
     };
     
     // Remove undefined fields before saving
@@ -109,6 +115,9 @@ export const updateUser = async (id: string, data: Partial<UserData>) => {
         address: data.address,
         birthDate: data.birthDate,
         photoURL: photoURL,
+        institutionId: data.institutionId,
+        sedeId: data.sedeId,
+        programaId: data.programaId,
     };
     
     // Remove undefined fields before updating

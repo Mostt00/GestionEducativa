@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  BookCopy,
   BookOpen,
   Briefcase,
   Building,
@@ -48,6 +49,7 @@ const getNavItemsByRole = (role: User['role']) => {
       return [
         { href: '/estudiantes', label: 'Panel', icon: LayoutDashboard },
         { href: '/estudiantes/calificaciones', label: 'Calificaciones', icon: GraduationCap },
+        { href: '/estudiantes/materias', label: 'Materias', icon: BookCopy },
         { href: '/estudiantes/finanzas', label: 'Finanzas', icon: CreditCard },
         ...commonItems,
       ];

@@ -3,11 +3,13 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { useState } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { ArrowLeft, Loader2, Save, Upload } from 'lucide-react';
-import type { User } from '@/lib/types';
+import type { User, Institution, Sede, Program } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { createUser, updateUser } from '@/lib/user-actions';
+import { useFirestore } from '@/firebase';
+import { getDocs, collection, query, where } from 'firebase/firestore';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -43,10 +45,11 @@ const formSchema = z.object({
   address: z.string().optional(),
   birthDate: z.string().optional(),
   photoFile: z.instanceof(File).optional(),
+  institutionId: z.string().optional(),
+  sedeId: z.string().optional(),
+  programaId: z.string().optional(),
 }).refine(data => {
-    // For new users (who don't have an 'id' from the original user object), password is required.
-    // We check for user.id by looking outside the schema data.
-    // This is a bit of a workaround because the user object is not part of the form data.
+    // For new users, password is required.
     if (!('id' in (data as any)) && (!data.password || data.password.length < 6)) {
         return false;
     }
@@ -54,6 +57,14 @@ const formSchema = z.object({
 }, {
     message: "La contraseña es requerida y debe tener al menos 6 caracteres para usuarios nuevos.",
     path: ["password"],
+}).refine(data => {
+    if (data.role === 'student') {
+        return !!data.institutionId && !!data.sedeId && !!data.programaId;
+    }
+    return true;
+}, {
+    message: "La institución, sede y programa son requeridos para estudiantes.",
+    path: ["programaId"], // Show error under the last field
 });
 
 
@@ -72,7 +83,12 @@ const universitySemesters = Array.from({ length: 10 }, (_, i) => `${i + 1}º Sem
 export function UserForm({ user, onClose, onSuccess }: UserFormProps) {
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
+  const firestore = useFirestore();
   const [avatarPreview, setAvatarPreview] = useState<string | undefined>(user?.photoURL);
+  
+  const [institutions, setInstitutions] = useState<Institution[]>([]);
+  const [sedes, setSedes] = useState<Sede[]>([]);
+  const [programs, setPrograms] = useState<Program[]>([]);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -87,11 +103,56 @@ export function UserForm({ user, onClose, onSuccess }: UserFormProps) {
       phone: user?.phone || '',
       address: user?.address || '',
       birthDate: user?.birthDate || '',
+      institutionId: user?.institutionId || undefined,
+      sedeId: user?.sedeId || undefined,
+      programaId: user?.programaId || undefined,
     },
   });
 
   const selectedRole = form.watch('role');
   const studentType = form.watch('studentType');
+  const selectedInstitutionId = form.watch('institutionId');
+  const selectedSedeId = form.watch('sedeId');
+
+  // Fetch initial data for dropdowns
+  useEffect(() => {
+    if (!firestore) return;
+
+    const fetchInitialData = async () => {
+        const instSnap = await getDocs(collection(firestore, 'institutions'));
+        setInstitutions(instSnap.docs.map(d => ({ id: d.id, ...d.data() } as Institution)));
+    };
+    fetchInitialData();
+  }, [firestore]);
+
+  // Fetch sedes when institution changes
+  useEffect(() => {
+    if (!firestore || !selectedInstitutionId) {
+        setSedes([]);
+        setPrograms([]);
+        return;
+    };
+    const fetchSedes = async () => {
+        const sedesQuery = query(collection(firestore, `institutions/${selectedInstitutionId}/sedes`));
+        const sedesSnap = await getDocs(sedesQuery);
+        setSedes(sedesSnap.docs.map(d => ({ id: d.id, ...d.data() } as Sede)));
+    };
+    fetchSedes();
+  }, [firestore, selectedInstitutionId]);
+
+  // Fetch programs when sede changes
+  useEffect(() => {
+    if (!firestore || !selectedInstitutionId || !selectedSedeId) {
+        setPrograms([]);
+        return;
+    }
+    const fetchPrograms = async () => {
+        const programsQuery = query(collection(firestore, `institutions/${selectedInstitutionId}/programas`), where('sedeId', '==', selectedSedeId));
+        const programsSnap = await getDocs(programsQuery);
+        setPrograms(programsSnap.docs.map(d => ({ id: d.id, ...d.data() } as Program)));
+    };
+    fetchPrograms();
+  }, [firestore, selectedInstitutionId, selectedSedeId]);
 
   const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -108,9 +169,9 @@ export function UserForm({ user, onClose, onSuccess }: UserFormProps) {
       if (data.role !== 'student') {
         finalData.studentType = undefined;
         finalData.grade = undefined;
-      }
-      if (data.role === 'student' && data.studentType === 'colegio') {
-         finalData.grade = `${data.grade}`;
+        finalData.institutionId = undefined;
+        finalData.sedeId = undefined;
+        finalData.programaId = undefined;
       }
 
 
@@ -209,52 +270,46 @@ export function UserForm({ user, onClose, onSuccess }: UserFormProps) {
 
                 {selectedRole === 'student' && (
                   <>
-                    <FormField control={form.control} name="studentType" render={({ field }) => (
+                    <FormField control={form.control} name="institutionId" render={({ field }) => (
                       <FormItem>
-                          <FormLabel>Tipo de Estudiante</FormLabel>
-                          <Select onValueChange={(value) => { field.onChange(value); form.setValue('grade', ''); }} defaultValue={field.value}>
-                          <FormControl><SelectTrigger><SelectValue placeholder="Selecciona el tipo" /></SelectTrigger></FormControl>
+                          <FormLabel>Institución</FormLabel>
+                          <Select onValueChange={(value) => { field.onChange(value); form.setValue('sedeId', undefined); form.setValue('programaId', undefined); }} defaultValue={field.value}>
+                          <FormControl><SelectTrigger><SelectValue placeholder="Selecciona una institución" /></SelectTrigger></FormControl>
                           <SelectContent>
-                              <SelectItem value="colegio">Colegio</SelectItem>
-                              <SelectItem value="universidad">Universidad</SelectItem>
+                              {institutions.map(inst => <SelectItem key={inst.id} value={inst.id}>{inst.nombre}</SelectItem>)}
                           </SelectContent>
                           </Select>
                           <FormMessage />
                       </FormItem>
                     )} />
 
-                    {studentType === 'colegio' && (
-                      <FormField control={form.control} name="grade" render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Grado</FormLabel>
-                            <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl><SelectTrigger><SelectValue placeholder="Selecciona el grado" /></SelectTrigger></FormControl>
-                            <SelectContent>
-                                {collegeGrades.map(grade => <SelectItem key={grade} value={grade}>{grade}</SelectItem>)}
-                            </SelectContent>
-                            </Select>
-                            <FormMessage />
-                        </FormItem>
-                      )} />
-                    )}
+                    <FormField control={form.control} name="sedeId" render={({ field }) => (
+                      <FormItem>
+                          <FormLabel>Sede</FormLabel>
+                          <Select onValueChange={(value) => { field.onChange(value); form.setValue('programaId', undefined); }} defaultValue={field.value} disabled={!selectedInstitutionId || sedes.length === 0}>
+                          <FormControl><SelectTrigger><SelectValue placeholder={!selectedInstitutionId ? "Selecciona una institución" : "Selecciona una sede"} /></SelectTrigger></FormControl>
+                          <SelectContent>
+                              {sedes.map(sede => <SelectItem key={sede.id} value={sede.id}>{sede.nombre}</SelectItem>)}
+                          </SelectContent>
+                          </Select>
+                          <FormMessage />
+                      </FormItem>
+                    )} />
 
-                    {studentType === 'universidad' && (
-                      <FormField control={form.control} name="grade" render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Semestre</FormLabel>
-                            <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl><SelectTrigger><SelectValue placeholder="Selecciona el semestre" /></SelectTrigger></FormControl>
-                            <SelectContent>
-                                {universitySemesters.map(semester => <SelectItem key={semester} value={semester}>{semester}</SelectItem>)}
-                            </SelectContent>
-                            </Select>
-                            <FormMessage />
-                        </FormItem>
-                      )} />
-                    )}
+                    <FormField control={form.control} name="programaId" render={({ field }) => (
+                      <FormItem>
+                          <FormLabel>Programa</FormLabel>
+                          <Select onValueChange={field.onChange} defaultValue={field.value} disabled={!selectedSedeId || programs.length === 0}>
+                          <FormControl><SelectTrigger><SelectValue placeholder={!selectedSedeId ? "Selecciona una sede" : "Selecciona un programa"} /></SelectTrigger></FormControl>
+                          <SelectContent>
+                              {programs.map(prog => <SelectItem key={prog.id} value={prog.id}>{prog.nombre}</SelectItem>)}
+                          </SelectContent>
+                          </Select>
+                          <FormMessage />
+                      </FormItem>
+                    )} />
                   </>
                 )}
-
 
                 {(selectedRole === 'teacher' || selectedRole === 'coordinator') && (
                      <FormField control={form.control} name="department" render={({ field }) => (
@@ -289,7 +344,6 @@ export function UserForm({ user, onClose, onSuccess }: UserFormProps) {
                         <FormMessage />
                     </FormItem>
                 )} />
-
             </div>
 
             <div className="flex justify-end gap-4">

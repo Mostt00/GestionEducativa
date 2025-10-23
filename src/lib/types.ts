@@ -14,6 +14,9 @@ export type User = {
   department?: string; // For teachers/coordinators
   address?: string;
   birthDate?: string;
+  institutionId?: string;
+  sedeId?: string;
+  programaId?: string;
 };
 
 export type CalendarEvent = {
@@ -44,7 +47,22 @@ export type Course = {
   name: string;
   subject: string;
   grade: string;
+  cortes?: Corte[];
 };
+
+export type Corte = {
+  id: string;
+  name: string;
+  assignments: Assignment[];
+}
+
+export type Assignment = {
+    id: string;
+    title: string;
+    description: string;
+    weight: number;
+    grade: number | null;
+}
 
 
 // --- Institutional Settings Types ---
