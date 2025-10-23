@@ -12,7 +12,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Users, BookOpen, Briefcase, PlusCircle } from 'lucide-react';
+import { Users, BookOpen, Briefcase, PlusCircle, Newspaper } from 'lucide-react';
 import { UserRoleChart, type UserRoleData } from './charts';
 import { NewsCarousel } from './news-carousel';
 import Link from 'next/link';
@@ -26,7 +26,6 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
   const [stats, setStats] = useState({
     students: 0,
     teachers: 0,
-    courses: 0,
     admins: 0,
     coordinators: 0,
   });
@@ -64,15 +63,8 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
       setStats(prevStats => ({ ...prevStats, ...userCounts }));
     });
 
-    // Listener for courses
-    const coursesQuery = query(collection(firestore, 'cursos'));
-    const unsubscribeCourses = onSnapshot(coursesQuery, (snapshot) => {
-      setStats(prevStats => ({ ...prevStats, courses: snapshot.size }));
-    });
-
     return () => {
       unsubscribeUsers();
-      unsubscribeCourses();
     };
   }, [firestore]);
 
@@ -80,7 +72,7 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
   const statCards = [
     { name: 'Total de Estudiantes', value: stats.students.toString(), icon: Users },
     { name: 'Total de Profesores', value: stats.teachers.toString(), icon: Users },
-    { name: 'Total de Cursos', value: stats.courses.toString(), icon: BookOpen },
+    { name: 'Total de Coordinadores', value: stats.coordinators.toString(), icon: Users },
   ];
 
   const userRoleChartData: UserRoleData[] = [
@@ -145,16 +137,10 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
                   Gestionar Usuarios
                 </Link>
               </Button>
-              <Button asChild>
-                <Link href="/admin/cursos">
-                  <BookOpen className="mr-2 h-4 w-4" />
-                  Gestionar Cursos
-                </Link>
-              </Button>
               <Button asChild variant="secondary">
                 <Link href="/admin/noticias">
-                  <PlusCircle className="mr-2 h-4 w-4" />
-                  Añadir Nuevo Anuncio
+                  <Newspaper className="mr-2 h-4 w-4" />
+                  Gestionar Noticias
                 </Link>
               </Button>
             </CardContent>

@@ -1,4 +1,4 @@
-import type { User, Course, CalendarEvent, Finance, Corte, NewsItem } from './types';
+import type { User, CalendarEvent, Finance, NewsItem } from './types';
 
 export const users: User[] = [
   { id: '1', name: 'Brayan Arley Arias Santiago', email: 'brayan.estudiante2025@gmail.com', avatarId: 'student-avatar', role: 'student', phone: '3115551234' },
@@ -18,62 +18,25 @@ export const users: User[] = [
   { id: 't10', name: 'Gandalf el Gris', email: 'gandalf.the.grey@example.com', avatarId: 'teacher-avatar', role: 'teacher', department: 'Idiomas' },
 ];
 
-const courseAssignments: { [key: string]: Corte[] } = {
-  c2: [
-    {
-      id: 'corte1',
-      name: 'Corte 1 (30%)',
-      assignments: [
-        { id: 'a1', title: 'Taller 1: Fundamentos de la Web', description: 'Investigación sobre HTML, CSS y JavaScript.', grade: 4.5, weight: 10 },
-        { id: 'a2', title: 'Quiz 1: Conceptos Básicos', description: 'Prueba corta sobre los temas vistos en clase.', grade: 3.0, weight: 10 },
-        { id: 'a3', title: 'Proyecto 1: Mi Primera Página Web', description: 'Crear una página web estática personal.', grade: 5.0, weight: 10 },
-      ],
-    },
-    {
-      id: 'corte2',
-      name: 'Corte 2 (30%)',
-      assignments: [
-        { id: 'a4', title: 'Taller 2: Frameworks de CSS', description: 'Investigación y práctica con TailwindCSS.', grade: 4.0, weight: 15 },
-        { id: 'a5', title: 'Examen Parcial', description: 'Evaluación de todos los temas del corte.', grade: 3.5, weight: 15 },
-      ],
-    },
-    {
-      id: 'corte3',
-      name: 'Corte 3 (40%)',
-      assignments: [
-        { id: 'a6', title: 'Proyecto Final: Aplicación Web', description: 'Desarrollo de una aplicación web interactiva con React.', grade: null, weight: 20 },
-        { id: 'a7', title: 'Sustentación Proyecto Final', description: 'Presentación y defensa del proyecto final.', grade: null, weight: 20 },
-      ],
-    }
-  ],
-  // You can add assignments for other courses here
-};
-
-
-export const studentCourses: Course[] = [
-  { id: 'c0', name: 'INDUCCION TICS - ESTUDIANTES', subject: 'Ingeniería', grade: '0.00', profesorAsignado: 't1' },
-  { id: 'c1', name: 'CREATIVIDAD Y PENSAMIENTO INNOVADOR', subject: 'Ingeniería', grade: '2.51', profesorAsignado: 't2' },
-  { id: 'c2', name: 'DESARROLLO WEB', subject: 'Ingeniería', grade: '1.38', cortes: courseAssignments.c2, profesorAsignado: '2' },
-  { id: 'c3', name: 'SECURIDAD EN REDES', subject: 'Ingeniería', grade: '1.46', profesorAsignado: 't3' },
-  { id: 'c4', name: 'DISEÑO DE SOFTWARE', subject: 'Ingeniería', grade: '2.70', profesorAsignado: 't4' },
-  { id: 'c5', name: 'ESTADISTICA DESCRIPTIVA', subject: 'Ingeniería', grade: '1.50', profesorAsignado: 't5' },
-  { id: 'c6', name: 'CALCULO MULTIVARIADO', subject: 'Ingeniería', grade: '1.78', profesorAsignado: 't1' },
+export const studentCourses = [
+  { id: 'c0', name: 'INDUCCION TICS - ESTUDIANTES', subject: 'Ingeniería', grade: '0.00' },
+  { id: 'c1', name: 'CREATIVIDAD Y PENSAMIENTO INNOVADOR', subject: 'Ingeniería', grade: '2.51' },
+  { id: 'c2', name: 'DESARROLLO WEB', subject: 'Ingeniería', grade: '1.38' },
+  { id: 'c3', name: 'SECURIDAD EN REDES', subject: 'Ingeniería', grade: '1.46' },
+  { id: 'c4', name: 'DISEÑO DE SOFTWARE', subject: 'Ingeniería', grade: '2.70' },
+  { id: 'c5', name: 'ESTADISTICA DESCRIPTIVA', subject: 'Ingeniería', grade: '1.50' },
+  { id: 'c6', name: 'CALCULO MULTIVARIADO', subject: 'Ingeniería', grade: '1.78' },
   // 10 Nuevos Cursos
-  { id: 'c7', name: 'Introducción a la Biología Celular', subject: 'Ciencia', grade: '4.10', profesorAsignado: 't2' },
-  { id: 'c8', name: 'Poesía Romántica Inglesa', subject: 'Literatura', grade: '3.80', profesorAsignado: 't3' },
-  { id: 'c9', name: 'Química Orgánica I', subject: 'Química', grade: '2.90', profesorAsignado: 't4' },
-  { id: 'c10', name: 'Termodinámica', subject: 'Física', grade: '3.30', profesorAsignado: 't5' },
-  { id: 'c11', name: 'Filosofía Oriental', subject: 'Filosofía', grade: '4.50', profesorAsignado: 't6' },
-  { id: 'c12', name: 'Historia del Siglo XX', subject: 'Historia', grade: '3.90', profesorAsignado: 't8' },
-  { id: 'c13', name: 'Psicología Cognitiva', subject: 'Psicología', grade: '4.20', profesorAsignado: 't9' },
-  { id: 'c14', name: 'Alemán para Principiantes', subject: 'Idiomas', grade: '3.50', profesorAsignado: 't10' },
-  { id: 'c15', name: 'Arte del Renacimiento', subject: 'Arte', grade: '4.80', profesorAsignado: 't7' },
-  { id: 'c16', name: 'Fundamentos de la Teoría del Caos', subject: 'Matemáticas', grade: '3.10', profesorAsignado: 't1' },
-];
-
-export const teacherCourses: Course[] = [
-  { id: 'c2', name: 'Física Moderna', subject: 'Ciencia', cortes: courseAssignments.c2, profesorAsignado: '2' },
-  { id: 'c5', name: 'Mecánica Cuántica', subject: 'Ciencia', profesorAsignado: '2' },
+  { id: 'c7', name: 'Introducción a la Biología Celular', subject: 'Ciencia', grade: '4.10' },
+  { id: 'c8', name: 'Poesía Romántica Inglesa', subject: 'Literatura', grade: '3.80' },
+  { id: 'c9', name: 'Química Orgánica I', subject: 'Química', grade: '2.90' },
+  { id: 'c10', name: 'Termodinámica', subject: 'Física', grade: '3.30' },
+  { id: 'c11', name: 'Filosofía Oriental', subject: 'Filosofía', grade: '4.50' },
+  { id: 'c12', name: 'Historia del Siglo XX', subject: 'Historia', grade: '3.90' },
+  { id: 'c13', name: 'Psicología Cognitiva', subject: 'Psicología', grade: '4.20' },
+  { id: 'c14', name: 'Alemán para Principiantes', subject: 'Idiomas', grade: '3.50' },
+  { id: 'c15', name: 'Arte del Renacimiento', subject: 'Arte', grade: '4.80' },
+  { id: 'c16', name: 'Fundamentos de la Teoría del Caos', subject: 'Matemáticas', grade: '3.10' },
 ];
 
 // Get current year and month to make calendar events relevant

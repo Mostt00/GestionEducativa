@@ -5,116 +5,75 @@
       "description": "Represents a user's profile information.",
       "type": "object",
       "properties": {
-        "uid": {
-          "type": "string",
-          "description": "The user's unique ID from Firebase Authentication."
-        },
-        "email": {
-          "type": "string",
-          "format": "email",
-          "description": "The user's email address."
-        },
-        "name": {
-          "type": "string",
-          "description": "The user's full name."
-        },
-        "photoURL": {
-            "type": "string",
-            "format": "uri",
-            "description": "The URL of the user's profile picture, hosted in Firebase Storage."
-        },
-        "role": {
-          "type": "string",
-          "enum": ["student", "teacher", "admin", "coordinator"],
-          "description": "The user's role in the system."
-        },
-        "phone": {
-            "type": "string",
-            "description": "The user's phone number."
-        },
-        "grade": {
-            "type": "string",
-            "description": "The student's current grade or semester."
-        },
-        "department": {
-            "type": "string",
-            "description": "The department for a teacher or coordinator."
-        },
-        "address": {
-            "type": "string",
-            "description": "The user's home address."
-        },
-        "birthDate": {
-            "type": "string",
-            "format": "date",
-            "description": "The user's date of birth."
-        }
+        "uid": { "type": "string", "description": "The user's unique ID from Firebase Authentication." },
+        "email": { "type": "string", "format": "email", "description": "The user's email address." },
+        "name": { "type": "string", "description": "The user's full name." },
+        "photoURL": { "type": "string", "format": "uri", "description": "The URL of the user's profile picture, hosted in Firebase Storage." },
+        "role": { "type": "string", "enum": ["student", "teacher", "admin", "coordinator"], "description": "The user's role in the system." },
+        "phone": { "type": "string", "description": "The user's phone number." },
+        "grade": { "type": "string", "description": "The student's current grade or semester." },
+        "department": { "type": "string", "description": "The department for a teacher or coordinator." },
+        "address": { "type": "string", "description": "The user's home address." },
+        "birthDate": { "type": "string", "format": "date", "description": "The user's date of birth." }
       },
       "required": ["uid", "email", "role", "name"]
-    },
-    "Course": {
-      "title": "Course",
-      "description": "Represents a course in the educational system.",
-      "type": "object",
-      "properties": {
-        "nombre": {
-          "type": "string",
-          "description": "The name of the course."
-        },
-        "descripcion": {
-          "type": "string",
-          "description": "A brief description of the course."
-        },
-        "profesorAsignado": {
-          "type": "string",
-          "description": "The UID of the teacher assigned to the course."
-        },
-        "codigo": {
-          "type": "string",
-          "description": "The unique code for the course (e.g., MAT101)."
-        },
-        "grado": {
-          "type": "string",
-          "description": "The grade or level for which the course is intended (e.g., 10th Grade, 1st Semester)."
-        },
-        "tipoInstitucion": {
-          "type": "string",
-          "enum": ["colegio", "universidad"],
-          "description": "The type of institution the course belongs to."
-        },
-        "cortePeriodo": {
-          "type": "number",
-          "enum": [1, 2, 3],
-          "description": "The current term or period of the course."
-        },
-        "fechaCreacion": {
-          "type": "string",
-          "format": "date-time",
-          "description": "The timestamp when the course was created."
-        }
-      },
-      "required": ["nombre", "codigo", "tipoInstitucion"]
     },
     "NewsItem": {
       "title": "News Item",
       "description": "Represents a single news item in the carousel.",
       "type": "object",
       "properties": {
-        "title": {
-          "type": "string",
-          "description": "The main title of the news card."
-        },
-        "category": {
-          "type": "string",
-          "description": "The category or small paragraph for the news card."
-        },
-        "src": {
-          "type": "string",
-          "format": "uri",
-          "description": "The URL for the news card's background image."
-        }
+        "title": { "type": "string", "description": "The main title of the news card." },
+        "category": { "type": "string", "description": "The category or small paragraph for the news card." },
+        "src": { "type": "string", "format": "uri", "description": "The URL for the news card's background image." }
       },
       "required": ["title", "category", "src"]
+    },
+    "AcademicPeriod": {
+      "title": "Academic Period",
+      "description": "Defines an academic period, like a semester or term.",
+      "type": "object",
+      "properties": {
+        "nombre": { "type": "string", "description": "The name of the period (e.g., 'Primer Periodo 2025')." },
+        "tipo": { "type": "string", "enum": ["colegio", "universidad"] },
+        "divisiones": { "type": "number", "enum": [1, 2, 3], "description": "Number of cuts or terms within the period." }
+      },
+      "required": ["nombre", "tipo", "divisiones"]
+    },
+    "Sede": {
+      "title": "Campus/Site",
+      "description": "Represents an institutional campus or site.",
+      "type": "object",
+      "properties": {
+        "nombre": { "type": "string" },
+        "direccion": { "type": "string" },
+        "ciudad": { "type": "string" },
+        "codigoInterno": { "type": "string", "description": "Auto-generated internal code." }
+      },
+      "required": ["nombre", "direccion", "ciudad", "codigoInterno"]
+    },
+    "Program": {
+      "title": "Academic Program",
+      "description": "Defines an academic program, like a degree or curriculum.",
+      "type": "object",
+      "properties": {
+        "nombre": { "type": "string" },
+        "sedeId": { "type": "string", "description": "The ID of the campus (Sede) it belongs to." },
+        "tipo": { "type": "string", "enum": ["colegio", "universidad"] }
+      },
+      "required": ["nombre", "sedeId", "tipo"]
+    },
+    "BaseSubject": {
+      "title": "Base Subject",
+      "description": "Defines a base subject or course.",
+      "type": "object",
+      "properties": {
+        "nombre": { "type": "string" },
+        "codigo": { "type": "string", "description": "Auto-generated subject code." },
+        "area": { "type": "string", "description": "The knowledge area (e.g., 'Ciencias')." },
+        "tipo": { "type": "string", "enum": ["colegio", "universidad"] }
+      },
+      "required": ["nombre", "codigo", "area", "tipo"]
     }
   },
   "auth": {
@@ -122,22 +81,28 @@
   },
   "firestore": {
     "/users/{userId}": {
-      "schema": {
-        "$ref": "#/entities/UserProfile"
-      },
+      "schema": { "$ref": "#/entities/UserProfile" },
       "description": "Stores public and private profile information for each user."
     },
-    "/cursos/{cursoId}": {
-      "schema": {
-        "$ref": "#/entities/Course"
-      },
-      "description": "Stores information about all available courses in the system."
-    },
     "/news/{newsId}": {
-      "schema": {
-        "$ref": "#/entities/NewsItem"
-      },
+      "schema": { "$ref": "#/entities/NewsItem" },
       "description": "Stores the data for the news carousel items."
+    },
+    "/periodos_academicos/{periodoId}": {
+      "schema": { "$ref": "#/entities/AcademicPeriod" },
+      "description": "Stores institutional academic periods."
+    },
+    "/sedes/{sedeId}": {
+      "schema": { "$ref": "#/entities/Sede" },
+      "description": "Stores institutional campuses/sites."
+    },
+    "/programas/{programaId}": {
+      "schema": { "$ref": "#/entities/Program" },
+      "description": "Stores academic programs."
+    },
+    "/materias_base/{materiaId}": {
+      "schema": { "$ref": "#/entities/BaseSubject" },
+      "description": "Stores base subjects or courses."
     }
   }
 }

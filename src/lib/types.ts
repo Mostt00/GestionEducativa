@@ -16,38 +16,6 @@ export type User = {
   birthDate?: string;
 };
 
-export type Assignment = {
-  id: string;
-  title: string;
-  description: string;
-  grade: number | null;
-  weight: number;
-};
-
-export type Corte = {
-  id: string;
-  name: string;
-  assignments: Assignment[];
-};
-
-export type Course = {
-  id: string;
-  nombre: string;
-  descripcion: string;
-  profesorAsignado: string; // Teacher's UID
-  codigo: string;
-  grado: string;
-  tipoInstitucion: 'colegio' | 'universidad';
-  cortePeriodo: 1 | 2 | 3;
-  fechaCreacion?: any; // Firestore Timestamp
-  // Old fields for student view, can be phased out or adapted
-  subject?: string;
-  progress?: number;
-  grade?: string;
-  cortes?: Corte[];
-};
-
-
 export type CalendarEvent = {
   id: string;
   title: string;

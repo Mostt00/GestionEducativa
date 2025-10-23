@@ -8,7 +8,6 @@ import {
 } from 'lucide-react';
 import type { User, CalendarEvent } from '@/lib/types';
 import {
-  studentCourses,
   studentCalendar,
   studentFinances,
 } from '@/lib/data';
@@ -121,46 +120,7 @@ export default function StudentDashboard({ user }: StudentDashboardProps) {
         </p>
       </div>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <BookOpen className="h-5 w-5 text-primary" />
-              Mis Cursos
-            </CardTitle>
-            <CardDescription>
-              Tus cursos actuales y sus calificaciones.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Nombre del curso</TableHead>
-                  <TableHead className="text-right">Calificación</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {studentCourses.slice(0, 5).map((course) => (
-                  <TableRow key={course.id}>
-                    <TableCell className="font-medium">{course.name}</TableCell>
-                    <TableCell className="text-right">
-                      {course.grade}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </CardContent>
-          <CardFooter>
-              <Button asChild variant="outline" className="ml-auto">
-                <Link href="/estudiantes/calificaciones">
-                    Ver Todas las Calificaciones <ArrowRight className="ml-2 h-4 w-4"/>
-                </Link>
-              </Button>
-          </CardFooter>
-        </Card>
-
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-6 lg:col-span-2">
             <Card>
             <CardHeader>
                 <CardTitle className="flex items-center gap-2">
@@ -174,6 +134,9 @@ export default function StudentDashboard({ user }: StudentDashboardProps) {
                <EventList title="Mañana" events={tomorrowEvents} />
             </CardContent>
             </Card>
+        </div>
+
+        <div className="flex flex-col gap-6">
             <Card>
             <CardHeader>
                 <CardTitle className="flex items-center gap-2">

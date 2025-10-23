@@ -47,7 +47,6 @@ const getNavItemsByRole = (role: User['role']) => {
     case 'student':
       return [
         { href: '/estudiantes', label: 'Panel', icon: LayoutDashboard },
-        { href: '/estudiantes/cursos', label: 'Cursos', icon: BookOpen },
         { href: '/estudiantes/calificaciones', label: 'Calificaciones', icon: GraduationCap },
         { href: '/estudiantes/finanzas', label: 'Finanzas', icon: CreditCard },
         ...commonItems,
@@ -55,7 +54,6 @@ const getNavItemsByRole = (role: User['role']) => {
     case 'teacher':
       return [
         { href: '/docentes', label: 'Panel', icon: LayoutDashboard },
-        { href: '/docentes/cursos', label: 'Gestión de Cursos', icon: BookOpen },
         { href: '/docentes/calificaciones', label: 'Libro de Calificaciones', icon: GraduationCap },
         ...commonItems,
       ];
@@ -63,7 +61,6 @@ const getNavItemsByRole = (role: User['role']) => {
       return [
         { href: '/admin', label: 'Panel', icon: LayoutDashboard },
         { href: '/admin/usuarios', label: 'Gestión de Usuarios', icon: Users },
-        { href: '/admin/cursos', label: 'Gestión de Cursos', icon: BookOpen },
         { href: '/admin/noticias', label: 'Gestión de Noticias', icon: Newspaper },
         { href: '/admin/configuracion-institucional', label: 'Config. Institucional', icon: School },
         { href: '/admin/analiticas', label: 'Analíticas', icon: Briefcase },
