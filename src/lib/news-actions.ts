@@ -12,6 +12,8 @@ import {
 import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import type { NewsItem } from "./types";
 import { initialNewsData } from "./data";
+import { errorEmitter } from "@/firebase/error-emitter";
+import { FirestorePermissionError } from "@/firebase/errors";
 
 /**
  * Listens for real-time updates to the news collection.
@@ -31,6 +33,11 @@ export const listenToNews = (
     callback(news);
   }, (error) => {
     console.error("Error listening to news:", error);
+    const permissionError = new FirestorePermissionError({
+      path: newsCollection.path,
+      operation: 'list',
+    });
+    errorEmitter.emit('permission-error', permissionError);
     onError(error);
   });
   return unsubscribe;
@@ -46,7 +53,7 @@ export const listenToNews = (
 export const updateNewsItem = async (firestore: Firestore, newsId: string, newsData: Partial<Omit<NewsItem, 'id'>> & { imageFile?: File }) => {
   const { imageFile, ...textData } = newsData;
   const storage = getStorage();
-  let finalData = { ...textData };
+  let finalData: Partial<Omit<NewsItem, 'id'> & { src?: string }> = { ...textData };
 
   if (imageFile) {
     const storageRef = ref(storage, `news-images/${newsId}/${imageFile.name}`);
@@ -56,7 +63,15 @@ export const updateNewsItem = async (firestore: Firestore, newsId: string, newsD
   }
 
   const newsDoc = doc(firestore, "news", newsId);
-  await updateDoc(newsDoc, finalData);
+  return updateDoc(newsDoc, finalData).catch(serverError => {
+    const permissionError = new FirestorePermissionError({
+        path: newsDoc.path,
+        operation: 'update',
+        requestResourceData: finalData,
+    });
+    errorEmitter.emit('permission-error', permissionError);
+    throw serverError; // Re-throw original error
+  });
 };
 
 

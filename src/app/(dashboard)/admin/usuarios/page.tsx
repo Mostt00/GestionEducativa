@@ -13,6 +13,8 @@ import { UserForm } from '@/components/admin/users/user-form';
 import { useToast } from '@/hooks/use-toast';
 import { DeleteUserDialog } from '@/components/admin/users/delete-user-dialog';
 import { deleteUser as deleteUserAction } from '@/lib/user-actions';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 export default function AdminUsersPage() {
   const [users, setUsers] = useState<User[]>([]);
@@ -37,6 +39,12 @@ export default function AdminUsersPage() {
       setIsLoading(false);
     }, (error) => {
       console.error("Error fetching users from Firestore:", error);
+      const permissionError = new FirestorePermissionError({
+        path: usersQuery.path,
+        operation: 'list',
+      });
+      errorEmitter.emit('permission-error', permissionError);
+
       toast({
         variant: 'destructive',
         title: 'Error de Carga',
