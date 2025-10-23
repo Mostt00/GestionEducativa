@@ -7,12 +7,11 @@ import {
   ChartTooltipContent,
 } from '@/components/ui/chart';
 
-const userRoleData = [
-  { role: 'Estudiantes', count: 1254, fill: 'var(--color-chart-1)' },
-  { role: 'Profesores', count: 87, fill: 'var(--color-chart-2)' },
-  { role: 'Admins', count: 12, fill: 'var(--color-chart-3)' },
-  { role: 'Coordinadores', count: 23, fill: 'var(--color-chart-4)' },
-];
+export interface UserRoleData {
+  role: string;
+  count: number;
+  fill: string;
+}
 
 const courseData = [
     { subject: 'Ciencia', courses: 45, fill: 'var(--color-chart-1)' },
@@ -31,12 +30,12 @@ const chartConfig = {
   }
 };
 
-export function UserRoleChart() {
+export function UserRoleChart({ data }: { data: UserRoleData[] }) {
   return (
     <div className="h-64 w-full">
       <ResponsiveContainer width="100%" height="100%">
         <ChartContainer config={chartConfig} className="h-full w-full">
-          <BarChart data={userRoleData} accessibilityLayer>
+          <BarChart data={data} accessibilityLayer>
             <CartesianGrid vertical={false} />
             <XAxis
               dataKey="role"
