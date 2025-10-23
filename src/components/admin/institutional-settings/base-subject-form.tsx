@@ -5,7 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useState, useMemo } from 'react';
 import { ArrowLeft, Loader2, Save } from 'lucide-react';
-import type { BaseSubject, Sede, Program } from '@/lib/types';
+import type { BaseSubject, Sede, Program, Institution } from '@/lib/types';
 
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -19,6 +19,7 @@ const formSchema = z.object({
   area: z.string().min(3, 'El área es requerida.'),
   sedeId: z.string({ required_error: 'Debe seleccionar una sede.' }),
   programaId: z.string({ required_error: 'Debe seleccionar un programa.' }),
+  semestre: z.string().optional(),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -29,9 +30,12 @@ interface Props {
   onSuccess: (data: FormValues) => void;
   sedes: Sede[];
   programs: Program[];
+  institutionType: Institution['tipo'];
 }
 
-export function BaseSubjectForm({ subject, onClose, onSuccess, sedes, programs }: Props) {
+const universitySemesters = Array.from({ length: 10 }, (_, i) => String(i + 1));
+
+export function BaseSubjectForm({ subject, onClose, onSuccess, sedes, programs, institutionType }: Props) {
   const [isLoading, setIsLoading] = useState(false);
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -40,6 +44,7 @@ export function BaseSubjectForm({ subject, onClose, onSuccess, sedes, programs }
       area: subject?.area || '',
       sedeId: subject?.sedeId || undefined,
       programaId: subject?.programaId || undefined,
+      semestre: subject?.semestre || undefined,
     },
   });
 
@@ -97,7 +102,7 @@ export function BaseSubjectForm({ subject, onClose, onSuccess, sedes, programs }
                 <FormField control={form.control} name="sedeId" render={({ field }) => (
                     <FormItem>
                     <FormLabel>Sede</FormLabel>
-                    <Select onValueChange={(value) => { field.onChange(value); form.setValue('programaId', ''); }} defaultValue={field.value}>
+                    <Select onValueChange={(value) => { field.onChange(value); form.setValue('programaId', ''); }} value={field.value}>
                         <FormControl><SelectTrigger><SelectValue placeholder="Selecciona una sede" /></SelectTrigger></FormControl>
                         <SelectContent>
                             {sedes.map(sede => (
@@ -123,6 +128,23 @@ export function BaseSubjectForm({ subject, onClose, onSuccess, sedes, programs }
                     <FormMessage />
                     </FormItem>
                 )} />
+                
+                {institutionType === 'universidad' && (
+                  <FormField control={form.control} name="semestre" render={({ field }) => (
+                      <FormItem>
+                      <FormLabel>Semestre</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl><SelectTrigger><SelectValue placeholder="Selecciona un semestre" /></SelectTrigger></FormControl>
+                          <SelectContent>
+                              {universitySemesters.map(s => (
+                                  <SelectItem key={s} value={s}>{s}</SelectItem>
+                              ))}
+                          </SelectContent>
+                      </Select>
+                      <FormMessage />
+                      </FormItem>
+                  )} />
+                )}
 
             </div>
 

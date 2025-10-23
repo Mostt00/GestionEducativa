@@ -7,13 +7,13 @@ import { initializeApp, getApps } from "firebase/app";
 import { firebaseConfig } from "@/firebase/config";
 import type { User, Role } from './types';
 
-type UserData = {
+export type UserData = {
     name: string;
     email: string;
     password?: string;
     role: Role;
-    studentType?: 'colegio' | 'universidad';
     grade?: string;
+    semestre?: string;
     department?: string;
     phone?: string;
     address?: string;
@@ -73,8 +73,8 @@ export const createUser = async (data: UserData) => {
         email: data.email,
         role: data.role,
         photoURL: photoURL,
-        studentType: data.role === 'student' ? data.studentType : undefined,
         grade: data.grade || '',
+        semestre: data.semestre || '',
         department: data.department || '',
         phone: data.phone || '',
         address: data.address || '',
@@ -108,8 +108,8 @@ export const updateUser = async (id: string, data: Partial<UserData>) => {
     const updateData: Partial<User> = {
         name: data.name,
         role: data.role,
-        studentType: data.role === 'student' ? data.studentType : undefined,
         grade: data.grade,
+        semestre: data.semestre,
         department: data.role !== 'student' ? data.department : undefined,
         phone: data.phone,
         address: data.address,

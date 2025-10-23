@@ -11,6 +11,7 @@ export type User = {
   phone?: string;
   studentType?: 'colegio' | 'universidad';
   grade?: string; // For students
+  semestre?: string; // For university students
   department?: string; // For teachers/coordinators
   address?: string;
   birthDate?: string;
@@ -108,4 +109,5 @@ export type BaseSubject = {
     tipo: 'colegio' | 'universidad';
     sedeId: string;
     programaId: string;
+    semestre?: string;
 }

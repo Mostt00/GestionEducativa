@@ -38,8 +38,8 @@ const formSchema = z.object({
   email: z.string().email('Por favor, introduce un correo electrónico válido.'),
   password: z.string().optional(),
   role: z.enum(['student', 'teacher', 'coordinator', 'admin']),
-  studentType: z.enum(['colegio', 'universidad']).optional(),
   grade: z.string().optional(),
+  semestre: z.string().optional(),
   department: z.string().optional(),
   phone: z.string().optional(),
   address: z.string().optional(),
@@ -76,8 +76,7 @@ interface UserFormProps {
   onSuccess: (user?: User) => void;
 }
 
-const collegeGrades = Array.from({ length: 11 }, (_, i) => `${i + 1}`);
-const universitySemesters = Array.from({ length: 10 }, (_, i) => `${i + 1}º Semestre`);
+const universitySemesters = Array.from({ length: 10 }, (_, i) => String(i + 1));
 
 
 export function UserForm({ user, onClose, onSuccess }: UserFormProps) {
@@ -97,8 +96,8 @@ export function UserForm({ user, onClose, onSuccess }: UserFormProps) {
       name: user?.name || '',
       email: user?.email || '',
       role: user?.role || 'student',
-      studentType: user?.studentType,
       grade: user?.grade || '',
+      semestre: user?.semestre || '',
       department: user?.department || '',
       phone: user?.phone || '',
       address: user?.address || '',
@@ -110,9 +109,12 @@ export function UserForm({ user, onClose, onSuccess }: UserFormProps) {
   });
 
   const selectedRole = form.watch('role');
-  const studentType = form.watch('studentType');
   const selectedInstitutionId = form.watch('institutionId');
   const selectedSedeId = form.watch('sedeId');
+
+  const selectedInstitution = useMemo(() => {
+    return institutions.find(inst => inst.id === selectedInstitutionId);
+  }, [institutions, selectedInstitutionId]);
 
   // Fetch initial data for dropdowns
   useEffect(() => {
@@ -165,20 +167,24 @@ export function UserForm({ user, onClose, onSuccess }: UserFormProps) {
   const onSubmit = async (data: FormValues) => {
     setIsLoading(true);
     try {
-      const finalData = { ...data };
+      const finalData: Partial<FormValues> = { ...data };
       if (data.role !== 'student') {
-        finalData.studentType = undefined;
         finalData.grade = undefined;
         finalData.institutionId = undefined;
         finalData.sedeId = undefined;
         finalData.programaId = undefined;
+        finalData.semestre = undefined;
+      }
+      
+      if (selectedInstitution?.tipo !== 'universidad') {
+        finalData.semestre = undefined;
       }
 
 
       if (user) {
         await updateUser(user.id, finalData);
       } else {
-        await createUser(finalData);
+        await createUser(finalData as UserData);
       }
       onSuccess();
     } catch (error: any) {
@@ -273,7 +279,7 @@ export function UserForm({ user, onClose, onSuccess }: UserFormProps) {
                     <FormField control={form.control} name="institutionId" render={({ field }) => (
                       <FormItem>
                           <FormLabel>Institución</FormLabel>
-                          <Select onValueChange={(value) => { field.onChange(value); form.setValue('sedeId', undefined); form.setValue('programaId', undefined); }} defaultValue={field.value}>
+                          <Select onValueChange={(value) => { field.onChange(value); form.setValue('sedeId', undefined); form.setValue('programaId', undefined); }} value={field.value}>
                           <FormControl><SelectTrigger><SelectValue placeholder="Selecciona una institución" /></SelectTrigger></FormControl>
                           <SelectContent>
                               {institutions.map(inst => <SelectItem key={inst.id} value={inst.id}>{inst.nombre}</SelectItem>)}
@@ -286,7 +292,7 @@ export function UserForm({ user, onClose, onSuccess }: UserFormProps) {
                     <FormField control={form.control} name="sedeId" render={({ field }) => (
                       <FormItem>
                           <FormLabel>Sede</FormLabel>
-                          <Select onValueChange={(value) => { field.onChange(value); form.setValue('programaId', undefined); }} defaultValue={field.value} disabled={!selectedInstitutionId || sedes.length === 0}>
+                          <Select onValueChange={(value) => { field.onChange(value); form.setValue('programaId', undefined); }} value={field.value} disabled={!selectedInstitutionId || sedes.length === 0}>
                           <FormControl><SelectTrigger><SelectValue placeholder={!selectedInstitutionId ? "Selecciona una institución" : "Selecciona una sede"} /></SelectTrigger></FormControl>
                           <SelectContent>
                               {sedes.map(sede => <SelectItem key={sede.id} value={sede.id}>{sede.nombre}</SelectItem>)}
@@ -299,7 +305,7 @@ export function UserForm({ user, onClose, onSuccess }: UserFormProps) {
                     <FormField control={form.control} name="programaId" render={({ field }) => (
                       <FormItem>
                           <FormLabel>Programa</FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value} disabled={!selectedSedeId || programs.length === 0}>
+                          <Select onValueChange={field.onChange} value={field.value} disabled={!selectedSedeId || programs.length === 0}>
                           <FormControl><SelectTrigger><SelectValue placeholder={!selectedSedeId ? "Selecciona una sede" : "Selecciona un programa"} /></SelectTrigger></FormControl>
                           <SelectContent>
                               {programs.map(prog => <SelectItem key={prog.id} value={prog.id}>{prog.nombre}</SelectItem>)}
@@ -308,6 +314,21 @@ export function UserForm({ user, onClose, onSuccess }: UserFormProps) {
                           <FormMessage />
                       </FormItem>
                     )} />
+
+                    {selectedInstitution?.tipo === 'universidad' && (
+                       <FormField control={form.control} name="semestre" render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Semestre</FormLabel>
+                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl><SelectTrigger><SelectValue placeholder="Selecciona un semestre" /></SelectTrigger></FormControl>
+                            <SelectContent>
+                              {universitySemesters.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )} />
+                    )}
                   </>
                 )}
 

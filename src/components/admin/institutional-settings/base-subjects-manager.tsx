@@ -21,12 +21,17 @@ interface Props {
     institutionType: Institution['tipo'];
 }
 
-function SubjectsTableToolbar({ table, programs, sedes }: { table: TanstackTable<BaseSubject>, programs: Program[], sedes: Sede[] }) {
+const universitySemesters = Array.from({ length: 10 }, (_, i) => String(i + 1));
+
+function SubjectsTableToolbar({ table, programs, sedes, institutionType }: { table: TanstackTable<BaseSubject>, programs: Program[], sedes: Sede[], institutionType: Institution['tipo'] }) {
     const selectedSedeId = table.getColumn('sedeId')?.getFilterValue() as string | undefined;
     const selectedSedeName = selectedSedeId ? sedes.find(s => s.id === selectedSedeId)?.nombre : 'Todas';
     
     const selectedProgramaId = table.getColumn('programaId')?.getFilterValue() as string | undefined;
     const selectedProgramaName = selectedProgramaId ? programs.find(p => p.id === selectedProgramaId)?.nombre : 'Todos';
+
+    const selectedSemestre = table.getColumn('semestre')?.getFilterValue() as string | undefined;
+    const selectedSemestreName = selectedSemestre || 'Todos';
 
     const filteredPrograms = useMemo(() => {
         if (!selectedSedeId) return programs;
@@ -35,12 +40,11 @@ function SubjectsTableToolbar({ table, programs, sedes }: { table: TanstackTable
 
     const handleSedeChange = (sedeId: string | undefined) => {
         table.getColumn('sedeId')?.setFilterValue(sedeId);
-        // Reset program filter when sede changes
         table.getColumn('programaId')?.setFilterValue(undefined);
     }
     
     return (
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-4">
             <Input
               placeholder="Filtrar por nombre de materia..."
               value={(table.getColumn('nombre')?.getFilterValue() as string) ?? ""}
@@ -92,6 +96,31 @@ function SubjectsTableToolbar({ table, programs, sedes }: { table: TanstackTable
                     )) : <DropdownMenuItem disabled>Selecciona una sede primero</DropdownMenuItem>}
                 </DropdownMenuContent>
             </DropdownMenu>
+
+            {institutionType === 'universidad' && (
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <Button variant="outline">
+                           Semestre: {selectedSemestreName}
+                           <ChevronsUpDown className="ml-2 h-4 w-4" />
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                        <DropdownMenuItem onClick={() => table.getColumn('semestre')?.setFilterValue(undefined)}>
+                            Todos los semestres
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        {universitySemesters.map(semestre => (
+                            <DropdownMenuItem 
+                                key={semestre}
+                                onClick={() => table.getColumn('semestre')?.setFilterValue(semestre)}
+                            >
+                                {semestre}
+                            </DropdownMenuItem>
+                        ))}
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            )}
         </div>
     )
 }
@@ -146,7 +175,11 @@ export function BaseSubjectsManager({ institutionId, institutionType }: Props) {
   const handleFormSuccess = async (data: Omit<BaseSubject, 'id' | 'codigo' | 'institutionId' | 'tipo'>) => {
     if (!firestore) return;
     try {
-      const dataWithContext = { ...data, institutionId, tipo: institutionType };
+      const dataWithContext: Partial<BaseSubject> = { ...data, institutionId, tipo: institutionType };
+      if (institutionType !== 'universidad') {
+        delete dataWithContext.semestre;
+      }
+      
       if (selectedItem) {
         await updateDocument(firestore, collectionPath, selectedItem.id, dataWithContext);
         toast({ title: 'Éxito', description: 'Materia actualizada.' });
@@ -188,7 +221,7 @@ export function BaseSubjectsManager({ institutionId, institutionType }: Props) {
       accessorKey: 'nombre',
       header: ({ column }) => (
         <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
-          Nombre de la Materia <ArrowUpDown className="ml-2 h-4 w-4" />
+          Nombre <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       ),
     },
@@ -205,6 +238,12 @@ export function BaseSubjectsManager({ institutionId, institutionType }: Props) {
       cell: ({ row }) => programMap.get(row.original.programaId) || 'N/A',
       filterFn: (row, id, value) => !value || value === row.getValue(id),
     },
+    ...(institutionType === 'universidad' ? [{
+        accessorKey: 'semestre',
+        header: 'Semestre',
+        filterFn: (row: any, id: any, value: any) => !value || value === row.getValue(id),
+      }] as ColumnDef<BaseSubject>[]
+      : []),
     {
       id: 'actions',
       cell: ({ row }) => {
@@ -227,7 +266,7 @@ export function BaseSubjectsManager({ institutionId, institutionType }: Props) {
         );
       },
     },
-  ], [sedeMap, programMap]);
+  ], [sedeMap, programMap, institutionType]);
 
   if (isFormOpen) {
     return <BaseSubjectForm 
@@ -236,6 +275,7 @@ export function BaseSubjectsManager({ institutionId, institutionType }: Props) {
         onClose={handleFormClose}
         sedes={sedes}
         programs={programs}
+        institutionType={institutionType}
     />;
   }
 
@@ -256,7 +296,7 @@ export function BaseSubjectsManager({ institutionId, institutionType }: Props) {
             </CardHeader>
             <CardContent>
                 <DataTable columns={columns} data={items} isLoading={isLoading}>
-                    {(table) => <SubjectsTableToolbar table={table} programs={programs} sedes={sedes} />}
+                    {(table) => <SubjectsTableToolbar table={table} programs={programs} sedes={sedes} institutionType={institutionType} />}
                 </DataTable>
             </CardContent>
         </Card>
