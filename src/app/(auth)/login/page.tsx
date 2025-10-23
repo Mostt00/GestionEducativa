@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Shield } from 'lucide-react';
 import { useForm } from 'react-hook-form';
@@ -50,7 +50,7 @@ export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
-  const { auth, user: authUser, loading: authLoading } = useAuth();
+  const { auth } = useAuth();
   const firestore = useFirestore();
 
   const form = useForm<LoginFormValues>({
@@ -58,31 +58,6 @@ export default function LoginPage() {
     defaultValues: { email: '', password: '' },
   });
   
-  // Redirect if user is already logged in and has a valid profile
-  useEffect(() => {
-    if (!authLoading && authUser && firestore) {
-      setIsLoading(true);
-      const userDocRef = doc(firestore, 'users', authUser.uid);
-      getDoc(userDocRef).then((docSnap) => {
-        if (docSnap.exists()) {
-          const user = docSnap.data() as User;
-          const path = getPathForRole(user.role);
-          router.replace(path);
-        } else {
-            // User exists in Auth but not in Firestore. 
-            // Don't redirect, stay on login. The user might need to re-authenticate
-            // after their profile is created by an admin.
-            setIsLoading(false);
-        }
-      }).catch(err => {
-        // This could be a permission error if rules are very strict,
-        // but more likely a network issue. Stay on login page.
-        console.error("Error fetching user profile:", err);
-        setIsLoading(false);
-      });
-    }
-  }, [authUser, authLoading, firestore, router]);
-
   const onSubmit = async (data: LoginFormValues) => {
     setIsLoading(true);
     if (!auth || !firestore) {
@@ -92,11 +67,14 @@ export default function LoginPage() {
     }
     try {
       const userCredential = await signInWithEmailAndPassword(auth, data.email, data.password);
-      // The useEffect hook will now handle the redirection. We check for the profile existence there.
-      // We add a check here as well in case the useEffect hasn't fired yet.
       const userDocRef = doc(firestore, 'users', userCredential.user.uid);
       const docSnap = await getDoc(userDocRef);
-      if (!docSnap.exists()) {
+
+      if (docSnap.exists()) {
+        const user = docSnap.data() as User;
+        const path = getPathForRole(user.role);
+        router.replace(path); // Let the layout handle the final state.
+      } else {
         await auth.signOut(); // Sign out the user to prevent inconsistent state
         toast({ 
           variant: 'destructive', 
@@ -106,33 +84,15 @@ export default function LoginPage() {
         setIsLoading(false);
       }
     } catch (error: any) {
-      // Handle Firebase Auth errors (wrong password, user not found, etc.)
       if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
         toast({ variant: 'destructive', title: 'Error de autenticación', description: 'El correo o la contraseña son incorrectos.' });
       } else {
+        console.error("Login Error:", error);
         toast({ variant: 'destructive', title: 'Error inesperado', description: 'Ocurrió un error. Por favor, inténtalo de nuevo.' });
       }
       setIsLoading(false);
     }
   };
-
-  // Render nothing or a loading spinner while checking auth state and profile
-  if (authLoading || isLoading) {
-    return (
-        <div className="flex min-h-screen items-center justify-center bg-background">
-            <p>Verificando sesión...</p>
-        </div>
-    );
-  }
-  
-  // If user is logged in, useEffect will redirect. If not, show login form.
-  if (authUser) {
-     return (
-        <div className="flex min-h-screen items-center justify-center bg-background">
-            <p>Redirigiendo...</p>
-        </div>
-    );
-  }
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">

@@ -39,75 +39,69 @@ export default function AppLayout({
   const { user: firebaseUser, loading: authLoading } = useAuth();
   const firestore = useFirestore();
   const [appUser, setAppUser] = useState<User | null>(null);
-  const [userLoading, setUserLoading] = useState(true);
+  const [status, setStatus] = useState<'loading' | 'redirecting' | 'authorized'>('loading');
   const pathname = usePathname();
   const router = useRouter();
   
   useEffect(() => {
-    // If Firebase Auth is still loading, do nothing.
+    // 1. Wait for Firebase Auth to finish loading.
     if (authLoading) {
+      setStatus('loading');
       return;
     }
     
-    // If Auth is done and there's no user, redirect to login and stop.
+    // 2. If Auth is done and there's no user, redirect to login.
     if (!firebaseUser) {
+      setStatus('redirecting');
       router.replace('/login');
       return;
     }
 
-    // If there is a Firebase user but we don't have their profile yet, fetch it.
-    if (firestore && !appUser) {
+    // 3. If Auth user exists, but we don't have the Firestore profile yet, fetch it.
+    if (firestore && firebaseUser && !appUser) {
       const userDocRef = doc(firestore, 'users', firebaseUser.uid);
       getDoc(userDocRef).then((userDoc) => {
         if (userDoc.exists()) {
-          const userWithRole = { id: userDoc.id, ...userDoc.data() } as User;
-          setAppUser(userWithRole);
-
-          // Once we have the profile, check if the current path is correct for the role
-          const roleFromPath = getRoleFromPathname(pathname);
-          if (roleFromPath && userWithRole.role !== roleFromPath) {
-            const correctPath = getPathForRole(userWithRole.role);
-            router.replace(correctPath);
-          }
+          // 4. Firestore profile found, store it.
+          setAppUser({ id: userDoc.id, ...userDoc.data() } as User);
         } else {
-          // Auth session exists, but no user profile. This is an invalid state.
-          console.error("No user profile found for UID:", firebaseUser.uid);
-          router.replace('/login');
+          // 5. No Firestore profile. Invalid state. Log out and redirect.
+          console.error("Auth session exists, but no user profile found for UID:", firebaseUser.uid);
+          firebaseUser.auth.signOut(); // This will trigger the effect again to redirect
         }
       }).catch(err => {
         console.error("Error fetching user profile:", err);
-        router.replace('/login');
-      }).finally(() => {
-        setUserLoading(false);
+        firebaseUser.auth.signOut();
       });
-    } else if (appUser) {
-        // If we already have the user profile, just ensure the loading state is false
-        setUserLoading(false);
+    }
+    
+    // 6. If we have both Auth user and Firestore profile, authorize or redirect.
+    if (firebaseUser && appUser) {
+        const roleFromPath = getRoleFromPathname(pathname);
+        const correctPath = getPathForRole(appUser.role);
+
+        if (roleFromPath && appUser.role === roleFromPath) {
+            // Correct role for the current path. Authorize access.
+            setStatus('authorized');
+        } else {
+            // Incorrect role. Redirect to the correct dashboard.
+            setStatus('redirecting');
+            router.replace(correctPath);
+        }
     }
 
-  }, [firebaseUser, authLoading, firestore, router, appUser, pathname]);
+  }, [firebaseUser, authLoading, firestore, appUser, pathname, router]);
 
-
-  // Show a loading screen while auth is processing or the user profile is being fetched.
-  if (authLoading || userLoading) {
+  // Render based on status
+  if (status !== 'authorized') {
     return (
       <div className="flex h-screen w-full items-center justify-center">
-        <p>Verificando acceso...</p>
-      </div>
-    );
-  }
-  
-  // If after all checks there is no appUser, it means something is wrong (e.g. redirecting to login),
-  // so we render a loading state to prevent flashing the dashboard content.
-  if (!appUser) {
-     return (
-      <div className="flex h-screen w-full items-center justify-center">
-        <p>Redirigiendo...</p>
+        <p>{status === 'loading' ? 'Verificando acceso...' : 'Redirigiendo...'}</p>
       </div>
     );
   }
 
-  // If we have the user and the path is correct, render the dashboard.
+  // Render the dashboard if authorized
   return (
     <ThemeProvider
       attribute="class"
@@ -115,7 +109,7 @@ export default function AppLayout({
       enableSystem
       disableTransitionOnChange
     >
-      <DashboardLayout user={appUser}>
+      <DashboardLayout user={appUser!}>
         {children}
       </DashboardLayout>
     </ThemeProvider>
