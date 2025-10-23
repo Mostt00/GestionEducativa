@@ -56,7 +56,14 @@ export const getCollection = async <T extends BaseEntity>(
     collectionName: string
 ): Promise<T[]> => {
     const collRef = collection(firestore, collectionName) as CollectionReference<Omit<T, 'id'>>;
-    const snapshot = await getDocs(collRef);
+    const snapshot = await getDocs(collRef).catch(serverError => {
+        const permissionError = new FirestorePermissionError({
+            path: collRef.path,
+            operation: 'list',
+        });
+        errorEmitter.emit('permission-error', permissionError);
+        throw serverError;
+    });
     return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as T));
 }
 
@@ -106,7 +113,7 @@ export const updateDocument = <T extends object>(
 /**
 * Deletes a document from a specified collection.
 */
-export const deleteDocument = async (
+export const deleteDocument = (
   firestore: Firestore,
   collectionName: string,
   docId: string
