@@ -46,7 +46,8 @@ export default function InstitutionalSettingsLandingPage() {
         toast({ title: 'Éxito', description: 'Nueva institución creada.' });
         setIsFormOpen(false);
     } catch (error: any) {
-        toast({ variant: 'destructive', title: 'Error', description: error.message });
+        console.error("Error creating institution:", error);
+        toast({ variant: 'destructive', title: 'Error', description: "Ocurrió un error inesperado." });
     }
   };
 

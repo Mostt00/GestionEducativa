@@ -51,13 +51,13 @@ export const getCollection = async <T extends BaseEntity>(
 /**
  * Creates a new document in a specified collection.
  */
-export const createDocument = async <T extends object>(
+export const createDocument = <T extends object>(
   firestore: Firestore,
   collectionName: string,
   data: T
 ) => {
   const collRef = collection(firestore, collectionName);
-  await addDoc(collRef, {
+  return addDoc(collRef, {
     ...data,
     fechaCreacion: serverTimestamp(),
   });
@@ -66,14 +66,14 @@ export const createDocument = async <T extends object>(
 /**
 * Updates an existing document in a specified collection.
 */
-export const updateDocument = async <T extends object>(
+export const updateDocument = <T extends object>(
   firestore: Firestore,
   collectionName: string,
   docId: string,
   data: Partial<T>
 ) => {
   const docRef = doc(firestore, collectionName, docId);
-  await updateDoc(docRef, {
+  return updateDoc(docRef, {
     ...data,
     fechaModificacion: serverTimestamp(),
   });
