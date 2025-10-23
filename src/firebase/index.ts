@@ -4,7 +4,7 @@ import { initializeApp, getApps, type FirebaseApp } from 'firebase/app';
 import { getAuth, type Auth } from 'firebase/auth';
 import { getFirestore, type Firestore } from 'firebase/firestore';
 import { firebaseConfig } from './config';
-import { useAuth, useUser, useFirestore } from './provider';
+import { useAuth, useUser, useFirestore, useFirebase } from './provider';
 
 function initializeFirebase(): {
   app: FirebaseApp;
@@ -27,4 +27,5 @@ export {
   useAuth,
   useUser,
   useFirestore,
+  useFirebase,
 };
