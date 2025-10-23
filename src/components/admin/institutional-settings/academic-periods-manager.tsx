@@ -1,0 +1,169 @@
+'use client';
+
+import { useState, useEffect, useMemo } from 'react';
+import type { ColumnDef } from '@tanstack/react-table';
+import { listenToCollection, deleteDocument, createDocument, updateDocument } from '@/lib/institutional-actions';
+import type { AcademicPeriod } from '@/lib/types';
+import { useFirestore } from '@/firebase';
+import { useToast } from '@/hooks/use-toast';
+import { PlusCircle, MoreHorizontal, ArrowUpDown } from 'lucide-react';
+
+import { DataTable } from './data-table';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { AcademicPeriodForm } from './academic-period-form';
+import { DeleteDialog } from './delete-dialog';
+
+const PERIOD_COLLECTION = 'periodos_academicos';
+
+export function AcademicPeriodsManager() {
+  const [items, setItems] = useState<AcademicPeriod[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [selectedItem, setSelectedItem] = useState<AcademicPeriod | null>(null);
+  const [itemToDelete, setItemToDelete] = useState<AcademicPeriod | null>(null);
+
+  const firestore = useFirestore();
+  const { toast } = useToast();
+
+  useEffect(() => {
+    if (!firestore) return;
+    const unsubscribe = listenToCollection<AcademicPeriod>(
+      firestore,
+      PERIOD_COLLECTION,
+      (data) => {
+        setItems(data);
+        setIsLoading(false);
+      },
+      (error) => {
+        toast({ variant: 'destructive', title: 'Error', description: error.message });
+        setIsLoading(false);
+      }
+    );
+    return () => unsubscribe();
+  }, [firestore, toast]);
+
+  const handleEdit = (item: AcademicPeriod) => {
+    setSelectedItem(item);
+    setIsFormOpen(true);
+  };
+
+  const handleAddNew = () => {
+    setSelectedItem(null);
+    setIsFormOpen(true);
+  };
+  
+  const handleFormClose = () => {
+    setIsFormOpen(false);
+    setSelectedItem(null);
+  }
+
+  const handleFormSuccess = async (data: Omit<AcademicPeriod, 'id'>) => {
+    if (!firestore) return;
+    try {
+      if (selectedItem) {
+        await updateDocument(firestore, PERIOD_COLLECTION, selectedItem.id, data);
+        toast({ title: 'Éxito', description: 'Periodo académico actualizado.' });
+      } else {
+        await createDocument(firestore, PERIOD_COLLECTION, data);
+        toast({ title: 'Éxito', description: 'Periodo académico creado.' });
+      }
+      handleFormClose();
+    } catch (error: any) {
+      toast({ variant: 'destructive', title: 'Error', description: error.message });
+    }
+  };
+  
+  const handleDeleteRequest = (item: AcademicPeriod) => {
+    setItemToDelete(item);
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!itemToDelete || !firestore) return;
+    try {
+      await deleteDocument(firestore, PERIOD_COLLECTION, itemToDelete.id);
+      toast({ title: 'Éxito', description: `El periodo "${itemToDelete.nombre}" ha sido eliminado.` });
+    } catch (error: any) {
+       toast({ variant: 'destructive', title: 'Error', description: error.message });
+    } finally {
+        setItemToDelete(null);
+    }
+  };
+
+  const columns: ColumnDef<AcademicPeriod>[] = useMemo(() => [
+    {
+      accessorKey: 'nombre',
+      header: ({ column }) => (
+        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
+          Nombre <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button>
+      ),
+    },
+    { accessorKey: 'tipo', header: 'Tipo' },
+    { accessorKey: 'divisiones', header: 'Número de Divisiones' },
+    {
+      id: 'actions',
+      cell: ({ row }) => {
+        const item = row.original;
+        return (
+          <div className="text-right">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="h-8 w-8 p-0">
+                  <MoreHorizontal className="h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuLabel>Acciones</DropdownMenuLabel>
+                <DropdownMenuItem onClick={() => handleEdit(item)}>Editar</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleDeleteRequest(item)} className="text-red-500">Eliminar</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        );
+      },
+    },
+  ], []);
+
+  if (isFormOpen) {
+    return <AcademicPeriodForm period={selectedItem} onSuccess={handleFormSuccess} onClose={handleFormClose} />;
+  }
+
+  return (
+    <>
+        <Card>
+            <CardHeader>
+            <div className='flex justify-between items-start'>
+                <div>
+                    <CardTitle>Periodos Académicos</CardTitle>
+                    <CardDescription>Crea, edita y elimina los periodos académicos de la institución.</CardDescription>
+                </div>
+                <Button onClick={handleAddNew}>
+                    <PlusCircle className="mr-2 h-4 w-4" />
+                    Nuevo Periodo
+                </Button>
+            </div>
+            </CardHeader>
+            <CardContent>
+            <DataTable columns={columns} data={items} isLoading={isLoading} filterColumn='nombre' />
+            </CardContent>
+        </Card>
+        {itemToDelete && (
+            <DeleteDialog
+            item={itemToDelete}
+            isOpen={!!itemToDelete}
+            onClose={() => setItemToDelete(null)}
+            onConfirm={handleDeleteConfirm}
+            itemName={itemToDelete.nombre}
+            />
+        )}
+    </>
+  );
+}

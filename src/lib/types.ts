@@ -70,3 +70,35 @@ export type NewsItem = {
     category: string;
     src: string;
 }
+
+// --- Institutional Settings Types ---
+
+export type AcademicPeriod = {
+    id: string;
+    nombre: string;
+    tipo: 'colegio' | 'universidad';
+    divisiones: 1 | 2 | 3;
+}
+
+export type Sede = {
+    id: string;
+    nombre: string;
+    direccion: string;
+    ciudad: string;
+    codigoInterno: string;
+}
+
+export type Program = {
+    id: string;
+    nombre: string;
+    sedeId: string;
+    tipo: 'colegio' | 'universidad';
+}
+
+export type BaseSubject = {
+    id: string;
+    nombre: string;
+    codigo: string;
+    area: string;
+    tipo: 'colegio' | 'universidad';
+}
