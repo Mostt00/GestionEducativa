@@ -227,7 +227,8 @@ export default function LoginPage() {
   useEffect(() => {
     const checkUsers = async () => {
       if (!firestore) {
-        // Firestore no está listo todavía, reintentar en un momento
+        // Si Firestore no está listo, se reintenta después de un segundo.
+        // Esto puede suceder en la carga inicial de la aplicación.
         setTimeout(() => setIsChecking(false), 1000); 
         return;
       }
@@ -237,7 +238,7 @@ export default function LoginPage() {
         setUsersExist(!snapshot.empty);
       } catch (error) {
         console.error("Error checking for users:", error);
-        // Asumir que los usuarios existen si hay un error para evitar el bloqueo del login
+        // En caso de error, se asume que los usuarios existen para no bloquear el login.
         setUsersExist(true);
       } finally {
         setIsChecking(false);
@@ -263,5 +264,3 @@ export default function LoginPage() {
     </div>
   );
 }
-
-    
