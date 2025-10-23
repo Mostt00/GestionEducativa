@@ -128,7 +128,7 @@ export function UserTable<TData extends User, TValue>({
                 ?.getFacetedUniqueValues() &&
                 Array.from(table.getColumn("role")!.getFacetedUniqueValues().keys())
                 .map((role) => {
-                    const currentFilter = table.getColumn("role")?.getFilterValue() as string[] ?? [];
+                    const currentFilter = (table.getColumn("role")?.getFilterValue() as string[] | undefined) ?? [];
                     return (
                     <DropdownMenuCheckboxItem
                         key={role}
