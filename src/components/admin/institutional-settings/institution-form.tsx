@@ -54,11 +54,10 @@ export function InstitutionForm({ institution, onClose, onSuccess }: Props) {
 
   const onSubmit = async (data: FormValues) => {
     setIsLoading(true);
-    let logoUrl = institution?.logoUrl;
+    let logoUrl = institution?.logoUrl || ''; // Default to empty string
     
     if (data.logoFile && app) {
       const storage = getStorage(app);
-      // Use a timestamp for unique file names to avoid overwrites
       const uniqueFileName = `${Date.now()}-${data.logoFile.name}`;
       const storageRef = ref(storage, `institution-logos/${uniqueFileName}`);
       const snapshot = await uploadBytes(storageRef, data.logoFile);
