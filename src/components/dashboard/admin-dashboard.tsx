@@ -1,4 +1,9 @@
+'use client';
+
+import { useState, useEffect } from 'react';
 import type { User } from '@/lib/types';
+import { useFirestore } from '@/firebase';
+import { collection, onSnapshot, query, where } from 'firebase/firestore';
 import {
   Card,
   CardContent,
@@ -16,10 +21,49 @@ interface AdminDashboardProps {
 }
 
 export default function AdminDashboard({ user }: AdminDashboardProps) {
-  const stats = [
-    { name: 'Total de Estudiantes', value: '1,254', icon: Users },
-    { name: 'Total de Profesores', value: '87', icon: Users },
-    { name: 'Total de Cursos', value: '231', icon: BookOpen },
+  const firestore = useFirestore();
+  const [stats, setStats] = useState({
+    students: 0,
+    teachers: 0,
+    courses: 0,
+  });
+
+  useEffect(() => {
+    if (!firestore) return;
+
+    // Listener for users
+    const usersQuery = query(collection(firestore, 'users'));
+    const unsubscribeUsers = onSnapshot(usersQuery, (snapshot) => {
+      let studentCount = 0;
+      let teacherCount = 0;
+      snapshot.forEach(doc => {
+        const user = doc.data() as User;
+        if (user.role === 'student') {
+          studentCount++;
+        } else if (user.role === 'teacher') {
+          teacherCount++;
+        }
+      });
+      setStats(prevStats => ({ ...prevStats, students: studentCount, teachers: teacherCount }));
+    });
+
+    // Listener for courses
+    const coursesQuery = query(collection(firestore, 'cursos'));
+    const unsubscribeCourses = onSnapshot(coursesQuery, (snapshot) => {
+      setStats(prevStats => ({ ...prevStats, courses: snapshot.size }));
+    });
+
+    return () => {
+      unsubscribeUsers();
+      unsubscribeCourses();
+    };
+  }, [firestore]);
+
+
+  const statCards = [
+    { name: 'Total de Estudiantes', value: stats.students.toString(), icon: Users },
+    { name: 'Total de Profesores', value: stats.teachers.toString(), icon: Users },
+    { name: 'Total de Cursos', value: stats.courses.toString(), icon: BookOpen },
   ];
 
   return (
@@ -37,7 +81,7 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
         </div>
 
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {stats.map((stat) => (
+          {statCards.map((stat) => (
             <Card key={stat.name}>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">{stat.name}</CardTitle>
