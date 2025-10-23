@@ -90,13 +90,25 @@ function UserNav({ user }: { user: User }) {
 export function DashboardHeader({ user }: DashboardHeaderProps) {
   const getTitle = () => {
     const name = user.name ? `, ${user.name.split(' ')[0]}` : '';
+    let roleName = '';
     switch(user.role) {
-      case 'student': return `Bienvenido Estudiante${name}`;
-      case 'teacher': return `Bienvenido Docente${name}`;
-      case 'admin': return `Bienvenido Administrador${name}`;
-      case 'coordinator': return `Bienvenido Coordinador${name}`;
-      default: return `Bienvenido${name}`;
+      case 'student': 
+        roleName = 'Estudiante';
+        break;
+      case 'teacher': 
+        roleName = 'Docente';
+        break;
+      case 'admin': 
+        roleName = 'Administrador';
+        break;
+      case 'coordinator': 
+        roleName = 'Coordinador';
+        break;
+      default: 
+        roleName = '';
+        break;
     }
+    return `Bienvenido ${roleName}${name}`;
   }
 
   return (
