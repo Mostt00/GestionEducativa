@@ -2,7 +2,7 @@
 
 import { doc, setDoc, updateDoc, deleteDoc, getFirestore } from "firebase/firestore";
 import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
-import { getAuth, createUserWithEmailAndPassword } from "firebase/auth";
+import { getAuth, createUserWithEmailAndPassword, EmailAuthProvider, reauthenticateWithCredential } from "firebase/auth";
 import { initializeApp, getApps } from "firebase/app";
 import { firebaseConfig } from "@/firebase/config";
 import type { User, Role } from './types';
@@ -24,10 +24,21 @@ type UserData = {
 
 // Create a temporary secondary Firebase app instance to manage users
 // This is a workaround to create/delete users from the client-side without signing out the current admin user.
+const mainApp = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
 const secondaryApp = getApps().find(app => app.name === 'secondary') || initializeApp(firebaseConfig, "secondary");
 const secondaryAuth = getAuth(secondaryApp);
-const firestore = getFirestore(secondaryApp);
-const storage = getStorage(secondaryApp);
+const firestore = getFirestore(mainApp);
+const storage = getStorage(mainApp);
+
+export const reauthenticateUser = async (password: string) => {
+    const mainAuth = getAuth(mainApp);
+    const user = mainAuth.currentUser;
+    if (!user) throw new Error("No hay un usuario actualmente autenticado.");
+    if (!user.email) throw new Error("El usuario actual no tiene un email para re-autenticar.");
+
+    const credential = EmailAuthProvider.credential(user.email, password);
+    return reauthenticateWithCredential(user, credential);
+};
 
 export const createUser = async (data: UserData) => {
     if (!secondaryAuth) {

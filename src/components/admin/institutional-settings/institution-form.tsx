@@ -54,7 +54,7 @@ export function InstitutionForm({ institution, onClose, onSuccess }: Props) {
 
   const onSubmit = async (data: FormValues) => {
     setIsLoading(true);
-    let logoUrl = institution?.logoUrl || ''; // Default to empty string
+    let logoUrl = institution?.logoUrl || '';
     
     if (data.logoFile && app) {
       const storage = getStorage(app);
@@ -67,7 +67,7 @@ export function InstitutionForm({ institution, onClose, onSuccess }: Props) {
     await onSuccess({
         nombre: data.nombre,
         tipo: data.tipo,
-        logoUrl: logoUrl
+        logoUrl: logoUrl,
     });
     
     setIsLoading(false);
