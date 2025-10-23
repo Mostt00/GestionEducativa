@@ -58,9 +58,10 @@ export default function LoginPage() {
     defaultValues: { email: '', password: '' },
   });
   
-  // Redirect if user is already logged in
+  // Redirect if user is already logged in and has a valid profile
   useEffect(() => {
     if (!authLoading && authUser && firestore) {
+      setIsLoading(true);
       const userDocRef = doc(firestore, 'users', authUser.uid);
       getDoc(userDocRef).then((docSnap) => {
         if (docSnap.exists()) {
@@ -68,35 +69,67 @@ export default function LoginPage() {
           const path = getPathForRole(user.role);
           router.replace(path);
         } else {
-            // User exists in Auth but not in Firestore, maybe an error during signup
-            // Or they were deleted. For now, we do nothing and let them try to log in,
-            // which will fail gracefully. A better UX might sign them out and show a message.
+            // User exists in Auth but not in Firestore. 
+            // Don't redirect, stay on login. The user might need to re-authenticate
+            // after their profile is created by an admin.
+            setIsLoading(false);
         }
+      }).catch(err => {
+        // This could be a permission error if rules are very strict,
+        // but more likely a network issue. Stay on login page.
+        console.error("Error fetching user profile:", err);
+        setIsLoading(false);
       });
     }
   }, [authUser, authLoading, firestore, router]);
 
   const onSubmit = async (data: LoginFormValues) => {
     setIsLoading(true);
-    if (!auth) {
+    if (!auth || !firestore) {
       toast({ variant: 'destructive', title: 'Error de configuración', description: 'Servicios de Firebase no disponibles.' });
       setIsLoading(false);
       return;
     }
     try {
-      await signInWithEmailAndPassword(auth, data.email, data.password);
-      // The useEffect above will handle the redirection upon successful sign-in
+      const userCredential = await signInWithEmailAndPassword(auth, data.email, data.password);
+      // The useEffect hook will now handle the redirection. We check for the profile existence there.
+      // We add a check here as well in case the useEffect hasn't fired yet.
+      const userDocRef = doc(firestore, 'users', userCredential.user.uid);
+      const docSnap = await getDoc(userDocRef);
+      if (!docSnap.exists()) {
+        await auth.signOut(); // Sign out the user to prevent inconsistent state
+        toast({ 
+          variant: 'destructive', 
+          title: 'Perfil no encontrado', 
+          description: 'La autenticación fue exitosa, pero no se encontró un perfil de usuario. Contacta a un administrador.' 
+        });
+        setIsLoading(false);
+      }
     } catch (error: any) {
-      toast({ variant: 'destructive', title: 'Error de autenticación', description: 'El correo o la contraseña son incorrectos.' });
+      // Handle Firebase Auth errors (wrong password, user not found, etc.)
+      if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
+        toast({ variant: 'destructive', title: 'Error de autenticación', description: 'El correo o la contraseña son incorrectos.' });
+      } else {
+        toast({ variant: 'destructive', title: 'Error inesperado', description: 'Ocurrió un error. Por favor, inténtalo de nuevo.' });
+      }
       setIsLoading(false);
     }
   };
 
-  // Render nothing or a loading spinner while checking auth state
-  if (authLoading || authUser) {
+  // Render nothing or a loading spinner while checking auth state and profile
+  if (authLoading || isLoading) {
     return (
         <div className="flex min-h-screen items-center justify-center bg-background">
-            <p>Cargando...</p>
+            <p>Verificando sesión...</p>
+        </div>
+    );
+  }
+  
+  // If user is logged in, useEffect will redirect. If not, show login form.
+  if (authUser) {
+     return (
+        <div className="flex min-h-screen items-center justify-center bg-background">
+            <p>Redirigiendo...</p>
         </div>
     );
   }
