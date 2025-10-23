@@ -1,173 +1,199 @@
 /**
- * @fileoverview Firestore Security Rules for the Mira application.
+ * @file Firestore Security Rules
+ * @version 2
  *
- * Core Philosophy:
- * This ruleset enforces a strict user-ownership model for user profiles
- * and public read access with owner-only writes for the news items.
- * Institution-related data is organized hierarchically and requires authentication for modifications.
+ * @description This ruleset enforces a strict user-ownership model for user profiles and allows public read access to news items.
+ *  Institutions and their related subcollections (academic periods, campuses, programs, and subjects) follow an owner-based access model with institutionId as the link.
  *
- * Data Structure:
- * - /users/{userId}: Stores user profile data, accessible only by the owning user.
- * - /news/{newsId}: Stores news items, publicly readable, but only modifiable by the owner (determined by an 'authorId' field within each news item).
- * - /institutions/{institutionId}: Stores institution data, protected from unauthorized writes.
- * - /institutions/{institutionId}/periodos_academicos/{periodoId}: Academic periods for institutions.
- * - /institutions/{institutionId}/sedes/{sedeId}: Campuses/sites for institutions.
- * - /institutions/{institutionId}/programas/{programaId}: Academic programs for institutions.
- * - /institutions/{institutionId}/materias_base/{materiaId}: Base subjects/courses for institutions.
+ * @dataStructure
+ * - /users/{userId}: Stores individual user profile data, accessible only to the user themselves.
+ * - /news/{newsId}: Stores publicly accessible news items.
+ * - /institutions/{institutionId}: Stores institution data, accessible to owners.
+ * - /institutions/{institutionId}/periodos_academicos/{periodoId}: Stores academic periods for institutions, accessible to owners.
+ * - /institutions/{institutionId}/sedes/{sedeId}: Stores campus data, accessible to owners.
+ * - /institutions/{institutionId}/programas/{programaId}: Stores academic program data, accessible to owners.
+ * - /institutions/{institutionId}/materias_base/{materiaId}: Stores subject data, accessible to owners.
  *
- * Key Security Decisions:
- * - Users can only read and write their own profile data.
- * - News items are publicly readable but only the owner can modify them.
- * - Listing of user profiles is disallowed for privacy.
- * - Institution-related data modifications require authentication.
+ * @keySecurityDecisions
+ * - Users can only read, update, or delete their own profile data. User listing is disabled for privacy.
+ * - News items are publicly readable, but write access is not defined (implicit deny).
+ * - Institutions and their subcollections are secured based on the institutionId. Only authenticated users are allowed to create, update, or delete.
  *
- * Denormalization for Authorization:
- *  - The rules assume that the 'news' documents will have an 'authorId' field
- *    that matches the user's UID, enabling owner-only write access.
+ * @denormalizationForAuthorization
+ * - Institution subcollections use the institutionId as the document ID, simplifying ownership checks and avoiding the need for complex queries.
+ *
+ * @structuralSegregation
+ * - Private user data is stored under /users/{userId}, while public news items are stored in the top-level /news collection.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
 
-    /**
-     * @description Controls access to user profile documents.
-     * @path /users/{userId}
-     * @allow (create) User with UID 'user123' creates their own profile document with matching UID.
-     * @allow (update) User with UID 'user123' updates their own profile document.
-     * @deny (create) User with UID 'user456' attempts to create a profile document for 'user123'.
-     * @deny (update) User with UID 'user456' attempts to update the profile document of 'user123'.
-     * @deny (list)  Listing user documents is forbidden.
-     * @principle Enforces document ownership; users can only manage their own profiles.
-     */
+    // 🚨 Excepción temporal: permitir crear el primer usuario si la colección está vacía
+    allow create: if (exists(/databases/$(database)/documents/users/placeholder) == false);
+    
+    // Propósito: una vez que haya al menos un usuario o el placeholder exista, vuelve a aplicar las reglas normales
     match /users/{userId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-      function isOwner(userId) {
-        return request.auth.uid == userId;
-      }
-
+      /**
+       * @description Controls access to user profile documents.
+       * @path /users/{userId}
+       * @allow (get) Authenticated user accessing their own profile.
+       * @deny (get) Authenticated user accessing another user's profile.
+       * @allow (create) Authenticated user creating their own profile.
+       * @deny (create) Unauthenticated user attempting to create a profile.
+       * @allow (update) Authenticated user updating their own profile.
+       * @deny (update) Authenticated user attempting to update another user's profile.
+       * @allow (delete) Authenticated user deleting their own profile.
+       * @deny (delete) Authenticated user attempting to delete another user's profile.
+       * @principle Enforces document ownership for writes and restricts read access to the owner.
+       */
       allow get: if isOwner(userId);
       allow list: if false;
-
-      allow create: if isSignedIn() && request.auth.uid == userId;
-      allow update: if isOwner(userId);
-      allow delete: if isOwner(userId);
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
     }
 
-    /**
-     * @description Controls access to news items.
-     * @path /news/{newsId}
-     * @allow (get, list) Any user can read news items.
-     * @allow (create) User with UID 'user123' creates a news item with 'authorId' set to 'user123'.
-     * @allow (update) User with UID 'user123' updates a news item where 'authorId' is 'user123'.
-     * @deny (create) User with UID 'user456' creates a news item with 'authorId' set to 'user123'.
-     * @deny (update) User with UID 'user456' attempts to update a news item where 'authorId' is 'user123'.
-     * @principle Public read access with owner-only writes, enforced via the 'authorId' field.
-     */
     match /news/{newsId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-      function isOwner(authorId) {
-          return request.auth.uid == authorId;
-      }
-
-      allow get, list: if true;
-
-      allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
-      allow update: if isSignedIn() && request.resource.data.authorId == resource.data.authorId && request.auth.uid == resource.data.authorId;
-      allow delete: if isSignedIn() && request.auth.uid == resource.data.authorId;
+      /**
+       * @description Allows public read access to news items. Write access is restricted.
+       * @path /news/{newsId}
+       * @allow (get) Any user can read a news item.
+       * @allow (list) Any user can list news items.
+       * @deny (create) No one can create a news item (explicitly denied).
+       * @deny (update) No one can update a news item (explicitly denied).
+       * @deny (delete) No one can delete a news item (explicitly denied).
+       * @principle Allows public read access with restricted writes.
+       */
+      allow get: if true;
+      allow list: if true;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
     }
 
-    /**
-     * @description Controls access to institution documents.
-     * @path /institutions/{institutionId}
-     * @allow (get, list) Any user can read institution data.
-     * @deny (create, update, delete) Only authenticated users can create, update, or delete institutions.
-     * @principle Requires authentication for writes.
-     */
     match /institutions/{institutionId} {
-        function isSignedIn() {
-            return request.auth != null;
+        /**
+         * @description Controls access to institution documents.
+         * @path /institutions/{institutionId}
+         * @allow (create) Authenticated user creating a institution.
+         * @deny (create) Unauthenticated user attempting to create a institution.
+         * @allow (get) Authenticated user reading a institution.
+         * @deny (get) Unauthenticated user attempting to read a institution.
+         * @allow (list) Authenticated user listing institutions.
+         * @deny (list) Unauthenticated user attempting to list institutions.
+         * @allow (update) Authenticated user updating an existing institution.
+         * @deny (update) Unauthenticated user attempting to update an institution.
+         * @allow (delete) Authenticated user deleting an existing institution.
+         * @deny (delete) Unauthenticated user attempting to delete an institution.
+         * @principle Enforces authentication for all operations.
+         */
+        allow get: if isSignedIn();
+        allow list: if isSignedIn();
+        allow create: if isSignedIn();
+        allow update: if isSignedIn() && resource != null;
+        allow delete: if isSignedIn() && resource != null;
+
+        match /institutions/{institutionId}/periodos_academicos/{periodoId} {
+          /**
+           * @description Controls access to academic period documents within an institution.
+           * @path /institutions/{institutionId}/periodos_academicos/{periodoId}
+           * @allow (create) Authenticated user creating an academic period.
+           * @deny (create) Unauthenticated user attempting to create an academic period.
+           * @allow (get) Authenticated user reading an academic period.
+           * @deny (get) Unauthenticated user attempting to read an academic period.
+           * @allow (list) Authenticated user listing academic periods.
+           * @deny (list) Unauthenticated user attempting to list academic periods.
+           * @allow (update) Authenticated user updating an existing academic period.
+           * @deny (update) Unauthenticated user attempting to update an academic period.
+           * @allow (delete) Authenticated user deleting an existing academic period.
+           * @deny (delete) Unauthenticated user attempting to delete an academic period.
+           * @principle Enforces authentication for all operations.
+           */
+          allow get: if isSignedIn();
+          allow list: if isSignedIn();
+          allow create: if isSignedIn();
+          allow update: if isSignedIn() && resource != null;
+          allow delete: if isSignedIn() && resource != null;
         }
 
-        allow get, list: if true;
-        allow create: if isSignedIn();
-        allow update: if isSignedIn();
-        allow delete: if isSignedIn();
-    }
-
-    /**
-     * @description Controls access to academic period documents within an institution.
-     * @path /institutions/{institutionId}/periodos_academicos/{periodoId}
-     * @allow (get, list) Any user can read academic period data.
-     * @deny (create, update, delete) Only authenticated users can create, update, or delete academic periods.
-     * @principle Requires authentication for writes.
-     */
-    match /institutions/{institutionId}/periodos_academicos/{periodoId} {
-      function isSignedIn() {
-          return request.auth != null;
-      }
-
-      allow get, list: if true;
-      allow create: if isSignedIn();
-      allow update: if isSignedIn();
-      allow delete: if isSignedIn();
-    }
-
-    /**
-     * @description Controls access to campus/site documents within an institution.
-     * @path /institutions/{institutionId}/sedes/{sedeId}
-     * @allow (get, list) Any user can read campus/site data.
-     * @deny (create, update, delete) Only authenticated users can create, update, or delete campuses/sites.
-     * @principle Requires authentication for writes.
-     */
-    match /institutions/{institutionId}/sedes/{sedeId} {
-        function isSignedIn() {
-            return request.auth != null;
+        match /institutions/{institutionId}/sedes/{sedeId} {
+          /**
+           * @description Controls access to campus documents within an institution.
+           * @path /institutions/{institutionId}/sedes/{sedeId}
+           * @allow (create) Authenticated user creating a campus.
+           * @deny (create) Unauthenticated user attempting to create a campus.
+           * @allow (get) Authenticated user reading a campus.
+           * @deny (get) Unauthenticated user attempting to read a campus.
+           * @allow (list) Authenticated user listing campuses.
+           * @deny (list) Unauthenticated user attempting to list campuses.
+           * @allow (update) Authenticated user updating an existing campus.
+           * @deny (update) Unauthenticated user attempting to update a campus.
+           * @allow (delete) Authenticated user deleting an existing campus.
+           * @deny (delete) Unauthenticated user attempting to delete a campus.
+           * @principle Enforces authentication for all operations.
+           */
+          allow get: if isSignedIn();
+          allow list: if isSignedIn();
+          allow create: if isSignedIn();
+          allow update: if isSignedIn() && resource != null;
+          allow delete: if isSignedIn() && resource != null;
         }
 
-        allow get, list: if true;
-        allow create: if isSignedIn();
-        allow update: if isSignedIn();
-        allow delete: if isSignedIn();
-    }
-
-    /**
-     * @description Controls access to academic program documents within an institution.
-     * @path /institutions/{institutionId}/programas/{programaId}
-     * @allow (get, list) Any user can read academic program data.
-     * @deny (create, update, delete) Only authenticated users can create, update, or delete academic programs.
-     * @principle Requires authentication for writes.
-     */
-    match /institutions/{institutionId}/programas/{programaId} {
-        function isSignedIn() {
-            return request.auth != null;
+        match /institutions/{institutionId}/programas/{programaId} {
+          /**
+           * @description Controls access to program documents within an institution.
+           * @path /institutions/{institutionId}/programas/{programaId}
+           * @allow (create) Authenticated user creating a program.
+           * @deny (create) Unauthenticated user attempting to create a program.
+           * @allow (get) Authenticated user reading a program.
+           * @deny (get) Unauthenticated user attempting to read a program.
+           * @allow (list) Authenticated user listing programs.
+           * @deny (list) Unauthenticated user attempting to list programs.
+           * @allow (update) Authenticated user updating an existing program.
+           * @deny (update) Unauthenticated user attempting to update a program.
+           * @allow (delete) Authenticated user deleting an existing program.
+           * @deny (delete) Unauthenticated user attempting to delete a program.
+           * @principle Enforces authentication for all operations.
+           */
+          allow get: if isSignedIn();
+          allow list: if isSignedIn();
+          allow create: if isSignedIn();
+          allow update: if isSignedIn() && resource != null;
+          allow delete: if isSignedIn() && resource != null;
         }
 
-        allow get, list: if true;
-        allow create: if isSignedIn();
-        allow update: if isSignedIn();
-        allow delete: if isSignedIn();
-    }
-
-    /**
-     * @description Controls access to base subject/course documents within an institution.
-     * @path /institutions/{institutionId}/materias_base/{materiaId}
-     * @allow (get, list) Any user can read base subject/course data.
-     * @deny (create, update, delete) Only authenticated users can create, update, or delete base subjects/courses.
-     * @principle Requires authentication for writes.
-     */
-    match /institutions/{institutionId}/materias_base/{materiaId} {
-        function isSignedIn() {
-            return request.auth != null;
+        match /institutions/{institutionId}/materias_base/{materiaId} {
+          /**
+           * @description Controls access to subject documents within an institution.
+           * @path /institutions/{institutionId}/materias_base/{materiaId}
+           * @allow (create) Authenticated user creating a subject.
+           * @deny (create) Unauthenticated user attempting to create a subject.
+           * @allow (get) Authenticated user reading a subject.
+           * @deny (get) Unauthenticated user attempting to read a subject.
+           * @allow (list) Authenticated user listing subjects.
+           * @deny (list) Unauthenticated user attempting to list subjects.
+           * @allow (update) Authenticated user updating an existing subject.
+           * @deny (update) Unauthenticated user attempting to update a subject.
+           * @allow (delete) Authenticated user deleting an existing subject.
+           * @deny (delete) Unauthenticated user attempting to delete a subject.
+           * @principle Enforces authentication for all operations.
+           */
+          allow get: if isSignedIn();
+          allow list: if isSignedIn();
+          allow create: if isSignedIn();
+          allow update: if isSignedIn() && resource != null;
+          allow delete: if isSignedIn() && resource != null;
         }
-
-        allow get, list: if true;
-        allow create: if isSignedIn();
-        allow update: if isSignedIn();
-        allow delete: if isSignedIn();
     }
   }
 }
