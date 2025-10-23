@@ -29,51 +29,66 @@
       },
       "required": ["title", "category", "src"]
     },
+    "Institution": {
+        "title": "Institution",
+        "description": "Represents a top-level educational institution.",
+        "type": "object",
+        "properties": {
+            "nombre": { "type": "string" },
+            "tipo": { "type": "string", "enum": ["colegio", "universidad"] },
+            "logoUrl": { "type": "string", "format": "uri", "description": "URL of the institution's logo." }
+        },
+        "required": ["nombre", "tipo"]
+    },
     "AcademicPeriod": {
       "title": "Academic Period",
       "description": "Defines an academic period, like a semester or term.",
       "type": "object",
       "properties": {
+        "institutionId": { "type": "string" },
         "nombre": { "type": "string", "description": "The name of the period (e.g., 'Primer Periodo 2025')." },
         "tipo": { "type": "string", "enum": ["colegio", "universidad"] },
         "divisiones": { "type": "number", "enum": [1, 2, 3], "description": "Number of cuts or terms within the period." }
       },
-      "required": ["nombre", "tipo", "divisiones"]
+      "required": ["institutionId", "nombre", "tipo", "divisiones"]
     },
     "Sede": {
       "title": "Campus/Site",
       "description": "Represents an institutional campus or site.",
       "type": "object",
       "properties": {
+        "institutionId": { "type": "string" },
         "nombre": { "type": "string" },
         "direccion": { "type": "string" },
         "ciudad": { "type": "string" },
         "codigoInterno": { "type": "string", "description": "Auto-generated internal code." }
       },
-      "required": ["nombre", "direccion", "ciudad", "codigoInterno"]
+      "required": ["institutionId", "nombre", "direccion", "ciudad", "codigoInterno"]
     },
     "Program": {
       "title": "Academic Program",
       "description": "Defines an academic program, like a degree or curriculum.",
       "type": "object",
       "properties": {
+        "institutionId": { "type": "string" },
         "nombre": { "type": "string" },
         "sedeId": { "type": "string", "description": "The ID of the campus (Sede) it belongs to." },
         "tipo": { "type": "string", "enum": ["colegio", "universidad"] }
       },
-      "required": ["nombre", "sedeId", "tipo"]
+      "required": ["institutionId", "nombre", "sedeId", "tipo"]
     },
     "BaseSubject": {
       "title": "Base Subject",
       "description": "Defines a base subject or course.",
       "type": "object",
       "properties": {
+        "institutionId": { "type": "string" },
         "nombre": { "type": "string" },
         "codigo": { "type": "string", "description": "Auto-generated subject code." },
         "area": { "type": "string", "description": "The knowledge area (e.g., 'Ciencias')." },
         "tipo": { "type": "string", "enum": ["colegio", "universidad"] }
       },
-      "required": ["nombre", "codigo", "area", "tipo"]
+      "required": ["institutionId", "nombre", "codigo", "area", "tipo"]
     }
   },
   "auth": {
@@ -88,19 +103,23 @@
       "schema": { "$ref": "#/entities/NewsItem" },
       "description": "Stores the data for the news carousel items."
     },
-    "/periodos_academicos/{periodoId}": {
+    "/institutions/{institutionId}": {
+        "schema": { "$ref": "#/entities/Institution" },
+        "description": "Stores top-level educational institutions."
+    },
+    "/institutions/{institutionId}/periodos_academicos/{periodoId}": {
       "schema": { "$ref": "#/entities/AcademicPeriod" },
       "description": "Stores institutional academic periods."
     },
-    "/sedes/{sedeId}": {
+    "/institutions/{institutionId}/sedes/{sedeId}": {
       "schema": { "$ref": "#/entities/Sede" },
       "description": "Stores institutional campuses/sites."
     },
-    "/programas/{programaId}": {
+    "/institutions/{institutionId}/programas/{programaId}": {
       "schema": { "$ref": "#/entities/Program" },
       "description": "Stores academic programs."
     },
-    "/materias_base/{materiaId}": {
+    "/institutions/{institutionId}/materias_base/{materiaId}": {
       "schema": { "$ref": "#/entities/BaseSubject" },
       "description": "Stores base subjects or courses."
     }

@@ -41,8 +41,16 @@ export type NewsItem = {
 
 // --- Institutional Settings Types ---
 
+export type Institution = {
+    id: string;
+    nombre: string;
+    tipo: 'colegio' | 'universidad';
+    logoUrl?: string;
+}
+
 export type AcademicPeriod = {
     id: string;
+    institutionId: string;
     nombre: string;
     tipo: 'colegio' | 'universidad';
     divisiones: 1 | 2 | 3;
@@ -50,6 +58,7 @@ export type AcademicPeriod = {
 
 export type Sede = {
     id: string;
+    institutionId: string;
     nombre: string;
     direccion: string;
     ciudad: string;
@@ -58,6 +67,7 @@ export type Sede = {
 
 export type Program = {
     id: string;
+    institutionId: string;
     nombre: string;
     sedeId: string;
     tipo: 'colegio' | 'universidad';
@@ -65,6 +75,7 @@ export type Program = {
 
 export type BaseSubject = {
     id: string;
+    institutionId: string;
     nombre: string;
     codigo: string;
     area: string;

@@ -35,7 +35,7 @@ export function BaseSubjectForm({ subject, onClose, onSuccess }: Props) {
     defaultValues: {
       nombre: subject?.nombre || '',
       area: subject?.area || '',
-      tipo: subject?.tipo,
+      tipo: subject?.tipo || 'colegio',
     },
   });
 

@@ -16,9 +16,11 @@ import { BaseSubjectForm } from './base-subject-form';
 import { DeleteDialog } from './delete-dialog';
 import { Badge } from '@/components/ui/badge';
 
-const SUBJECT_COLLECTION = 'materias_base';
+interface Props {
+    institutionId: string;
+}
 
-export function BaseSubjectsManager() {
+export function BaseSubjectsManager({ institutionId }: Props) {
   const [items, setItems] = useState<BaseSubject[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -28,11 +30,13 @@ export function BaseSubjectsManager() {
   const firestore = useFirestore();
   const { toast } = useToast();
 
+  const collectionPath = `institutions/${institutionId}/materias_base`;
+
   useEffect(() => {
     if (!firestore) return;
     const unsubscribe = listenToCollection<BaseSubject>(
       firestore,
-      SUBJECT_COLLECTION,
+      collectionPath,
       (data) => {
         setItems(data);
         setIsLoading(false);
@@ -43,7 +47,7 @@ export function BaseSubjectsManager() {
       }
     );
     return () => unsubscribe();
-  }, [firestore, toast]);
+  }, [firestore, toast, collectionPath]);
 
   const handleEdit = (item: BaseSubject) => {
     setSelectedItem(item);
@@ -60,17 +64,17 @@ export function BaseSubjectsManager() {
     setSelectedItem(null);
   }
 
-  const handleFormSuccess = async (data: Omit<BaseSubject, 'id' | 'codigo'>) => {
+  const handleFormSuccess = async (data: Omit<BaseSubject, 'id' | 'codigo' | 'institutionId'>) => {
     if (!firestore) return;
     try {
       if (selectedItem) {
-        await updateDocument(firestore, SUBJECT_COLLECTION, selectedItem.id, data);
+        await updateDocument(firestore, collectionPath, selectedItem.id, data);
         toast({ title: 'Éxito', description: 'Materia actualizada.' });
       } else {
         const codePrefix = data.nombre.substring(0, 2).toUpperCase();
         const randomNum = Math.floor(1000 + Math.random() * 9000);
         const codigo = `${codePrefix}${randomNum}`;
-        await createDocument(firestore, SUBJECT_COLLECTION, { ...data, codigo });
+        await createDocument(firestore, collectionPath, { ...data, codigo, institutionId });
         toast({ title: 'Éxito', description: 'Materia creada.' });
       }
       handleFormClose();
@@ -86,7 +90,7 @@ export function BaseSubjectsManager() {
   const handleDeleteConfirm = async () => {
     if (!itemToDelete || !firestore) return;
     try {
-      await deleteDocument(firestore, SUBJECT_COLLECTION, itemToDelete.id);
+      await deleteDocument(firestore, collectionPath, itemToDelete.id);
       toast({ title: 'Éxito', description: `La materia "${itemToDelete.nombre}" ha sido eliminada.` });
     } catch (error: any) {
        toast({ variant: 'destructive', title: 'Error', description: error.message });

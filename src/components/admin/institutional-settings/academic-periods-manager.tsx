@@ -21,9 +21,11 @@ import {
 import { AcademicPeriodForm } from './academic-period-form';
 import { DeleteDialog } from './delete-dialog';
 
-const PERIOD_COLLECTION = 'periodos_academicos';
+interface Props {
+    institutionId: string;
+}
 
-export function AcademicPeriodsManager() {
+export function AcademicPeriodsManager({ institutionId }: Props) {
   const [items, setItems] = useState<AcademicPeriod[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -33,11 +35,13 @@ export function AcademicPeriodsManager() {
   const firestore = useFirestore();
   const { toast } = useToast();
 
+  const collectionPath = `institutions/${institutionId}/periodos_academicos`;
+
   useEffect(() => {
     if (!firestore) return;
     const unsubscribe = listenToCollection<AcademicPeriod>(
       firestore,
-      PERIOD_COLLECTION,
+      collectionPath,
       (data) => {
         setItems(data);
         setIsLoading(false);
@@ -48,7 +52,7 @@ export function AcademicPeriodsManager() {
       }
     );
     return () => unsubscribe();
-  }, [firestore, toast]);
+  }, [firestore, toast, collectionPath]);
 
   const handleEdit = (item: AcademicPeriod) => {
     setSelectedItem(item);
@@ -65,14 +69,14 @@ export function AcademicPeriodsManager() {
     setSelectedItem(null);
   }
 
-  const handleFormSuccess = async (data: Omit<AcademicPeriod, 'id'>) => {
+  const handleFormSuccess = async (data: Omit<AcademicPeriod, 'id' | 'institutionId'>) => {
     if (!firestore) return;
     try {
       if (selectedItem) {
-        await updateDocument(firestore, PERIOD_COLLECTION, selectedItem.id, data);
+        await updateDocument(firestore, collectionPath, selectedItem.id, data);
         toast({ title: 'Éxito', description: 'Periodo académico actualizado.' });
       } else {
-        await createDocument(firestore, PERIOD_COLLECTION, data);
+        await createDocument(firestore, collectionPath, { ...data, institutionId });
         toast({ title: 'Éxito', description: 'Periodo académico creado.' });
       }
       handleFormClose();
@@ -88,7 +92,7 @@ export function AcademicPeriodsManager() {
   const handleDeleteConfirm = async () => {
     if (!itemToDelete || !firestore) return;
     try {
-      await deleteDocument(firestore, PERIOD_COLLECTION, itemToDelete.id);
+      await deleteDocument(firestore, collectionPath, itemToDelete.id);
       toast({ title: 'Éxito', description: `El periodo "${itemToDelete.nombre}" ha sido eliminado.` });
     } catch (error: any) {
        toast({ variant: 'destructive', title: 'Error', description: error.message });

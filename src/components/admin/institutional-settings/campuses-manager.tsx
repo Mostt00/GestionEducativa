@@ -15,9 +15,11 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { CampusForm } from './campus-form';
 import { DeleteDialog } from './delete-dialog';
 
-const CAMPUS_COLLECTION = 'sedes';
+interface Props {
+    institutionId: string;
+}
 
-export function CampusesManager() {
+export function CampusesManager({ institutionId }: Props) {
   const [items, setItems] = useState<Sede[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -27,11 +29,13 @@ export function CampusesManager() {
   const firestore = useFirestore();
   const { toast } = useToast();
 
+  const collectionPath = `institutions/${institutionId}/sedes`;
+
   useEffect(() => {
     if (!firestore) return;
     const unsubscribe = listenToCollection<Sede>(
       firestore,
-      CAMPUS_COLLECTION,
+      collectionPath,
       (data) => {
         setItems(data);
         setIsLoading(false);
@@ -42,7 +46,7 @@ export function CampusesManager() {
       }
     );
     return () => unsubscribe();
-  }, [firestore, toast]);
+  }, [firestore, toast, collectionPath]);
 
   const handleEdit = (item: Sede) => {
     setSelectedItem(item);
@@ -59,18 +63,18 @@ export function CampusesManager() {
     setSelectedItem(null);
   }
 
-  const handleFormSuccess = async (data: Omit<Sede, 'id' | 'codigoInterno'>) => {
+  const handleFormSuccess = async (data: Omit<Sede, 'id' | 'codigoInterno' | 'institutionId'>) => {
     if (!firestore) return;
     try {
       if (selectedItem) {
-        await updateDocument(firestore, CAMPUS_COLLECTION, selectedItem.id, data);
+        await updateDocument(firestore, collectionPath, selectedItem.id, data);
         toast({ title: 'Éxito', description: 'Sede actualizada.' });
       } else {
-        const existingSedes = await getCollection<Sede>(firestore, CAMPUS_COLLECTION);
+        const existingSedes = await getCollection<Sede>(firestore, collectionPath);
         const codePrefix = data.nombre.substring(0, 3).toUpperCase();
         const nextId = existingSedes.length + 1;
         const codigoInterno = `${codePrefix}${nextId}`;
-        await createDocument(firestore, CAMPUS_COLLECTION, { ...data, codigoInterno });
+        await createDocument(firestore, collectionPath, { ...data, codigoInterno, institutionId });
         toast({ title: 'Éxito', description: 'Sede creada.' });
       }
       handleFormClose();
@@ -86,7 +90,7 @@ export function CampusesManager() {
   const handleDeleteConfirm = async () => {
     if (!itemToDelete || !firestore) return;
     try {
-      await deleteDocument(firestore, CAMPUS_COLLECTION, itemToDelete.id);
+      await deleteDocument(firestore, collectionPath, itemToDelete.id);
       toast({ title: 'Éxito', description: `La sede "${itemToDelete.nombre}" ha sido eliminada.` });
     } catch (error: any) {
        toast({ variant: 'destructive', title: 'Error', description: error.message });

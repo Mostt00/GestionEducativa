@@ -16,10 +16,11 @@ import { ProgramForm } from './program-form';
 import { DeleteDialog } from './delete-dialog';
 import { Badge } from '@/components/ui/badge';
 
-const PROGRAM_COLLECTION = 'programas';
-const CAMPUS_COLLECTION = 'sedes';
+interface Props {
+    institutionId: string;
+}
 
-export function ProgramsManager() {
+export function ProgramsManager({ institutionId }: Props) {
   const [items, setItems] = useState<Program[]>([]);
   const [sedes, setSedes] = useState<Sede[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -30,11 +31,14 @@ export function ProgramsManager() {
   const firestore = useFirestore();
   const { toast } = useToast();
 
+  const programCollectionPath = `institutions/${institutionId}/programas`;
+  const campusCollectionPath = `institutions/${institutionId}/sedes`;
+
   useEffect(() => {
     if (!firestore) return;
     const unsubPrograms = listenToCollection<Program>(
       firestore,
-      PROGRAM_COLLECTION,
+      programCollectionPath,
       (data) => {
         setItems(data);
         setIsLoading(false);
@@ -46,7 +50,7 @@ export function ProgramsManager() {
     );
     const unsubSedes = listenToCollection<Sede>(
         firestore,
-        CAMPUS_COLLECTION,
+        campusCollectionPath,
         (data) => setSedes(data),
         (error) => toast({ variant: 'destructive', title: 'Error cargando sedes', description: error.message })
     );
@@ -55,7 +59,7 @@ export function ProgramsManager() {
         unsubPrograms();
         unsubSedes();
     };
-  }, [firestore, toast]);
+  }, [firestore, toast, programCollectionPath, campusCollectionPath]);
 
   const handleEdit = (item: Program) => {
     setSelectedItem(item);
@@ -72,14 +76,14 @@ export function ProgramsManager() {
     setSelectedItem(null);
   }
 
-  const handleFormSuccess = async (data: Omit<Program, 'id'>) => {
+  const handleFormSuccess = async (data: Omit<Program, 'id' | 'institutionId'>) => {
     if (!firestore) return;
     try {
       if (selectedItem) {
-        await updateDocument(firestore, PROGRAM_COLLECTION, selectedItem.id, data);
+        await updateDocument(firestore, programCollectionPath, selectedItem.id, data);
         toast({ title: 'Éxito', description: 'Programa actualizado.' });
       } else {
-        await createDocument(firestore, PROGRAM_COLLECTION, data);
+        await createDocument(firestore, programCollectionPath, { ...data, institutionId });
         toast({ title: 'Éxito', description: 'Programa creado.' });
       }
       handleFormClose();
@@ -95,7 +99,7 @@ export function ProgramsManager() {
   const handleDeleteConfirm = async () => {
     if (!itemToDelete || !firestore) return;
     try {
-      await deleteDocument(firestore, PROGRAM_COLLECTION, itemToDelete.id);
+      await deleteDocument(firestore, programCollectionPath, itemToDelete.id);
       toast({ title: 'Éxito', description: `El programa "${itemToDelete.nombre}" ha sido eliminado.` });
     } catch (error: any) {
        toast({ variant: 'destructive', title: 'Error', description: error.message });
