@@ -20,10 +20,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { useToast } from '@/hooks/use-toast';
 import { useAuth, useFirestore } from '@/firebase';
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
-import { doc, getDoc, collection, getDocs, setDoc } from 'firebase/firestore';
+import { doc, getDoc, collection, getDocs, setDoc, WriteBatch, writeBatch } from 'firebase/firestore';
 import type { User } from '@/lib/types';
-import { Skeleton } from '@/components/ui/skeleton';
-
+import { FirestorePermissionError } from '@/firebase/errors';
+import { errorEmitter } from '@/firebase/error-emitter';
 
 const getPathForRole = (role: User['role']) => {
   switch (role) {
@@ -164,7 +164,15 @@ function EmergencyAdminCreator() {
                 role: 'admin', // Asignar rol de administrador
                 photoURL: 'https://p.kindpng.com/picc/s/22-223941_transparent-user-png-samsung-user-icon-png-png.png', // Avatar por defecto
             };
-            await setDoc(userDocRef, userProfile);
+            
+            setDoc(userDocRef, userProfile).catch(async (serverError) => {
+                const permissionError = new FirestorePermissionError({
+                    path: userDocRef.path,
+                    operation: 'create',
+                    requestResourceData: userProfile,
+                });
+                errorEmitter.emit('permission-error', permissionError);
+             });
 
             toast({
                 title: 'Administrador creado',
@@ -175,7 +183,6 @@ function EmergencyAdminCreator() {
             router.push('/admin');
 
         } catch (error: any) {
-            console.error("Error creating initial admin:", error);
             const description = error.code === 'auth/email-already-in-use' 
                 ? 'Este correo ya está registrado.'
                 : 'Ocurrió un error al crear el usuario. Revisa la consola para más detalles.';
@@ -230,12 +237,11 @@ export default function LoginPage() {
   const firestore = useFirestore();
 
   useEffect(() => {
+    // Wait until firestore is initialized
     if (!firestore) {
-        // Firestore might not be initialized on first render, retry
-        const timer = setTimeout(() => setIsChecking(false), 500);
-        return () => clearTimeout(timer);
+      return;
     }
-    
+
     const checkUsers = async () => {
       try {
         const usersCollection = collection(firestore, 'users');
@@ -243,9 +249,9 @@ export default function LoginPage() {
         setUsersExist(!snapshot.empty);
       } catch (error) {
         console.error("Error checking for users:", error);
-        // In case of error (e.g. security rules), assume users exist to not block login.
-        // The emergency form will fail due to rules anyway if they are restrictive.
-        setUsersExist(true);
+        // In case of permission error (which happens on a fresh DB),
+        // we assume no users exist to show the emergency creator.
+        setUsersExist(false);
       } finally {
         setIsChecking(false);
       }
