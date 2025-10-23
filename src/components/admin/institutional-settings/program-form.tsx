@@ -16,7 +16,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 const formSchema = z.object({
   nombre: z.string().min(3, 'El nombre debe tener al menos 3 caracteres.'),
   sedeId: z.string({ required_error: 'Debe seleccionar una sede.' }),
-  tipo: z.enum(['colegio', 'universidad'], { required_error: 'Debe seleccionar un tipo.' }),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -35,7 +34,6 @@ export function ProgramForm({ program, sedes, onClose, onSuccess }: Props) {
     defaultValues: {
       nombre: program?.nombre || '',
       sedeId: program?.sedeId,
-      tipo: program?.tipo,
     },
   });
 
@@ -61,15 +59,15 @@ export function ProgramForm({ program, sedes, onClose, onSuccess }: Props) {
       <CardContent>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-            <FormField control={form.control} name="nombre" render={({ field }) => (
-              <FormItem>
-                <FormLabel>Nombre del Programa</FormLabel>
-                <FormControl><Input placeholder="Ej. Ingeniería de Sistemas" {...field} /></FormControl>
-                <FormMessage />
-              </FormItem>
-            )} />
-            
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <FormField control={form.control} name="nombre" render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Nombre del Programa</FormLabel>
+                  <FormControl><Input placeholder="Ej. Ingeniería de Sistemas" {...field} /></FormControl>
+                  <FormMessage />
+                </FormItem>
+              )} />
+              
                 <FormField control={form.control} name="sedeId" render={({ field }) => (
                     <FormItem>
                     <FormLabel>Sede</FormLabel>
@@ -79,20 +77,6 @@ export function ProgramForm({ program, sedes, onClose, onSuccess }: Props) {
                         {sedes.map(sede => (
                             <SelectItem key={sede.id} value={sede.id}>{sede.nombre}</SelectItem>
                         ))}
-                        </SelectContent>
-                    </Select>
-                    <FormMessage />
-                    </FormItem>
-                )} />
-
-                <FormField control={form.control} name="tipo" render={({ field }) => (
-                    <FormItem>
-                    <FormLabel>Tipo</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <FormControl><SelectTrigger><SelectValue placeholder="Selecciona un tipo" /></SelectTrigger></FormControl>
-                        <SelectContent>
-                        <SelectItem value="colegio">Colegio</SelectItem>
-                        <SelectItem value="universidad">Universidad</SelectItem>
                         </SelectContent>
                     </Select>
                     <FormMessage />

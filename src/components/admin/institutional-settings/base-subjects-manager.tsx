@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import type { ColumnDef, Table as TanstackTable } from '@tanstack/react-table';
 import { listenToCollection, deleteDocument, createDocument, updateDocument } from '@/lib/institutional-actions';
-import type { BaseSubject, Program, Sede } from '@/lib/types';
+import type { BaseSubject, Program, Sede, Institution } from '@/lib/types';
 import { useFirestore } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
 import { PlusCircle, MoreHorizontal, ArrowUpDown, ChevronsUpDown } from 'lucide-react';
@@ -14,11 +14,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 import { BaseSubjectForm } from './base-subject-form';
 import { DeleteDialog } from './delete-dialog';
-import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 
 interface Props {
     institutionId: string;
+    institutionType: Institution['tipo'];
 }
 
 function SubjectsTableToolbar({ table, programs, sedes }: { table: TanstackTable<BaseSubject>, programs: Program[], sedes: Sede[] }) {
@@ -96,7 +96,7 @@ function SubjectsTableToolbar({ table, programs, sedes }: { table: TanstackTable
     )
 }
 
-export function BaseSubjectsManager({ institutionId }: Props) {
+export function BaseSubjectsManager({ institutionId, institutionType }: Props) {
   const [items, setItems] = useState<BaseSubject[]>([]);
   const [programs, setPrograms] = useState<Program[]>([]);
   const [sedes, setSedes] = useState<Sede[]>([]);
@@ -143,17 +143,18 @@ export function BaseSubjectsManager({ institutionId }: Props) {
     setSelectedItem(null);
   }
 
-  const handleFormSuccess = async (data: Omit<BaseSubject, 'id' | 'codigo' | 'institutionId'>) => {
+  const handleFormSuccess = async (data: Omit<BaseSubject, 'id' | 'codigo' | 'institutionId' | 'tipo'>) => {
     if (!firestore) return;
     try {
+      const dataWithContext = { ...data, institutionId, tipo: institutionType };
       if (selectedItem) {
-        await updateDocument(firestore, collectionPath, selectedItem.id, data);
+        await updateDocument(firestore, collectionPath, selectedItem.id, dataWithContext);
         toast({ title: 'Éxito', description: 'Materia actualizada.' });
       } else {
         const codePrefix = data.nombre.substring(0, 2).toUpperCase();
         const randomNum = Math.floor(1000 + Math.random() * 9000);
         const codigo = `${codePrefix}${randomNum}`;
-        await createDocument(firestore, collectionPath, { ...data, codigo, institutionId });
+        await createDocument(firestore, collectionPath, { ...dataWithContext, codigo });
         toast({ title: 'Éxito', description: 'Materia creada.' });
       }
       handleFormClose();

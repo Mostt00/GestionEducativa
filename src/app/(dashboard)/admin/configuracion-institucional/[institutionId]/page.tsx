@@ -105,16 +105,16 @@ export default function InstitutionalSettingsPage() {
           </TabsTrigger>
         </TabsList>
         <TabsContent value="periods">
-          <AcademicPeriodsManager institutionId={institution.id} />
+          <AcademicPeriodsManager institutionId={institution.id} institutionType={institution.tipo} />
         </TabsContent>
         <TabsContent value="campuses">
           <CampusesManager institutionId={institution.id} />
         </TabsContent>
         <TabsContent value="programs">
-          <ProgramsManager institutionId={institution.id} />
+          <ProgramsManager institutionId={institution.id} institutionType={institution.tipo} />
         </TabsContent>
         <TabsContent value="subjects">
-          <BaseSubjectsManager institutionId={institution.id} />
+          <BaseSubjectsManager institutionId={institution.id} institutionType={institution.tipo} />
         </TabsContent>
       </Tabs>
     </div>

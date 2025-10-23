@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import type { ColumnDef, Table as TanstackTable } from '@tanstack/react-table';
 import { listenToCollection, deleteDocument, createDocument, updateDocument } from '@/lib/institutional-actions';
-import type { Program, Sede } from '@/lib/types';
+import type { Program, Sede, Institution } from '@/lib/types';
 import { useFirestore } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
 import { PlusCircle, MoreHorizontal, ArrowUpDown, ChevronsUpDown } from 'lucide-react';
@@ -19,6 +19,7 @@ import { Input } from '@/components/ui/input';
 
 interface Props {
     institutionId: string;
+    institutionType: Institution['tipo'];
 }
 
 function ProgramsTableToolbar({ table, sedes }: { table: TanstackTable<Program>, sedes: Sede[] }) {
@@ -61,7 +62,7 @@ function ProgramsTableToolbar({ table, sedes }: { table: TanstackTable<Program>,
     )
 }
 
-export function ProgramsManager({ institutionId }: Props) {
+export function ProgramsManager({ institutionId, institutionType }: Props) {
   const [items, setItems] = useState<Program[]>([]);
   const [sedes, setSedes] = useState<Sede[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -117,14 +118,15 @@ export function ProgramsManager({ institutionId }: Props) {
     setSelectedItem(null);
   }
 
-  const handleFormSuccess = async (data: Omit<Program, 'id' | 'institutionId'>) => {
+  const handleFormSuccess = async (data: Omit<Program, 'id' | 'institutionId' | 'tipo'>) => {
     if (!firestore) return;
     try {
+      const dataWithContext = { ...data, institutionId, tipo: institutionType };
       if (selectedItem) {
-        await updateDocument(firestore, programCollectionPath, selectedItem.id, data);
+        await updateDocument(firestore, programCollectionPath, selectedItem.id, dataWithContext);
         toast({ title: 'Éxito', description: 'Programa actualizado.' });
       } else {
-        await createDocument(firestore, programCollectionPath, { ...data, institutionId });
+        await createDocument(firestore, programCollectionPath, dataWithContext);
         toast({ title: 'Éxito', description: 'Programa creado.' });
       }
       handleFormClose();
@@ -198,7 +200,12 @@ export function ProgramsManager({ institutionId }: Props) {
   ], [sedeMap]);
 
   if (isFormOpen) {
-    return <ProgramForm program={selectedItem} sedes={sedes} onSuccess={handleFormSuccess} onClose={handleFormClose} />;
+    return <ProgramForm 
+        program={selectedItem} 
+        sedes={sedes} 
+        onSuccess={handleFormSuccess} 
+        onClose={handleFormClose} 
+    />;
   }
 
   return (

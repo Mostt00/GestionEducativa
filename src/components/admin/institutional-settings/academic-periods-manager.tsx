@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import type { ColumnDef, Table as TanstackTable } from '@tanstack/react-table';
 import { listenToCollection, deleteDocument, createDocument, updateDocument } from '@/lib/institutional-actions';
-import type { AcademicPeriod } from '@/lib/types';
+import type { AcademicPeriod, Institution } from '@/lib/types';
 import { useFirestore } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
 import { PlusCircle, MoreHorizontal, ArrowUpDown } from 'lucide-react';
@@ -24,6 +24,7 @@ import { Input } from '@/components/ui/input';
 
 interface Props {
     institutionId: string;
+    institutionType: Institution['tipo'];
 }
 
 function PeriodsTableToolbar({ table }: { table: TanstackTable<AcademicPeriod> }) {
@@ -37,7 +38,7 @@ function PeriodsTableToolbar({ table }: { table: TanstackTable<AcademicPeriod> }
   )
 }
 
-export function AcademicPeriodsManager({ institutionId }: Props) {
+export function AcademicPeriodsManager({ institutionId, institutionType }: Props) {
   const [items, setItems] = useState<AcademicPeriod[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -81,14 +82,15 @@ export function AcademicPeriodsManager({ institutionId }: Props) {
     setSelectedItem(null);
   }
 
-  const handleFormSuccess = async (data: Omit<AcademicPeriod, 'id' | 'institutionId'>) => {
+  const handleFormSuccess = async (data: Omit<AcademicPeriod, 'id' | 'institutionId' | 'tipo'>) => {
     if (!firestore) return;
     try {
+      const dataWithContext = { ...data, institutionId, tipo: institutionType };
       if (selectedItem) {
-        await updateDocument(firestore, collectionPath, selectedItem.id, data);
+        await updateDocument(firestore, collectionPath, selectedItem.id, dataWithContext);
         toast({ title: 'Éxito', description: 'Periodo académico actualizado.' });
       } else {
-        await createDocument(firestore, collectionPath, { ...data, institutionId });
+        await createDocument(firestore, collectionPath, dataWithContext);
         toast({ title: 'Éxito', description: 'Periodo académico creado.' });
       }
       handleFormClose();
@@ -122,8 +124,12 @@ export function AcademicPeriodsManager({ institutionId }: Props) {
         </Button>
       ),
     },
-    { accessorKey: 'tipo', header: 'Tipo' },
-    { accessorKey: 'divisiones', header: 'Número de Divisiones' },
+    { 
+      accessorKey: 'tipo', 
+      header: 'Tipo',
+      cell: ({ row }) => <span className="capitalize">{row.original.tipo}</span>,
+    },
+    { accessorKey: 'divisiones', header: `Número de ${institutionType === 'colegio' ? 'Periodos' : 'Cortes'}` },
     {
       id: 'actions',
       cell: ({ row }) => {
@@ -146,10 +152,15 @@ export function AcademicPeriodsManager({ institutionId }: Props) {
         );
       },
     },
-  ], []);
+  ], [institutionType]);
 
   if (isFormOpen) {
-    return <AcademicPeriodForm period={selectedItem} onSuccess={handleFormSuccess} onClose={handleFormClose} />;
+    return <AcademicPeriodForm 
+        period={selectedItem} 
+        onSuccess={handleFormSuccess} 
+        onClose={handleFormClose}
+        institutionType={institutionType}
+    />;
   }
 
   return (

@@ -17,7 +17,6 @@ import { Label } from '@/components/ui/label';
 const formSchema = z.object({
   nombre: z.string().min(3, 'El nombre debe tener al menos 3 caracteres.'),
   area: z.string().min(3, 'El área es requerida.'),
-  tipo: z.enum(['colegio', 'universidad'], { required_error: 'Debe seleccionar un tipo.' }),
   sedeId: z.string({ required_error: 'Debe seleccionar una sede.' }),
   programaId: z.string({ required_error: 'Debe seleccionar un programa.' }),
 });
@@ -39,7 +38,6 @@ export function BaseSubjectForm({ subject, onClose, onSuccess, sedes, programs }
     defaultValues: {
       nombre: subject?.nombre || '',
       area: subject?.area || '',
-      tipo: subject?.tipo || undefined,
       sedeId: subject?.sedeId || undefined,
       programaId: subject?.programaId || undefined,
     },
@@ -95,21 +93,7 @@ export function BaseSubjectForm({ subject, onClose, onSuccess, sedes, programs }
                     <FormMessage />
                 </FormItem>
                 )} />
-
-                <FormField control={form.control} name="tipo" render={({ field }) => (
-                    <FormItem>
-                    <FormLabel>Tipo</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <FormControl><SelectTrigger><SelectValue placeholder="Selecciona un tipo" /></SelectTrigger></FormControl>
-                        <SelectContent>
-                        <SelectItem value="colegio">Colegio</SelectItem>
-                        <SelectItem value="universidad">Universidad</SelectItem>
-                        </SelectContent>
-                    </Select>
-                    <FormMessage />
-                    </FormItem>
-                )} />
-
+                
                 <FormField control={form.control} name="sedeId" render={({ field }) => (
                     <FormItem>
                     <FormLabel>Sede</FormLabel>
@@ -128,7 +112,7 @@ export function BaseSubjectForm({ subject, onClose, onSuccess, sedes, programs }
                 <FormField control={form.control} name="programaId" render={({ field }) => (
                     <FormItem>
                     <FormLabel>Programa</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value} disabled={!selectedSedeId}>
+                    <Select onValueChange={field.onChange} value={field.value} disabled={!selectedSedeId}>
                         <FormControl><SelectTrigger><SelectValue placeholder={!selectedSedeId ? "Selecciona una sede primero" : "Selecciona un programa"} /></SelectTrigger></FormControl>
                         <SelectContent>
                             {filteredPrograms.map(program => (

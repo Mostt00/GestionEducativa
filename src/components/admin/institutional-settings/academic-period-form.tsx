@@ -1,11 +1,11 @@
 'use client';
 
-import { useForm, Controller } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useState } from 'react';
 import { ArrowLeft, Loader2, Save } from 'lucide-react';
-import type { AcademicPeriod } from '@/lib/types';
+import type { AcademicPeriod, Institution } from '@/lib/types';
 
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -15,7 +15,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 
 const formSchema = z.object({
   nombre: z.string().min(3, 'El nombre debe tener al menos 3 caracteres.'),
-  tipo: z.enum(['colegio', 'universidad'], { required_error: 'Debe seleccionar un tipo.' }),
   divisiones: z.coerce.number().min(1).max(3, 'El número de divisiones debe ser entre 1 y 3.'),
 });
 
@@ -25,20 +24,18 @@ interface Props {
   period?: AcademicPeriod | null;
   onClose: () => void;
   onSuccess: (data: FormValues) => void;
+  institutionType: Institution['tipo'];
 }
 
-export function AcademicPeriodForm({ period, onClose, onSuccess }: Props) {
+export function AcademicPeriodForm({ period, onClose, onSuccess, institutionType }: Props) {
   const [isLoading, setIsLoading] = useState(false);
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       nombre: period?.nombre || '',
-      tipo: period?.tipo,
       divisiones: period?.divisiones || 1,
     },
   });
-
-  const tipo = form.watch('tipo');
 
   const onSubmit = async (data: FormValues) => {
     setIsLoading(true);
@@ -62,45 +59,29 @@ export function AcademicPeriodForm({ period, onClose, onSuccess }: Props) {
       <CardContent>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-            <FormField control={form.control} name="nombre" render={({ field }) => (
-              <FormItem>
-                <FormLabel>Nombre del Periodo</FormLabel>
-                <FormControl><Input placeholder="Ej. Periodo 2025-1" {...field} /></FormControl>
-                <FormMessage />
-              </FormItem>
-            )} />
-            
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <FormField control={form.control} name="tipo" render={({ field }) => (
+                <FormField control={form.control} name="nombre" render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Tipo de Institución</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
-                    <FormControl><SelectTrigger><SelectValue placeholder="Selecciona un tipo" /></SelectTrigger></FormControl>
-                    <SelectContent>
-                      <SelectItem value="colegio">Colegio</SelectItem>
-                      <SelectItem value="universidad">Universidad</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
+                    <FormLabel>Nombre del Periodo</FormLabel>
+                    <FormControl><Input placeholder="Ej. Periodo 2025-1" {...field} /></FormControl>
+                    <FormMessage />
                 </FormItem>
-              )} />
-              
-              {tipo && (
+                )} />
+                
                 <FormField control={form.control} name="divisiones" render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{tipo === 'universidad' ? 'Número de Cortes' : 'Número de Periodos'}</FormLabel>
+                    <FormItem>
+                    <FormLabel>{institutionType === 'universidad' ? 'Número de Cortes' : 'Número de Periodos'}</FormLabel>
                     <Select onValueChange={(val) => field.onChange(Number(val))} defaultValue={String(field.value)}>
-                      <FormControl><SelectTrigger><SelectValue placeholder="Selecciona" /></SelectTrigger></FormControl>
-                      <SelectContent>
+                        <FormControl><SelectTrigger><SelectValue placeholder="Selecciona" /></SelectTrigger></FormControl>
+                        <SelectContent>
                         <SelectItem value="1">1</SelectItem>
                         <SelectItem value="2">2</SelectItem>
                         <SelectItem value="3">3</SelectItem>
-                      </SelectContent>
+                        </SelectContent>
                     </Select>
                     <FormMessage />
-                  </FormItem>
+                    </FormItem>
                 )} />
-              )}
             </div>
 
             <div className="flex justify-end gap-4">
