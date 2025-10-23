@@ -1,120 +1,147 @@
 /**
- * @fileoverview Firestore Security Rules for the application.
- *
- * Core Philosophy:
- * This ruleset enforces a strict user-ownership model for user profiles
- * and public read access to news items. All other collections are secured
- * based on institution-scoped ownership.
+ * @file Firestore Security Rules
+ * @description This ruleset enforces a strict user-ownership model for user profiles and allows public read access to news items.
  *
  * Data Structure:
  * - /users/{userId}: Stores user profile data, accessible only to the user themselves.
  * - /news/{newsId}: Stores news items, publicly readable.
- * - /institutions/{institutionId}: Stores institution data.
- * - /institutions/{institutionId}/periodos_academicos/{periodoId}: Stores academic periods for each institution.
- * - /institutions/{institutionId}/sedes/{sedeId}: Stores campus/site data for each institution.
- * - /institutions/{institutionId}/programas/{programaId}: Stores programs data for each institution.
- * - /institutions/{institutionId}/materias_base/{materiaId}: Stores base subject/courses data for each institution.
+ * - /institutions/{institutionId}: Stores institution information, publicly readable.
+ * - /institutions/{institutionId}/periodos_academicos/{periodoId}: Stores academic periods, publicly readable.
+ * - /institutions/{institutionId}/sedes/{sedeId}: Stores institution sedes, publicly readable.
+ * - /institutions/{institutionId}/programas/{programaId}: Stores academic programs, publicly readable.
+ * - /institutions/{institutionId}/materias_base/{materiaId}: Stores subjects, publicly readable.
  *
  * Key Security Decisions:
- * - Users can only read and write their own profile data.
- * - News items are publicly readable but not writable via the client.
- * - Institution-scoped data (academic periods, campuses, programs, subjects) is only writable.
- * - Listing of documents is only allowed for user profiles and news items
- *   (user profiles are only listable by the owner; news items are publicly listable).
+ * - User profiles are strictly private and accessible only to the owning user.
+ * - News items are publicly readable but only writeable by authorized users (currently placeholder `false`).
+ * - Institutions and their subcollections are publicly readable but only writeable by authorized users (currently placeholder `false`).
+ *
+ * Denormalization for Authorization:
+ * - User profile documents are stored under `/users/{userId}`, where `{userId}` matches the `uid` field in the document. This allows for efficient ownership checks using `isOwner(userId)`.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Manages user profile access, allowing users to read and write their own data.
+     * @description Grants access to a user's profile only to the user themselves.
      * @path /users/{userId}
-     * @allow (create) - User with UID 'user123' can create a profile document with ID 'user123'.
-     * @allow (get) - User with UID 'user123' can read their own profile.
-     * @allow (update) - User with UID 'user123' can update their own profile.
-     * @allow (delete) - User with UID 'user123' can delete their own profile.
-     * @deny (create) - User with UID 'user456' cannot create a profile document with ID 'user123'.
-     * @deny (get) - User with UID 'user456' cannot read the profile of user 'user123'.
-     * @principle Enforces document ownership for writes, restricts access to a user's own data tree.
+     * @allow (get, create, update, delete) if the user is authenticated and their UID matches the {userId}.
+     * @deny (get, create, update, delete) if the user is not authenticated or their UID does not match the {userId}.
+     * @principle Enforces document ownership for all operations.
      */
     match /users/{userId} {
+      // Helper function to check if the user is signed in
       function isSignedIn() {
         return request.auth != null;
       }
 
+      // Helper function to check if the authenticated user is the owner of the document.
       function isOwner(userId) {
-        return request.auth.uid == userId;
+        return isSignedIn() && request.auth.uid == userId;
       }
 
+      // Helper function to check if the authenticated user is the existing owner of the document.
       function isExistingOwner(userId) {
-        return isOwner(userId) && resource.data != null;
+        return isOwner(userId) && resource != null;
       }
 
       allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isSignedIn() && isOwner(userId);
-      allow update: if isExistingOwner(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) && request.resource.data.uid == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.uid == resource.data.uid;
       allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Manages access to news items, allowing public read access. Write operations are not permitted via the client.
+     * @description Allows public read access to news items but restricts write access.
      * @path /news/{newsId}
-     * @allow (get) - Any user, signed in or not, can read a news item.
-     * @allow (list) - Any user, signed in or not, can list news items.
-     * @deny (create) - No user can create news items via the client.
-     * @deny (update) - No user can update news items via the client.
-     * @deny (delete) - No user can delete news items via the client.
-     * @principle Allows public read access, restricts write access.
+     * @allow (get, list) to anyone.
+     * @deny (create, update, delete) to everyone.
+     * @principle Allows public reading but restricts modifications.
      */
     match /news/{newsId} {
-      allow get, list: if true;
-      allow create, update, delete: if false;
+      allow get: if true;
+      allow list: if true;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
     }
 
     /**
-     * @description Manages access to institutions, restricting write access.
+     * @description Allows public read access to institution data but restricts write access.
      * @path /institutions/{institutionId}
+     * @allow (get, list) to anyone.
+     * @deny (create, update, delete) to everyone.
+     * @principle Allows public reading but restricts modifications.
      */
     match /institutions/{institutionId} {
-      allow get, list: if true;
-      allow create, update, delete: if false;
-    }
+        allow get: if true;
+        allow list: if true;
+        allow create: if false;
+        allow update: if false;
+        allow delete: if false;
+            
+        /**
+         * @description Allows public read access to academic periods data but restricts write access.
+         * @path /institutions/{institutionId}/periodos_academicos/{periodoId}
+         * @allow (get, list) to anyone.
+         * @deny (create, update, delete) to everyone.
+         * @principle Allows public reading but restricts modifications.
+         */
+        match /periodos_academicos/{periodoId} {
+            allow get: if true;
+            allow list: if true;
+            allow create: if false;
+            allow update: if false;
+            allow delete: if false;
+        }
 
-    /**
-     * @description Manages access to academic periods, restricting write access.
-     * @path /institutions/{institutionId}/periodos_academicos/{periodoId}
-     */
-    match /institutions/{institutionId}/periodos_academicos/{periodoId} {
-      allow get, list: if true;
-      allow create, update, delete: if false;
-    }
+        /**
+         * @description Allows public read access to sedes data but restricts write access.
+         * @path /institutions/{institutionId}/sedes/{sedeId}
+         * @allow (get, list) to anyone.
+         * @deny (create, update, delete) to everyone.
+         * @principle Allows public reading but restricts modifications.
+         */
+        match /sedes/{sedeId} {
+            allow get: if true;
+            allow list: if true;
+            allow create: if false;
+            allow update: if false;
+            allow delete: if false;
+        }
 
-    /**
-     * @description Manages access to campus/sites, restricting write access.
-     * @path /institutions/{institutionId}/sedes/{sedeId}
-     */
-    match /institutions/{institutionId}/sedes/{sedeId} {
-      allow get, list: if true;
-      allow create, update, delete: if false;
-    }
+        /**
+         * @description Allows public read access to programas data but restricts write access.
+         * @path /institutions/{institutionId}/programas/{programaId}
+         * @allow (get, list) to anyone.
+         * @deny (create, update, delete) to everyone.
+         * @principle Allows public reading but restricts modifications.
+         */
+        match /programas/{programaId} {
+            allow get: if true;
+            allow list: if true;
+            allow create: if false;
+            allow update: if false;
+            allow delete: if false;
+        }
 
-    /**
-     * @description Manages access to programs, restricting write access.
-     * @path /institutions/{institutionId}/programas/{programaId}
-     */
-    match /institutions/{institutionId}/programas/{programaId} {
-      allow get, list: if true;
-      allow create, update, delete: if false;
-    }
-
-    /**
-     * @description Manages access to base subjects/courses, restricting write access.
-     * @path /institutions/{institutionId}/materias_base/{materiaId}
-     */
-    match /institutions/{institutionId}/materias_base/{materiaId} {
-      allow get, list: if true;
-      allow create, update, delete: if false;
+        /**
+         * @description Allows public read access to materias data but restricts write access.
+         * @path /institutions/{institutionId}/materias_base/{materiaId}
+         * @allow (get, list) to anyone.
+         * @deny (create, update, delete) to everyone.
+         * @principle Allows public reading but restricts modifications.
+         */
+        match /materias_base/{materiaId} {
+            allow get: if true;
+            allow list: if true;
+            allow create: if false;
+            allow update: if false;
+            allow delete: if false;
+        }
     }
   }
 }
