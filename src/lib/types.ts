@@ -44,19 +44,6 @@ export type Course = {
   name: string;
   subject: string;
   grade: string;
-  cortes?: {
-    id: string;
-    name: string;
-    assignments: Assignment[];
-  }[];
-};
-
-export type Assignment = {
-  id: string;
-  title: string;
-  description: string;
-  grade: number | null;
-  weight: number;
 };
 
 
@@ -101,4 +88,5 @@ export type BaseSubject = {
     codigo: string;
     area: string;
     tipo: 'colegio' | 'universidad';
+    programIds?: string[];
 }

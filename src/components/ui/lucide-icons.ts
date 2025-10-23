@@ -40,6 +40,7 @@ export {
     StickyNote,
     Sun,
     Trash2,
+    University,
     Upload,
     User,
     Users,

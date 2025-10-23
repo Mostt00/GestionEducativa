@@ -18,22 +18,6 @@
       },
       "required": ["uid", "email", "role", "name"]
     },
-    "Course": {
-      "title": "Course",
-      "description": "Represents a course in the educational system.",
-      "type": "object",
-      "properties": {
-        "nombre": { "type": "string", "description": "The name of the course." },
-        "descripcion": { "type": "string", "description": "A brief description of the course." },
-        "profesorAsignado": { "type": "string", "description": "The UID of the teacher assigned to the course." },
-        "codigo": { "type": "string", "description": "The unique code for the course (e.g., MAT101)." },
-        "grado": { "type": "string", "description": "The grade or level for which the course is intended." },
-        "tipoInstitucion": { "type": "string", "enum": ["colegio", "universidad"], "description": "The type of institution the course belongs to." },
-        "cortePeriodo": { "type": "number", "enum": [1, 2, 3], "description": "The current term or period of the course." },
-        "fechaCreacion": { "type": "string", "format": "date-time", "description": "The timestamp when the course was created." }
-      },
-      "required": ["nombre", "codigo", "tipoInstitucion"]
-    },
     "NewsItem": {
       "title": "News Item",
       "description": "Represents a single news item in the carousel.",
@@ -102,7 +86,8 @@
         "nombre": { "type": "string" },
         "codigo": { "type": "string", "description": "Auto-generated subject code." },
         "area": { "type": "string", "description": "The knowledge area (e.g., 'Ciencias')." },
-        "tipo": { "type": "string", "enum": ["colegio", "universidad"] }
+        "tipo": { "type": "string", "enum": ["colegio", "universidad"] },
+        "programIds": { "type": "array", "items": { "type": "string" }, "description": "An array of program IDs this subject is associated with." }
       },
       "required": ["institutionId", "nombre", "codigo", "area", "tipo"]
     }

@@ -3,15 +3,15 @@
 import { useState, useEffect, useMemo } from 'react';
 import type { ColumnDef, Table as TanstackTable } from '@tanstack/react-table';
 import { listenToCollection, deleteDocument, createDocument, updateDocument } from '@/lib/institutional-actions';
-import type { BaseSubject } from '@/lib/types';
+import type { BaseSubject, Program, Sede } from '@/lib/types';
 import { useFirestore } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
-import { PlusCircle, MoreHorizontal, ArrowUpDown } from 'lucide-react';
+import { PlusCircle, MoreHorizontal, ArrowUpDown, ChevronsUpDown } from 'lucide-react';
 
 import { DataTable } from './data-table';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 import { BaseSubjectForm } from './base-subject-form';
 import { DeleteDialog } from './delete-dialog';
 import { Badge } from '@/components/ui/badge';
@@ -21,19 +21,71 @@ interface Props {
     institutionId: string;
 }
 
-function SubjectsTableToolbar({ table }: { table: TanstackTable<BaseSubject> }) {
+function SubjectsTableToolbar({ table, programs, sedes }: { table: TanstackTable<BaseSubject>, programs: Program[], sedes: Sede[] }) {
+    const [selectedSedeId, setSelectedSedeId] = useState<string | undefined>();
+    const selectedSedeName = selectedSedeId ? sedes.find(s => s.id === selectedSedeId)?.nombre : 'Todas las sedes';
+    
+    const filteredPrograms = useMemo(() => {
+        if (!selectedSedeId) return programs;
+        return programs.filter(p => p.sedeId === selectedSedeId);
+    }, [selectedSedeId, programs]);
+
     return (
-        <Input
-          placeholder="Filtrar por nombre de materia..."
-          value={(table.getColumn('nombre')?.getFilterValue() as string) ?? ""}
-          onChange={(event) => table.getColumn('nombre')?.setFilterValue(event.target.value)}
-          className="max-w-sm"
-        />
+        <div className="flex items-center gap-4">
+            <Input
+              placeholder="Filtrar por nombre de materia..."
+              value={(table.getColumn('nombre')?.getFilterValue() as string) ?? ""}
+              onChange={(event) => table.getColumn('nombre')?.setFilterValue(event.target.value)}
+              className="max-w-sm"
+            />
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button variant="outline" className="ml-auto">
+                       Sede: {selectedSedeName}
+                       <ChevronsUpDown className="ml-2 h-4 w-4" />
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                    <DropdownMenuItem onClick={() => setSelectedSedeId(undefined)}>
+                        Todas las sedes
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    {sedes.map(sede => (
+                        <DropdownMenuItem 
+                            key={sede.id}
+                            onClick={() => setSelectedSedeId(sede.id)}
+                        >
+                            {sede.nombre}
+                        </DropdownMenuItem>
+                    ))}
+                </DropdownMenuContent>
+            </DropdownMenu>
+
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button variant="outline" disabled={filteredPrograms.length === 0}>
+                       Programas
+                       <ChevronsUpDown className="ml-2 h-4 w-4" />
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                    <DropdownMenuLabel>Programas en {selectedSedeName || 'todas las sedes'}</DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    {filteredPrograms.length > 0 ? filteredPrograms.map(program => (
+                        <DropdownMenuItem key={program.id} disabled>
+                            {program.nombre}
+                        </DropdownMenuItem>
+                    )) : <DropdownMenuItem disabled>No hay programas</DropdownMenuItem>}
+                </DropdownMenuContent>
+            </DropdownMenu>
+        </div>
     )
 }
 
 export function BaseSubjectsManager({ institutionId }: Props) {
   const [items, setItems] = useState<BaseSubject[]>([]);
+  const [programs, setPrograms] = useState<Program[]>([]);
+  const [sedes, setSedes] = useState<Sede[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState<BaseSubject | null>(null);
@@ -43,23 +95,24 @@ export function BaseSubjectsManager({ institutionId }: Props) {
   const { toast } = useToast();
 
   const collectionPath = `institutions/${institutionId}/materias_base`;
+  const programCollectionPath = `institutions/${institutionId}/programas`;
+  const campusCollectionPath = `institutions/${institutionId}/sedes`;
 
   useEffect(() => {
     if (!firestore) return;
-    const unsubscribe = listenToCollection<BaseSubject>(
-      firestore,
-      collectionPath,
-      (data) => {
-        setItems(data);
-        setIsLoading(false);
-      },
-      (error) => {
-        toast({ variant: 'destructive', title: 'Error', description: error.message });
-        setIsLoading(false);
-      }
-    );
-    return () => unsubscribe();
-  }, [firestore, toast, collectionPath]);
+
+    const unsubSubjects = listenToCollection<BaseSubject>(firestore, collectionPath, setItems, (error) => toast({ variant: 'destructive', title: 'Error', description: error.message }));
+    const unsubPrograms = listenToCollection<Program>(firestore, programCollectionPath, setPrograms, (error) => toast({ variant: 'destructive', title: 'Error cargando programas', description: error.message }));
+    const unsubSedes = listenToCollection<Sede>(firestore, campusCollectionPath, setSedes, (error) => toast({ variant: 'destructive', title: 'Error cargando sedes', description: error.message }));
+    
+    setIsLoading(false);
+
+    return () => {
+        unsubSubjects();
+        unsubPrograms();
+        unsubSedes();
+    };
+  }, [firestore, toast, collectionPath, programCollectionPath, campusCollectionPath]);
 
   const handleEdit = (item: BaseSubject) => {
     setSelectedItem(item);
@@ -172,7 +225,7 @@ export function BaseSubjectsManager({ institutionId }: Props) {
             </CardHeader>
             <CardContent>
                 <DataTable columns={columns} data={items} isLoading={isLoading}>
-                    {(table) => <SubjectsTableToolbar table={table} />}
+                    {(table) => <SubjectsTableToolbar table={table} programs={programs} sedes={sedes} />}
                 </DataTable>
             </CardContent>
         </Card>
