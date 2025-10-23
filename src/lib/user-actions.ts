@@ -6,6 +6,9 @@ import { getAuth, createUserWithEmailAndPassword, EmailAuthProvider, reauthentic
 import { initializeApp, getApps } from "firebase/app";
 import { firebaseConfig } from "@/firebase/config";
 import type { User, Role } from './types';
+import { errorEmitter } from "@/firebase/error-emitter";
+import { FirestorePermissionError } from "@/firebase/errors";
+
 
 export type UserData = {
     name: string;
@@ -87,8 +90,15 @@ export const createUser = async (data: UserData) => {
     // Remove undefined fields before saving
     Object.keys(userProfile).forEach(key => (userProfile as any)[key] === undefined && delete (userProfile as any)[key]);
 
-
-    await setDoc(userDocRef, userProfile);
+    setDoc(userDocRef, userProfile)
+      .catch(async (serverError) => {
+        const permissionError = new FirestorePermissionError({
+            path: userDocRef.path,
+            operation: 'create',
+            requestResourceData: userProfile,
+        });
+        errorEmitter.emit('permission-error', permissionError);
+      });
 
     // Return the complete user object
     return { id: user.uid, ...userProfile };
@@ -123,7 +133,16 @@ export const updateUser = async (id: string, data: Partial<UserData>) => {
     // Remove undefined fields before updating
     Object.keys(updateData).forEach(key => (updateData as any)[key] === undefined && delete (updateData as any)[key]);
 
-    await updateDoc(userDocRef, updateData);
+    updateDoc(userDocRef, updateData)
+      .catch(async (serverError) => {
+        const permissionError = new FirestorePermissionError({
+            path: userDocRef.path,
+            operation: 'update',
+            requestResourceData: updateData,
+        });
+        errorEmitter.emit('permission-error', permissionError);
+      });
+
 
     return { id, ...data, photoURL };
 };
