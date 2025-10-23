@@ -61,13 +61,26 @@ function LoginForm() {
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
-  const { auth } = useAuth();
+  const { auth, user: authUser } = useAuth();
   const firestore = useFirestore();
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: '', password: '' },
   });
+  
+  useEffect(() => {
+    if (authUser && firestore) {
+      const userDocRef = doc(firestore, 'users', authUser.uid);
+      getDoc(userDocRef).then((docSnap) => {
+        if (docSnap.exists()) {
+          const user = docSnap.data() as User;
+          const path = getPathForRole(user.role);
+          router.replace(path);
+        }
+      });
+    }
+  }, [authUser, firestore, router]);
 
   const onSubmit = async (data: LoginFormValues) => {
     setIsLoading(true);
@@ -77,16 +90,8 @@ function LoginForm() {
       return;
     }
     try {
-      const userCredential = await signInWithEmailAndPassword(auth, data.email, data.password);
-      const userDoc = await getDoc(doc(firestore, 'users', userCredential.user.uid));
-      if (userDoc.exists()) {
-        const path = getPathForRole(userDoc.data().role);
-        router.push(path);
-      } else {
-        await auth.signOut();
-        toast({ variant: 'destructive', title: 'Perfil no encontrado', description: 'Usuario no encontrado en la base de datos.' });
-        setIsLoading(false);
-      }
+      await signInWithEmailAndPassword(auth, data.email, data.password);
+      // Redirection is handled by the useEffect above
     } catch (error: any) {
       toast({ variant: 'destructive', title: 'Error de autenticación', description: 'El correo o la contraseña son incorrectos.' });
       setIsLoading(false);
@@ -172,7 +177,7 @@ function EmergencyAdminCreator() {
         } catch (error: any) {
             console.error("Error creating initial admin:", error);
             const description = error.code === 'auth/email-already-in-use' 
-                ? 'Este correo ya está registrado en Firebase Authentication pero no en Firestore.'
+                ? 'Este correo ya está registrado.'
                 : 'Ocurrió un error al crear el usuario. Revisa la consola para más detalles.';
             toast({ variant: 'destructive', title: 'Error de creación', description });
             setIsCreating(false);
@@ -225,25 +230,27 @@ export default function LoginPage() {
   const firestore = useFirestore();
 
   useEffect(() => {
+    if (!firestore) {
+        // Firestore might not be initialized on first render, retry
+        const timer = setTimeout(() => setIsChecking(false), 500);
+        return () => clearTimeout(timer);
+    }
+    
     const checkUsers = async () => {
-      if (!firestore) {
-        // Si Firestore no está listo, se reintenta después de un segundo.
-        // Esto puede suceder en la carga inicial de la aplicación.
-        setTimeout(() => setIsChecking(false), 1000); 
-        return;
-      }
       try {
         const usersCollection = collection(firestore, 'users');
         const snapshot = await getDocs(usersCollection);
         setUsersExist(!snapshot.empty);
       } catch (error) {
         console.error("Error checking for users:", error);
-        // En caso de error, se asume que los usuarios existen para no bloquear el login.
+        // In case of error (e.g. security rules), assume users exist to not block login.
+        // The emergency form will fail due to rules anyway if they are restrictive.
         setUsersExist(true);
       } finally {
         setIsChecking(false);
       }
     };
+
     checkUsers();
   }, [firestore]);
 
@@ -251,10 +258,9 @@ export default function LoginPage() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
       {isChecking ? (
-         <div className="space-y-4">
-             <Skeleton className="h-10 w-64" />
-             <Skeleton className="h-24 w-full" />
-             <Skeleton className="h-10 w-full" />
+         <div className="space-y-4 text-center">
+             <Loader2 className="h-8 w-8 animate-spin mx-auto" />
+             <p className="text-muted-foreground">Verificando estado del sistema...</p>
          </div>
       ) : usersExist ? (
         <LoginForm />
