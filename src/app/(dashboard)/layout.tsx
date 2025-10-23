@@ -15,6 +15,22 @@ const getRoleFromPathname = (pathname: string): Role | null => {
   return null;
 };
 
+const getPathForRole = (role: User['role']) => {
+  switch (role) {
+    case 'student':
+      return '/estudiantes';
+    case 'teacher':
+      return '/docentes';
+    case 'admin':
+      return '/admin';
+    case 'coordinator':
+      return '/coordinadores';
+    default:
+      return '/login';
+  }
+};
+
+
 export default function AppLayout({
   children,
 }: {
@@ -28,38 +44,52 @@ export default function AppLayout({
   const router = useRouter();
   
   useEffect(() => {
-    // Wait for Firebase Auth to be ready
-    if (authLoading) return;
+    // If Firebase Auth is still loading, do nothing.
+    if (authLoading) {
+      return;
+    }
     
-    // If auth is done and there's no user, redirect to login
+    // If Auth is done and there's no user, redirect to login and stop.
     if (!firebaseUser) {
       router.replace('/login');
       return;
     }
 
-    // If user is authenticated, fetch their Firestore profile
-    if (firestore) {
-      setUserLoading(true);
+    // If there is a Firebase user but we don't have their profile yet, fetch it.
+    if (firestore && !appUser) {
       const userDocRef = doc(firestore, 'users', firebaseUser.uid);
       getDoc(userDocRef).then((userDoc) => {
         if (userDoc.exists()) {
-          setAppUser({ id: userDoc.id, ...userDoc.data() } as User);
+          const userWithRole = { id: userDoc.id, ...userDoc.data() } as User;
+          setAppUser(userWithRole);
+
+          // Once we have the profile, check if the current path is correct for the role
+          const roleFromPath = getRoleFromPathname(pathname);
+          if (roleFromPath && userWithRole.role !== roleFromPath) {
+            const correctPath = getPathForRole(userWithRole.role);
+            router.replace(correctPath);
+          }
         } else {
-          // Auth session exists, but no user profile in Firestore.
-          // This is an inconsistent state, redirect to login.
-          console.error("No user profile found in Firestore for UID:", firebaseUser.uid);
+          // Auth session exists, but no user profile. This is an invalid state.
+          console.error("No user profile found for UID:", firebaseUser.uid);
           router.replace('/login');
         }
+      }).catch(err => {
+        console.error("Error fetching user profile:", err);
+        router.replace('/login');
       }).finally(() => {
         setUserLoading(false);
       });
+    } else if (appUser) {
+        // If we already have the user profile, just ensure the loading state is false
+        setUserLoading(false);
     }
 
-  }, [firebaseUser, authLoading, firestore, router]);
+  }, [firebaseUser, authLoading, firestore, router, appUser, pathname]);
 
 
-  // Show loading state while auth or user profile is being fetched
-  if (authLoading || userLoading || !appUser) {
+  // Show a loading screen while auth is processing or the user profile is being fetched.
+  if (authLoading || userLoading) {
     return (
       <div className="flex h-screen w-full items-center justify-center">
         <p>Verificando acceso...</p>
@@ -67,26 +97,17 @@ export default function AppLayout({
     );
   }
   
-  // Verify that the user's role matches the dashboard they are trying to access
-  const roleFromPath = getRoleFromPathname(pathname);
-  if (roleFromPath && appUser.role !== roleFromPath) {
-    // If roles mismatch, redirect them to their correct dashboard
-    const correctPath = {
-      'admin': '/admin',
-      'teacher': '/docentes',
-      'coordinator': '/coordinadores',
-      'student': '/estudiantes'
-    }[appUser.role];
-    router.replace(correctPath);
-    
-    // Show a loading state while redirecting
-    return (
+  // If after all checks there is no appUser, it means something is wrong (e.g. redirecting to login),
+  // so we render a loading state to prevent flashing the dashboard content.
+  if (!appUser) {
+     return (
       <div className="flex h-screen w-full items-center justify-center">
-        <p>Redirigiendo a tu panel...</p>
+        <p>Redirigiendo...</p>
       </div>
     );
   }
 
+  // If we have the user and the path is correct, render the dashboard.
   return (
     <ThemeProvider
       attribute="class"
