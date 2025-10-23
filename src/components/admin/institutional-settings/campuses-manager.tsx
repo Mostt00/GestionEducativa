@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
-import type { ColumnDef } from '@tanstack/react-table';
+import type { ColumnDef, Table as TanstackTable } from '@tanstack/react-table';
 import { listenToCollection, deleteDocument, createDocument, updateDocument, getCollection } from '@/lib/institutional-actions';
 import type { Sede } from '@/lib/types';
 import { useFirestore } from '@/firebase';
@@ -14,9 +14,21 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { CampusForm } from './campus-form';
 import { DeleteDialog } from './delete-dialog';
+import { Input } from '@/components/ui/input';
 
 interface Props {
     institutionId: string;
+}
+
+function CampusesTableToolbar({ table }: { table: TanstackTable<Sede> }) {
+    return (
+        <Input
+            placeholder="Filtrar por nombre de sede..."
+            value={(table.getColumn('nombre')?.getFilterValue() as string) ?? ""}
+            onChange={(event) => table.getColumn('nombre')?.setFilterValue(event.target.value)}
+            className="max-w-sm"
+        />
+    )
 }
 
 export function CampusesManager({ institutionId }: Props) {
@@ -155,7 +167,9 @@ export function CampusesManager({ institutionId }: Props) {
                 </div>
             </CardHeader>
             <CardContent>
-            <DataTable columns={columns} data={items} isLoading={isLoading} filterColumn='nombre' />
+                <DataTable columns={columns} data={items} isLoading={isLoading}>
+                    {(table) => <CampusesTableToolbar table={table} />}
+                </DataTable>
             </CardContent>
         </Card>
         {itemToDelete && (

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
-import type { ColumnDef } from '@tanstack/react-table';
+import type { ColumnDef, Table as TanstackTable } from '@tanstack/react-table';
 import { listenToCollection, deleteDocument, createDocument, updateDocument } from '@/lib/institutional-actions';
 import type { BaseSubject } from '@/lib/types';
 import { useFirestore } from '@/firebase';
@@ -15,9 +15,21 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { BaseSubjectForm } from './base-subject-form';
 import { DeleteDialog } from './delete-dialog';
 import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
 
 interface Props {
     institutionId: string;
+}
+
+function SubjectsTableToolbar({ table }: { table: TanstackTable<BaseSubject> }) {
+    return (
+        <Input
+          placeholder="Filtrar por nombre de materia..."
+          value={(table.getColumn('nombre')?.getFilterValue() as string) ?? ""}
+          onChange={(event) => table.getColumn('nombre')?.setFilterValue(event.target.value)}
+          className="max-w-sm"
+        />
+    )
 }
 
 export function BaseSubjectsManager({ institutionId }: Props) {
@@ -159,7 +171,9 @@ export function BaseSubjectsManager({ institutionId }: Props) {
                 </div>
             </CardHeader>
             <CardContent>
-            <DataTable columns={columns} data={items} isLoading={isLoading} filterColumn='nombre' />
+                <DataTable columns={columns} data={items} isLoading={isLoading}>
+                    {(table) => <SubjectsTableToolbar table={table} />}
+                </DataTable>
             </CardContent>
         </Card>
         {itemToDelete && (

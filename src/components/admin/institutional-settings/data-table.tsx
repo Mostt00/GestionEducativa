@@ -10,6 +10,7 @@ import {
   type ColumnDef,
   type SortingState,
   type ColumnFiltersState,
+  type Table as TanstackTable,
 } from '@tanstack/react-table';
 import { useState } from 'react';
 
@@ -29,14 +30,16 @@ interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
   isLoading: boolean;
-  filterColumn: string;
+  filterColumn?: string;
+  children?: (table: TanstackTable<TData>) => React.ReactNode;
 }
 
 export function DataTable<TData, TValue>({
   columns,
   data,
   isLoading,
-  filterColumn
+  filterColumn,
+  children
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
@@ -87,12 +90,14 @@ export function DataTable<TData, TValue>({
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-4">
-        <Input
-          placeholder="Filtrar por nombre..."
-          value={(table.getColumn(filterColumn)?.getFilterValue() as string) ?? ""}
-          onChange={(event) => table.getColumn(filterColumn)?.setFilterValue(event.target.value)}
-          className="max-w-sm"
-        />
+        {children ? children(table) : (
+            filterColumn && <Input
+              placeholder="Filtrar por nombre..."
+              value={(table.getColumn(filterColumn)?.getFilterValue() as string) ?? ""}
+              onChange={(event) => table.getColumn(filterColumn)?.setFilterValue(event.target.value)}
+              className="max-w-sm"
+            />
+        )}
       </div>
       <div className="rounded-md border">
         <Table>

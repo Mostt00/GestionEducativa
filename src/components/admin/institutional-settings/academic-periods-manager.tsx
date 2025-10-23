@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
-import type { ColumnDef } from '@tanstack/react-table';
+import type { ColumnDef, Table as TanstackTable } from '@tanstack/react-table';
 import { listenToCollection, deleteDocument, createDocument, updateDocument } from '@/lib/institutional-actions';
 import type { AcademicPeriod } from '@/lib/types';
 import { useFirestore } from '@/firebase';
@@ -20,9 +20,21 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { AcademicPeriodForm } from './academic-period-form';
 import { DeleteDialog } from './delete-dialog';
+import { Input } from '@/components/ui/input';
 
 interface Props {
     institutionId: string;
+}
+
+function PeriodsTableToolbar({ table }: { table: TanstackTable<AcademicPeriod> }) {
+  return (
+    <Input
+      placeholder="Filtrar por nombre..."
+      value={(table.getColumn('nombre')?.getFilterValue() as string) ?? ""}
+      onChange={(event) => table.getColumn('nombre')?.setFilterValue(event.target.value)}
+      className="max-w-sm"
+    />
+  )
 }
 
 export function AcademicPeriodsManager({ institutionId }: Props) {
@@ -156,7 +168,9 @@ export function AcademicPeriodsManager({ institutionId }: Props) {
             </div>
             </CardHeader>
             <CardContent>
-            <DataTable columns={columns} data={items} isLoading={isLoading} filterColumn='nombre' />
+              <DataTable columns={columns} data={items} isLoading={isLoading}>
+                {(table) => <PeriodsTableToolbar table={table} />}
+              </DataTable>
             </CardContent>
         </Card>
         {itemToDelete && (

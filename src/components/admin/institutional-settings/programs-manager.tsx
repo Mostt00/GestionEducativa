@@ -1,23 +1,64 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
-import type { ColumnDef } from '@tanstack/react-table';
+import type { ColumnDef, Table as TanstackTable } from '@tanstack/react-table';
 import { listenToCollection, deleteDocument, createDocument, updateDocument } from '@/lib/institutional-actions';
 import type { Program, Sede } from '@/lib/types';
 import { useFirestore } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
-import { PlusCircle, MoreHorizontal, ArrowUpDown } from 'lucide-react';
+import { PlusCircle, MoreHorizontal, ArrowUpDown, ChevronsUpDown } from 'lucide-react';
 
 import { DataTable } from './data-table';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger, DropdownMenuCheckboxItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 import { ProgramForm } from './program-form';
 import { DeleteDialog } from './delete-dialog';
 import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
 
 interface Props {
     institutionId: string;
+}
+
+function ProgramsTableToolbar({ table, sedes }: { table: TanstackTable<Program>, sedes: Sede[] }) {
+    const selectedSedeId = table.getColumn('sedeId')?.getFilterValue() as string | undefined;
+    const selectedSedeName = selectedSedeId ? sedes.find(s => s.id === selectedSedeId)?.nombre : 'Todas las sedes';
+
+    return (
+        <div className="flex items-center gap-4">
+            <Input
+              placeholder="Filtrar por nombre..."
+              value={(table.getColumn("nombre")?.getFilterValue() as string) ?? ""}
+              onChange={(event) =>
+                  table.getColumn("nombre")?.setFilterValue(event.target.value)
+              }
+              className="max-w-sm"
+            />
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button variant="outline" className="ml-auto">
+                       Sede: {selectedSedeName}
+                       <ChevronsUpDown className="ml-2 h-4 w-4" />
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                    <DropdownMenuItem onClick={() => table.getColumn('sedeId')?.setFilterValue(undefined)}>
+                        Todas las sedes
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    {sedes.map(sede => (
+                        <DropdownMenuItem 
+                            key={sede.id}
+                            onClick={() => table.getColumn('sedeId')?.setFilterValue(sede.id)}
+                        >
+                            {sede.nombre}
+                        </DropdownMenuItem>
+                    ))}
+                </DropdownMenuContent>
+            </DropdownMenu>
+        </div>
+    )
 }
 
 export function ProgramsManager({ institutionId }: Props) {
@@ -122,7 +163,10 @@ export function ProgramsManager({ institutionId }: Props) {
     { 
       accessorKey: 'sedeId', 
       header: 'Sede',
-      cell: ({ row }) => sedeMap.get(row.original.sedeId) || 'N/A'
+      cell: ({ row }) => sedeMap.get(row.original.sedeId) || 'N/A',
+      filterFn: (row, id, value) => {
+        return value ? value === row.getValue(id) : true;
+      }
     },
     { 
       accessorKey: 'tipo', 
@@ -173,7 +217,9 @@ export function ProgramsManager({ institutionId }: Props) {
                 </div>
             </CardHeader>
             <CardContent>
-                <DataTable columns={columns} data={items} isLoading={isLoading} filterColumn='nombre' />
+                <DataTable columns={columns} data={items} isLoading={isLoading}>
+                    {(table) => <ProgramsTableToolbar table={table} sedes={sedes} />}
+                </DataTable>
             </CardContent>
         </Card>
         {itemToDelete && (

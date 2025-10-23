@@ -11,6 +11,7 @@ export {
     Building,
     Calendar,
     Check,
+    ChevronsUpDown,
     ChevronDown,
     ChevronLeft,
     ChevronRight,
