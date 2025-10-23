@@ -39,6 +39,27 @@ export type NewsItem = {
     src: string;
 }
 
+export type Course = {
+  id: string;
+  name: string;
+  subject: string;
+  grade: string;
+  cortes?: {
+    id: string;
+    name: string;
+    assignments: Assignment[];
+  }[];
+};
+
+export type Assignment = {
+  id: string;
+  title: string;
+  description: string;
+  grade: number | null;
+  weight: number;
+};
+
+
 // --- Institutional Settings Types ---
 
 export type Institution = {
