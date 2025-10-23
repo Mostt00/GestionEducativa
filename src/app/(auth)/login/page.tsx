@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Shield } from 'lucide-react';
+import { Shield, Loader2 } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -16,11 +16,13 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth, useFirestore } from '@/firebase';
-import { signInWithEmailAndPassword } from 'firebase/auth';
-import { doc, getDoc } from 'firebase/firestore';
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
+import { doc, getDoc, collection, getDocs, setDoc } from 'firebase/firestore';
 import type { User } from '@/lib/types';
+import { Skeleton } from '@/components/ui/skeleton';
 
 
 const getPathForRole = (role: User['role']) => {
@@ -38,7 +40,6 @@ const getPathForRole = (role: User['role']) => {
   }
 };
 
-
 const loginSchema = z.object({
   email: z
     .string()
@@ -48,7 +49,15 @@ const loginSchema = z.object({
 
 type LoginFormValues = z.infer<typeof loginSchema>;
 
-export default function LoginPage() {
+const adminCreatorSchema = z.object({
+  name: z.string().min(3, 'El nombre es requerido.'),
+  email: z.string().email('Por favor, introduce un correo electrónico válido.'),
+  password: z.string().min(6, 'La contraseña debe tener al menos 6 caracteres.'),
+});
+
+type AdminCreatorFormValues = z.infer<typeof adminCreatorSchema>;
+
+function LoginForm() {
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
@@ -57,113 +66,202 @@ export default function LoginPage() {
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
-    defaultValues: {
-      email: '',
-      password: '',
-    },
+    defaultValues: { email: '', password: '' },
   });
 
   const onSubmit = async (data: LoginFormValues) => {
     setIsLoading(true);
-
     if (!auth || !firestore) {
-        toast({
-            variant: 'destructive',
-            title: 'Error de configuración',
-            description: 'El servicio de autenticación o base de datos no está disponible.',
-        });
-        setIsLoading(false);
-        return;
+      toast({ variant: 'destructive', title: 'Error de configuración', description: 'Servicios de Firebase no disponibles.' });
+      setIsLoading(false);
+      return;
     }
-
     try {
-      const userCredential = await signInWithEmailAndPassword(
-        auth,
-        data.email,
-        data.password
-      );
-      
-      const user = userCredential.user;
-      const userDocRef = doc(firestore, 'users', user.uid);
-      const userDoc = await getDoc(userDocRef);
-
+      const userCredential = await signInWithEmailAndPassword(auth, data.email, data.password);
+      const userDoc = await getDoc(doc(firestore, 'users', userCredential.user.uid));
       if (userDoc.exists()) {
-        const userData = userDoc.data() as User;
-        const path = getPathForRole(userData.role);
+        const path = getPathForRole(userDoc.data().role);
         router.push(path);
       } else {
-         await auth.signOut();
-        toast({
-          variant: 'destructive',
-          title: 'Perfil no encontrado',
-          description: 'Tu usuario es válido pero no tiene un perfil asignado en la aplicación.',
-        });
+        await auth.signOut();
+        toast({ variant: 'destructive', title: 'Perfil no encontrado', description: 'Usuario no encontrado en la base de datos.' });
         setIsLoading(false);
       }
-
     } catch (error: any) {
-      toast({
-        variant: 'destructive',
-        title: 'Error de autenticación',
-        description: 'El correo electrónico o la contraseña son incorrectos.',
-      });
+      toast({ variant: 'destructive', title: 'Error de autenticación', description: 'El correo o la contraseña son incorrectos.' });
       setIsLoading(false);
     }
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
-      <div className="w-full max-w-sm">
+     <div className="w-full max-w-sm">
         <div className="mb-8 flex flex-col items-center">
           <Shield className="h-12 w-12 text-primary" />
           <h1 className="mt-4 font-headline text-3xl font-bold">Campus Hub</h1>
-          <p className="text-muted-foreground">
-            Inicia sesión para acceder a tu panel.
-          </p>
+          <p className="text-muted-foreground">Inicia sesión para acceder a tu panel.</p>
         </div>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-            <FormField
-              control={form.control}
-              name="email"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Correo Electrónico</FormLabel>
-                  <FormControl>
-                    <Input
-                      placeholder="tu@email.com"
-                      {...field}
-                      disabled={isLoading}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="password"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Contraseña</FormLabel>
-                  <FormControl>
-                    <Input
-                      type="password"
-                      placeholder="••••••••"
-                      {...field}
-                      disabled={isLoading}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <FormField control={form.control} name="email" render={({ field }) => (
+              <FormItem>
+                <FormLabel>Correo Electrónico</FormLabel>
+                <FormControl><Input placeholder="tu@email.com" {...field} disabled={isLoading} /></FormControl>
+                <FormMessage />
+              </FormItem>
+            )} />
+            <FormField control={form.control} name="password" render={({ field }) => (
+              <FormItem>
+                <FormLabel>Contraseña</FormLabel>
+                <FormControl><Input type="password" placeholder="••••••••" {...field} disabled={isLoading} /></FormControl>
+                <FormMessage />
+              </FormItem>
+            )} />
             <Button type="submit" className="w-full" disabled={isLoading}>
               {isLoading ? 'Ingresando...' : 'Ingresar'}
             </Button>
           </form>
         </Form>
       </div>
+  )
+}
+
+function EmergencyAdminCreator() {
+    const [isCreating, setIsCreating] = useState(false);
+    const router = useRouter();
+    const { toast } = useToast();
+    const { auth } = useAuth();
+    const firestore = useFirestore();
+
+    const form = useForm<AdminCreatorFormValues>({
+        resolver: zodResolver(adminCreatorSchema),
+        defaultValues: { name: '', email: '', password: '' },
+    });
+
+    const onSubmit = async (data: AdminCreatorFormValues) => {
+        setIsCreating(true);
+        if (!auth || !firestore) {
+            toast({ variant: 'destructive', title: 'Error de configuración', description: 'Servicios de Firebase no disponibles.' });
+            setIsCreating(false);
+            return;
+        }
+
+        try {
+            // 1. Crear el usuario en Firebase Authentication
+            const userCredential = await createUserWithEmailAndPassword(auth, data.email, data.password);
+            const user = userCredential.user;
+
+            // 2. Crear el documento del usuario en Firestore con el rol de 'admin'
+            const userDocRef = doc(firestore, "users", user.uid);
+            const userProfile: Omit<User, 'id'> = {
+                uid: user.uid,
+                name: data.name,
+                email: data.email,
+                role: 'admin', // Asignar rol de administrador
+                photoURL: 'https://p.kindpng.com/picc/s/22-223941_transparent-user-png-samsung-user-icon-png-png.png', // Avatar por defecto
+            };
+            await setDoc(userDocRef, userProfile);
+
+            toast({
+                title: 'Administrador creado',
+                description: 'La cuenta de administrador inicial ha sido creada correctamente.',
+            });
+
+            // 3. Redirigir al panel de administración
+            router.push('/admin');
+
+        } catch (error: any) {
+            console.error("Error creating initial admin:", error);
+            const description = error.code === 'auth/email-already-in-use' 
+                ? 'Este correo ya está registrado en Firebase Authentication pero no en Firestore.'
+                : 'Ocurrió un error al crear el usuario. Revisa la consola para más detalles.';
+            toast({ variant: 'destructive', title: 'Error de creación', description });
+            setIsCreating(false);
+        }
+    }
+
+    return (
+        <Card className="w-full max-w-md">
+            <CardHeader>
+                <CardTitle>Crear Administrador Inicial</CardTitle>
+                <CardDescription>No se han encontrado usuarios en el sistema. Crea la primera cuenta de administrador para empezar.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                 <Form {...form}>
+                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                        <FormField control={form.control} name="name" render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Nombre Completo</FormLabel>
+                                <FormControl><Input placeholder="Administrador" {...field} disabled={isCreating} /></FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )} />
+                         <FormField control={form.control} name="email" render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Correo Electrónico</FormLabel>
+                                <FormControl><Input type="email" placeholder="admin@institucion.com" {...field} disabled={isCreating} /></FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )} />
+                        <FormField control={form.control} name="password" render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Contraseña</FormLabel>
+                                <FormControl><Input type="password" placeholder="••••••••" {...field} disabled={isCreating} /></FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )} />
+                        <Button type="submit" className="w-full" disabled={isCreating}>
+                            {isCreating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : 'Crear Administrador'}
+                        </Button>
+                    </form>
+                </Form>
+            </CardContent>
+        </Card>
+    )
+}
+
+export default function LoginPage() {
+  const [isChecking, setIsChecking] = useState(true);
+  const [usersExist, setUsersExist] = useState(true);
+  const firestore = useFirestore();
+
+  useEffect(() => {
+    const checkUsers = async () => {
+      if (!firestore) {
+        // Firestore no está listo todavía, reintentar en un momento
+        setTimeout(() => setIsChecking(false), 1000); 
+        return;
+      }
+      try {
+        const usersCollection = collection(firestore, 'users');
+        const snapshot = await getDocs(usersCollection);
+        setUsersExist(!snapshot.empty);
+      } catch (error) {
+        console.error("Error checking for users:", error);
+        // Asumir que los usuarios existen si hay un error para evitar el bloqueo del login
+        setUsersExist(true);
+      } finally {
+        setIsChecking(false);
+      }
+    };
+    checkUsers();
+  }, [firestore]);
+
+
+  return (
+    <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
+      {isChecking ? (
+         <div className="space-y-4">
+             <Skeleton className="h-10 w-64" />
+             <Skeleton className="h-24 w-full" />
+             <Skeleton className="h-10 w-full" />
+         </div>
+      ) : usersExist ? (
+        <LoginForm />
+      ) : (
+        <EmergencyAdminCreator />
+      )}
     </div>
   );
 }
+
+    
