@@ -86,15 +86,40 @@ export const columns = ({ onEdit, onDelete }: ColumnsProps): ColumnDef<User>[] =
             )
         },
         filterFn: (row, id, value) => {
-            return value.includes(row.getValue(id));
+            const roles = value as string[];
+            return roles.length === 0 || roles.includes(row.getValue(id));
         },
         },
         {
+            accessorKey: 'institutionId',
+            header: 'Institución',
+            filterFn: (row, id, value) => {
+                return !value || value === row.getValue(id);
+            },
+        },
+        {
+            accessorKey: 'sedeId',
+            header: 'Sede',
+            filterFn: (row, id, value) => {
+                return !value || value === row.getValue(id);
+            },
+        },
+        {
             accessorKey: 'grade',
-            header: 'Grado/Área',
+            header: 'Info Adicional',
             cell: ({ row }) => {
                 const user = row.original;
-                return <span className="text-muted-foreground">{user.grade || user.department || 'N/A'}</span>
+                if (user.role === 'student') {
+                    return (
+                        <div className="text-xs text-muted-foreground">
+                            <div>Programa: {user.programaId || 'N/A'}</div>
+                            <div>
+                                {user.semestre ? `Sem: ${user.semestre}` : user.grade ? `Grado: ${user.grade}`: ''}
+                            </div>
+                        </div>
+                    );
+                }
+                return <span className="text-muted-foreground">{user.department || 'N/A'}</span>
             }
         },
         {

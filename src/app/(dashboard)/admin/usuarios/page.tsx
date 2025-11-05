@@ -1,10 +1,10 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import type { User } from '@/lib/types';
+import type { User, Institution, Sede } from '@/lib/types';
 import { PlusCircle } from 'lucide-react';
 import { useFirestore } from '@/firebase';
-import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
+import { collection, onSnapshot, query, orderBy, getDocs } from 'firebase/firestore';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -18,6 +18,8 @@ import { FirestorePermissionError } from '@/firebase/errors';
 
 export default function AdminUsersPage() {
   const [users, setUsers] = useState<User[]>([]);
+  const [institutions, setInstitutions] = useState<Institution[]>([]);
+  const [sedes, setSedes] = useState<Sede[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
@@ -33,10 +35,9 @@ export default function AdminUsersPage() {
     
     const usersQuery = query(collection(firestore, 'users'), orderBy('name', 'asc'));
 
-    const unsubscribe = onSnapshot(usersQuery, (snapshot) => {
+    const unsubscribeUsers = onSnapshot(usersQuery, (snapshot) => {
       const usersData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as User));
       setUsers(usersData);
-      setIsLoading(false);
     }, (error) => {
       console.error("Error fetching users from Firestore:", error);
       const permissionError = new FirestorePermissionError({
@@ -53,7 +54,39 @@ export default function AdminUsersPage() {
       setIsLoading(false);
     });
 
-    return () => unsubscribe();
+    const fetchInstitutionsAndSedes = async () => {
+        try {
+            const instQuery = query(collection(firestore, 'institutions'));
+            const instSnapshot = await getDocs(instQuery);
+            const institutionsData = instSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Institution));
+            setInstitutions(institutionsData);
+
+            const allSedes: Sede[] = [];
+            for (const inst of institutionsData) {
+                const sedesQuery = query(collection(firestore, `institutions/${inst.id}/sedes`));
+                const sedesSnapshot = await getDocs(sedesQuery);
+                sedesSnapshot.forEach(doc => {
+                    allSedes.push({ id: doc.id, ...doc.data() } as Sede);
+                });
+            }
+            setSedes(allSedes);
+        } catch (error) {
+            console.error("Error fetching institutions or sedes:", error);
+            toast({
+                variant: 'destructive',
+                title: 'Error de Carga',
+                description: 'No se pudieron cargar las instituciones y sedes.',
+            });
+        } finally {
+            setIsLoading(false);
+        }
+    }
+
+    fetchInstitutionsAndSedes();
+
+    return () => {
+        unsubscribeUsers();
+    };
   }, [firestore, toast]);
 
 
@@ -156,6 +189,8 @@ export default function AdminUsersPage() {
               isLoading={isLoading}
               onEdit={handleEditUser}
               onDelete={handleDeleteRequest}
+              institutions={institutions}
+              sedes={sedes}
             />
           </CardContent>
         </Card>
