@@ -5,7 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useState, useEffect, useMemo } from 'react';
 import { ArrowLeft, Loader2, Save, Upload } from 'lucide-react';
-import type { User, Institution, Sede, Program } from '@/lib/types';
+import type { User, Institution, Sede, Program, UserData } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { createUser, updateUser } from '@/lib/user-actions';
 import { useFirestore } from '@/firebase';
@@ -167,7 +167,7 @@ export function UserForm({ user, onClose, onSuccess }: UserFormProps) {
   const onSubmit = async (data: FormValues) => {
     setIsLoading(true);
     try {
-      const finalData: Partial<FormValues> = { ...data };
+      const finalData: Partial<UserData> = { ...data };
       if (data.role !== 'student') {
         finalData.grade = undefined;
         finalData.institutionId = undefined;
@@ -182,18 +182,26 @@ export function UserForm({ user, onClose, onSuccess }: UserFormProps) {
 
 
       if (user) {
-        await updateUser(user.id, finalData);
+        await updateUser(user.uid, finalData);
       } else {
         await createUser(finalData as UserData);
       }
       onSuccess();
     } catch (error: any) {
       console.error('Error saving user:', error);
-      toast({
-        variant: 'destructive',
-        title: 'Error al guardar',
-        description: error.message || 'Ocurrió un error inesperado.',
-      });
+      if (error.code === 'auth/email-already-in-use') {
+        toast({
+          variant: 'destructive',
+          title: 'Error al crear usuario',
+          description: 'Este correo electrónico ya está en uso. Por favor, utiliza otro.',
+        });
+      } else {
+        toast({
+            variant: 'destructive',
+            title: 'Error al guardar',
+            description: error.message || 'Ocurrió un error inesperado.',
+        });
+      }
     } finally {
       setIsLoading(false);
     }
