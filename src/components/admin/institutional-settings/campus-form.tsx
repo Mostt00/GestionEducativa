@@ -13,8 +13,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { ScrollArea } from '@/components/ui/scroll-area';
+import { Combobox } from '@/components/ui/combobox';
 
 
 const formSchema = z.object({
@@ -31,6 +30,8 @@ interface Props {
   onSuccess: (data: FormValues) => void;
 }
 
+const cityOptions = colombianCities.map(city => ({ value: city.toLowerCase(), label: city }));
+
 export function CampusForm({ campus, onClose, onSuccess }: Props) {
   const [isLoading, setIsLoading] = useState(false);
   const form = useForm<FormValues>({
@@ -38,13 +39,18 @@ export function CampusForm({ campus, onClose, onSuccess }: Props) {
     defaultValues: {
       nombre: campus?.nombre || '',
       direccion: campus?.direccion || '',
-      ciudad: campus?.ciudad || '',
+      ciudad: campus?.ciudad.toLowerCase() || '',
     },
   });
 
   const onSubmit = async (data: FormValues) => {
     setIsLoading(true);
-    await onSuccess(data);
+    // We send the formatted city name, not the lowercased value
+    const formattedData = {
+        ...data,
+        ciudad: cityOptions.find(c => c.value === data.ciudad)?.label || data.ciudad,
+    }
+    await onSuccess(formattedData);
     setIsLoading(false);
   };
 
@@ -86,27 +92,25 @@ export function CampusForm({ campus, onClose, onSuccess }: Props) {
                 <FormMessage />
               </FormItem>
             )} />
-
-            <FormField control={form.control} name="ciudad" render={({ field }) => (
-              <FormItem>
-                <FormLabel>Ciudad</FormLabel>
-                <Select onValueChange={field.onChange} defaultValue={field.value}>
-                    <FormControl>
-                        <SelectTrigger>
-                            <SelectValue placeholder="Selecciona una ciudad" />
-                        </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                        <ScrollArea className="h-72">
-                            {colombianCities.map(city => (
-                                <SelectItem key={city} value={city}>{city}</SelectItem>
-                            ))}
-                        </ScrollArea>
-                    </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            )} />
+            
+            <FormField
+              control={form.control}
+              name="ciudad"
+              render={({ field }) => (
+                <FormItem className="flex flex-col">
+                  <FormLabel>Ciudad</FormLabel>
+                    <Combobox 
+                        options={cityOptions}
+                        value={field.value}
+                        onChange={field.onChange}
+                        placeholder="Selecciona una ciudad"
+                        searchPlaceholder="Buscar ciudad..."
+                        emptyPlaceholder="No se encontraron ciudades."
+                    />
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
             <div className="flex justify-end gap-4">
               <Button type="button" variant="outline" onClick={onClose} disabled={isLoading}>Cancelar</Button>
