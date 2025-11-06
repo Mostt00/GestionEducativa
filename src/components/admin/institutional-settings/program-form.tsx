@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useForm } from 'react-hook-form';
@@ -6,12 +7,13 @@ import * as z from 'zod';
 import { useState } from 'react';
 import { ArrowLeft, Loader2, Save } from 'lucide-react';
 import type { Program, Sede } from '@/lib/types';
+import { academicProgramOptions } from '@/lib/academic-programs';
 
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Combobox } from '@/components/ui/combobox';
 
 const formSchema = z.object({
   nombre: z.string().min(3, 'El nombre debe tener al menos 3 caracteres.'),
@@ -32,14 +34,18 @@ export function ProgramForm({ program, sedes, onClose, onSuccess }: Props) {
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      nombre: program?.nombre || '',
+      nombre: program?.nombre.toLowerCase() || '',
       sedeId: program?.sedeId,
     },
   });
 
   const onSubmit = async (data: FormValues) => {
     setIsLoading(true);
-    await onSuccess(data);
+    const formattedData = {
+        ...data,
+        nombre: academicProgramOptions.find(p => p.value === data.nombre)?.label || data.nombre,
+    }
+    await onSuccess(formattedData);
     setIsLoading(false);
   };
 
@@ -60,13 +66,24 @@ export function ProgramForm({ program, sedes, onClose, onSuccess }: Props) {
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <FormField control={form.control} name="nombre" render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Nombre del Programa</FormLabel>
-                  <FormControl><Input placeholder="Ej. Ingeniería de Sistemas" {...field} /></FormControl>
-                  <FormMessage />
-                </FormItem>
-              )} />
+              <FormField
+                control={form.control}
+                name="nombre"
+                render={({ field }) => (
+                  <FormItem className="flex flex-col">
+                    <FormLabel>Nombre del Programa</FormLabel>
+                    <Combobox
+                      options={academicProgramOptions}
+                      value={field.value}
+                      onChange={field.onChange}
+                      placeholder="Selecciona un programa"
+                      searchPlaceholder="Buscar programa..."
+                      emptyPlaceholder="No se encontraron programas."
+                    />
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
               
                 <FormField control={form.control} name="sedeId" render={({ field }) => (
                     <FormItem>
