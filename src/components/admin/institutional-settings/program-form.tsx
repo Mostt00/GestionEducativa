@@ -65,7 +65,7 @@ export function ProgramForm({ program, sedes, onClose, onSuccess }: Props) {
       <CardContent>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
               <FormField
                 control={form.control}
                 name="nombre"
@@ -86,7 +86,7 @@ export function ProgramForm({ program, sedes, onClose, onSuccess }: Props) {
               />
               
                 <FormField control={form.control} name="sedeId" render={({ field }) => (
-                    <FormItem>
+                    <FormItem className="flex flex-col">
                     <FormLabel>Sede</FormLabel>
                     <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl><SelectTrigger><SelectValue placeholder="Selecciona una sede" /></SelectTrigger></FormControl>
