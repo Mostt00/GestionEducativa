@@ -88,7 +88,7 @@ export default function SettingsPage() {
                         </div>
                          <div className="space-y-2">
                             <Label htmlFor="phone">Número de Teléfono</Label>
-                            <Input id="phone" type="tel" defaultValue={user.phone} />
+                            <Input id="phone" type="tel" defaultValue={user.phone} placeholder="+57 300 123 4567" />
                         </div>
                     </div>
 

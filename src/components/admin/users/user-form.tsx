@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useForm } from 'react-hook-form';
@@ -353,7 +354,7 @@ export function UserForm({ user, onClose, onSuccess }: UserFormProps) {
                 <FormField control={form.control} name="phone" render={({ field }) => (
                     <FormItem>
                         <FormLabel>Teléfono</FormLabel>
-                        <FormControl><Input type="tel" placeholder="+1 234 567 890" {...field} value={field.value || ''} /></FormControl>
+                        <FormControl><Input type="tel" placeholder="+57 300 123 4567" {...field} value={field.value || ''} /></FormControl>
                         <FormMessage />
                     </FormItem>
                 )} />
