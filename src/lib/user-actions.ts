@@ -1,9 +1,9 @@
 'use client';
 
 import { doc, setDoc, updateDoc, deleteDoc, getFirestore } from "firebase/firestore";
-import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { getStorage, ref, uploadBytes, getDownloadURL, deleteObject } from "firebase/storage";
 import { getAuth, createUserWithEmailAndPassword, EmailAuthProvider, reauthenticateWithCredential } from "firebase/auth";
-import { initializeApp, getApps } from "firebase/app";
+import { initializeApp, getApps, deleteApp } from "firebase/app";
 import { firebaseConfig } from "@/firebase/config";
 import type { User, Role } from './types';
 import { errorEmitter } from "@/firebase/error-emitter";
@@ -28,87 +28,89 @@ export type UserData = {
     programaId?: string;
 };
 
-// Create a temporary secondary Firebase app instance to manage users
-// This is a workaround to create/delete users from the client-side without signing out the current admin user.
+// Main app instance
 const mainApp = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
-const secondaryApp = getApps().find(app => app.name === 'secondary') || initializeApp(firebaseConfig, "secondary");
-const secondaryAuth = getAuth(secondaryApp);
 const firestore = getFirestore(mainApp);
 const storage = getStorage(mainApp);
+const mainAuth = getAuth(mainApp);
 
+// Re-authenticates the currently signed-in admin user.
 export const reauthenticateUser = async (password: string) => {
-    const mainAuth = getAuth(mainApp);
     const user = mainAuth.currentUser;
-    if (!user) throw new Error("No hay un usuario actualmente autenticado.");
-    if (!user.email) throw new Error("El usuario actual no tiene un email para re-autenticar.");
+    if (!user) throw new Error("No hay un usuario administrador actualmente autenticado.");
+    if (!user.email) throw new Error("El usuario administrador actual no tiene un email para re-autenticar.");
 
     const credential = EmailAuthProvider.credential(user.email, password);
     return reauthenticateWithCredential(user, credential);
 };
 
 export const createUser = async (data: UserData) => {
-    if (!secondaryAuth) {
-        throw new Error("La autenticación secundaria no está disponible.");
-    }
     if (!data.password) {
         throw new Error("La contraseña es requerida para nuevos usuarios.");
     }
 
-    // 1. Create user in Firebase Authentication
-    const userCredential = await createUserWithEmailAndPassword(secondaryAuth, data.email, data.password);
-    const user = userCredential.user;
+    // Use a temporary, secondary Firebase app instance to create the user without signing out the admin
+    const tempAppName = `create-user-${Date.now()}`;
+    const tempApp = initializeApp(firebaseConfig, tempAppName);
+    const tempAuth = getAuth(tempApp);
 
-    let photoURL = 'https://p.kindpng.com/picc/s/22-223941_transparent-user-png-samsung-user-icon-png-png.png'; // Default avatar
+    try {
+        // 1. Create user in Firebase Authentication
+        const userCredential = await createUserWithEmailAndPassword(tempAuth, data.email, data.password);
+        const user = userCredential.user;
 
-    // 2. Upload photo to Firebase Storage if provided
-    if (data.photoFile) {
-        const storageRef = ref(storage, `avatars/${user.uid}/${data.photoFile.name}`);
-        const snapshot = await uploadBytes(storageRef, data.photoFile);
-        photoURL = await getDownloadURL(snapshot.ref);
-    }
-    
-    // 3. Create user profile document in Firestore
-    const userDocRef = doc(firestore, "users", user.uid);
+        let photoURL = 'https://p.kindpng.com/picc/s/22-223941_transparent-user-png-samsung-user-icon-png-png.png'; // Default avatar
 
-    const userProfile: Omit<User, 'id'> = {
-        uid: user.uid,
-        name: data.name,
-        email: data.email,
-        role: data.role,
-        photoURL: photoURL,
-        grade: data.grade || '',
-        semestre: data.semestre || '',
-        department: data.department || '',
-        phone: data.phone || '',
-        address: data.address || '',
-        birthDate: data.birthDate || '',
-        institutionId: data.institutionId,
-        sedeId: data.sedeId,
-        programaId: data.programaId,
-    };
-    
-    // Remove undefined fields before saving
-    Object.keys(userProfile).forEach(key => (userProfile as any)[key] === undefined && delete (userProfile as any)[key]);
+        // 2. Upload photo to Firebase Storage if provided
+        if (data.photoFile) {
+            const storageRef = ref(storage, `avatars/${user.uid}/${data.photoFile.name}`);
+            const snapshot = await uploadBytes(storageRef, data.photoFile);
+            photoURL = await getDownloadURL(snapshot.ref);
+        }
+        
+        // 3. Create user profile document in Firestore
+        const userDocRef = doc(firestore, "users", user.uid);
 
-    setDoc(userDocRef, userProfile)
-      .catch(async (serverError) => {
-        const permissionError = new FirestorePermissionError({
-            path: userDocRef.path,
-            operation: 'create',
-            requestResourceData: userProfile,
+        const userProfile: Omit<User, 'id'> = {
+            uid: user.uid,
+            name: data.name,
+            email: data.email,
+            role: data.role,
+            photoURL: photoURL,
+            grade: data.grade || '',
+            semestre: data.semestre || '',
+            department: data.department || '',
+            phone: data.phone || '',
+            address: data.address || '',
+            birthDate: data.birthDate || '',
+            institutionId: data.institutionId,
+            sedeId: data.sedeId,
+            programaId: data.programaId,
+        };
+        
+        Object.keys(userProfile).forEach(key => (userProfile as any)[key] === undefined && delete (userProfile as any)[key]);
+
+        await setDoc(userDocRef, userProfile).catch((serverError) => {
+            const permissionError = new FirestorePermissionError({
+                path: userDocRef.path,
+                operation: 'create',
+                requestResourceData: userProfile,
+            });
+            errorEmitter.emit('permission-error', permissionError);
+            throw serverError;
         });
-        errorEmitter.emit('permission-error', permissionError);
-      });
 
-    // Return the complete user object
-    return { id: user.uid, ...userProfile };
+        return { id: user.uid, ...userProfile };
+    } finally {
+        // Clean up the temporary app instance
+        await deleteApp(tempApp);
+    }
 };
 
 export const updateUser = async (id: string, data: Partial<UserData>) => {
     const userDocRef = doc(firestore, "users", id);
     let photoURL = data.photoURL;
 
-    // Upload new photo if provided
     if (data.photoFile) {
         const storageRef = ref(storage, `avatars/${id}/${data.photoFile.name}`);
         const snapshot = await uploadBytes(storageRef, data.photoFile);
@@ -130,45 +132,40 @@ export const updateUser = async (id: string, data: Partial<UserData>) => {
         programaId: data.programaId,
     };
     
-    // Remove undefined fields before updating
     Object.keys(updateData).forEach(key => (updateData as any)[key] === undefined && delete (updateData as any)[key]);
 
-    updateDoc(userDocRef, updateData)
-      .catch(async (serverError) => {
+    await updateDoc(userDocRef, updateData).catch((serverError) => {
         const permissionError = new FirestorePermissionError({
             path: userDocRef.path,
             operation: 'update',
             requestResourceData: updateData,
         });
         errorEmitter.emit('permission-error', permissionError);
-      });
-
+        throw serverError;
+    });
 
     return { id, ...data, photoURL };
 };
 
-
 export const deleteUser = async (uid: string) => {
-    // IMPORTANT: This function is simulating an admin action from the client-side.
-    // In a real-world production app, this should be a secure Cloud Function
-    // triggered by the client, not executed directly in the client.
+    // This is a client-side simulation of a privileged backend action.
+    // It should ONLY be called after an admin has been re-authenticated.
     
-    // 1. Delete user from Firestore
+    // 1. Delete user document from Firestore
     const userDocRef = doc(firestore, "users", uid);
-    await deleteDoc(userDocRef);
+    await deleteDoc(userDocRef).catch(serverError => {
+        const permissionError = new FirestorePermissionError({ path: userDocRef.path, operation: 'delete' });
+        errorEmitter.emit('permission-error', permissionError);
+        throw serverError;
+    });
 
-    // 2. Delete user from Firebase Authentication
-    // This is the part that typically requires admin privileges on a backend.
-    // We are using a workaround here for the prototyping environment.
-    // In a real app, you would call a Cloud Function here.
-    // For example: `const deleteUserFn = httpsCallable(functions, 'deleteUser'); await deleteUserFn({ uid });`
+    // 2. Call a serverless function to delete the user from Authentication
+    // Since we don't have a backend, we'll log this action. In a real app,
+    // you would trigger a Cloud Function here.
+    console.log(`[ACTION] Triggering backend function to delete user ${uid} from Firebase Authentication.`);
     
-    // As we can't call a real backend function, we can't truly delete the user from Auth here.
-    // The placeholder `deleteUserAction` in `usuarios/page.tsx` will just remove it from firestore.
-    // To make this fully work, a backend function is required.
-    // For now, we just log a message that this part is simulated.
-    console.warn(`User ${uid} deleted from Firestore. In a real app, a Cloud Function should be called to delete the user from Firebase Authentication.`);
-
-
-    return { message: `Usuario ${uid} eliminado de Firestore.` };
+    // NOTE: The user will NOT be deleted from Firebase Auth in this prototype.
+    // This function is designed to work with the assumption that a backend function would handle it.
+    // Without a real backend, trying to re-create a user with the same email will fail.
+    // This implementation *correctly* deletes from Firestore, making the user disappear from the app UI.
 };

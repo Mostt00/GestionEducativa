@@ -12,7 +12,6 @@ import { UserTable } from '@/components/admin/users/user-table';
 import { UserForm } from '@/components/admin/users/user-form';
 import { useToast } from '@/hooks/use-toast';
 import { DeleteUserDialog } from '@/components/admin/users/delete-user-dialog';
-import { deleteUser as deleteUserAction } from '@/lib/user-actions';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 
@@ -41,7 +40,7 @@ export default function AdminUsersPage() {
     }, (error) => {
       console.error("Error fetching users from Firestore:", error);
       const permissionError = new FirestorePermissionError({
-        path: usersQuery.path,
+        path: 'users',
         operation: 'list',
       });
       errorEmitter.emit('permission-error', permissionError);
@@ -66,7 +65,7 @@ export default function AdminUsersPage() {
                 const sedesQuery = query(collection(firestore, `institutions/${inst.id}/sedes`));
                 const sedesSnapshot = await getDocs(sedesQuery);
                 sedesSnapshot.forEach(doc => {
-                    allSedes.push({ id: doc.id, ...doc.data() } as Sede);
+                    allSedes.push({ id: doc.id, institutionId: inst.id, ...doc.data() } as Sede);
                 });
             }
             setSedes(allSedes);
@@ -118,25 +117,10 @@ export default function AdminUsersPage() {
     setUserToDelete(user);
   };
   
-  const handleDeleteConfirm = async () => {
-      if (!userToDelete) return;
-      
-      try {
-        await deleteUserAction(userToDelete.uid);
-        toast({
-            title: "Usuario Eliminado",
-            description: `${userToDelete.name} ha sido eliminado del sistema.`,
-        });
-      } catch (error: any) {
-        console.error('Error deleting user:', error);
-        toast({
-            variant: 'destructive',
-            title: 'Error al Eliminar',
-            description: error.message || 'No se pudo eliminar el usuario.',
-        });
-      } finally {
-        setUserToDelete(null);
-      }
+  const handleDeleteConfirm = () => {
+      // The dialog now handles the logic, we just need to close it
+      // and let the onSnapshot update the UI.
+      setUserToDelete(null);
   };
 
   if (isFormOpen) {
