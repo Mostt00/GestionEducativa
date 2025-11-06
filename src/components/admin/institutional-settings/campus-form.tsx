@@ -6,17 +6,21 @@ import * as z from 'zod';
 import { useState } from 'react';
 import { ArrowLeft, Loader2, Save } from 'lucide-react';
 import type { Sede } from '@/lib/types';
+import { colombianCities } from '@/lib/colombian-cities';
 
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { ScrollArea } from '@/components/ui/scroll-area';
+
 
 const formSchema = z.object({
   nombre: z.string().min(3, 'El nombre debe tener al menos 3 caracteres.'),
   direccion: z.string().min(5, 'La dirección es requerida.'),
-  ciudad: z.string().min(3, 'La ciudad es requerida.'),
+  ciudad: z.string({ required_error: 'La ciudad es requerida.' }),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -86,7 +90,20 @@ export function CampusForm({ campus, onClose, onSuccess }: Props) {
             <FormField control={form.control} name="ciudad" render={({ field }) => (
               <FormItem>
                 <FormLabel>Ciudad</FormLabel>
-                <FormControl><Input placeholder="Ej. Bogotá" {...field} /></FormControl>
+                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                        <SelectTrigger>
+                            <SelectValue placeholder="Selecciona una ciudad" />
+                        </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                        <ScrollArea className="h-72">
+                            {colombianCities.map(city => (
+                                <SelectItem key={city} value={city}>{city}</SelectItem>
+                            ))}
+                        </ScrollArea>
+                    </SelectContent>
+                </Select>
                 <FormMessage />
               </FormItem>
             )} />
