@@ -1,14 +1,21 @@
 
-"use client"
+'use client';
 
-import { useState } from "react"
-import { useTheme } from "next-themes"
-import { Check, Laptop, Moon, Sun, Mail, Phone, User, Save } from "lucide-react"
+import { useState, useEffect } from 'react';
+import { useTheme } from 'next-themes';
+import {
+  Check,
+  Laptop,
+  Moon,
+  Sun,
+  Save,
+} from 'lucide-react';
+import { useAuth, useFirestore } from '@/firebase';
+import { doc, getDoc } from 'firebase/firestore';
 
-import { cn } from "@/lib/utils"
-import type { User as UserType } from "@/lib/types"
-import { users } from "@/lib/data" // Import users to get a default for now
-import { Button } from "@/components/ui/button"
+import { cn } from '@/lib/utils';
+import type { User as UserType } from '@/lib/types';
+import { Button } from '@/components/ui/button';
 import {
   Card,
   CardContent,
@@ -16,19 +23,38 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { PlaceHolderImages } from "@/lib/placeholder-images"
+} from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function SettingsPage() {
-  const { theme, setTheme } = useTheme()
-  // This is a temporary fix. In a real app, you'd get the user from a context or auth hook.
-  const user = users.find(u => u.role === 'admin') as UserType;
-  const initialAvatar = PlaceHolderImages.find((img) => img.id === user.avatarId);
-  
-  const [avatarPreview, setAvatarPreview] = useState<string | undefined>(initialAvatar?.imageUrl);
+  const { theme, setTheme } = useTheme();
+  const { user: firebaseUser, loading: authLoading } = useAuth();
+  const firestore = useFirestore();
+  const [user, setUser] = useState<UserType | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  const [avatarPreview, setAvatarPreview] = useState<string | undefined>();
+
+  useEffect(() => {
+    if (authLoading || !firebaseUser || !firestore) return;
+
+    const fetchUser = async () => {
+      const userDocRef = doc(firestore, 'users', firebaseUser.uid);
+      const docSnap = await getDoc(userDocRef);
+      if (docSnap.exists()) {
+        const userData = { id: docSnap.id, ...docSnap.data() } as UserType;
+        setUser(userData);
+        setAvatarPreview(userData.photoURL);
+      }
+      setLoading(false);
+    };
+
+    fetchUser();
+  }, [authLoading, firebaseUser, firestore]);
+
 
   const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -38,10 +64,44 @@ export default function SettingsPage() {
   };
 
   const themes = [
-    { name: "Claro", value: "light", icon: Sun },
-    { name: "Oscuro", value: "dark", icon: Moon },
-    { name: "Sistema", value: "system", icon: Laptop },
-  ]
+    { name: 'Claro', value: 'light', icon: Sun },
+    { name: 'Oscuro', value: 'dark', icon: Moon },
+    { name: 'Sistema', value: 'system', icon: Laptop },
+  ];
+  
+  if (loading) {
+    return (
+        <div className="space-y-6">
+            <div>
+                <Skeleton className="h-8 w-48" />
+                <Skeleton className="h-5 w-64 mt-2" />
+            </div>
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+                <div className="lg:col-span-2 space-y-6">
+                    <Card>
+                        <CardHeader><Skeleton className="h-7 w-36" /></CardHeader>
+                        <CardContent className="space-y-6">
+                            <div className="flex items-center gap-6">
+                                <Skeleton className="h-20 w-20 rounded-full" />
+                                <Skeleton className="h-10 w-32" />
+                            </div>
+                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                <Skeleton className="h-10 w-full" />
+                                <Skeleton className="h-10 w-full" />
+                            </div>
+                        </CardContent>
+                    </Card>
+                </div>
+                 <div className="lg:col-span-1">
+                    <Card>
+                        <CardHeader><Skeleton className="h-7 w-28" /></CardHeader>
+                        <CardContent><Skeleton className="h-20 w-full" /></CardContent>
+                    </Card>
+                </div>
+            </div>
+        </div>
+    )
+  }
 
   return (
     <div className="space-y-6">
@@ -56,52 +116,74 @@ export default function SettingsPage() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
-            <Card>
-                <CardHeader>
-                <CardTitle>Perfil Público</CardTitle>
-                <CardDescription>
-                    Esta es la información que se mostrará a otros usuarios.
-                </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                    <div className="flex items-center gap-6">
-                        <Avatar className="h-20 w-20">
-                            <AvatarImage src={avatarPreview} alt={user.name} className="object-cover" />
-                            <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
-                        </Avatar>
-                        <div>
-                          <Label htmlFor="picture-upload" className="cursor-pointer inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2">
-                              Cambiar Foto
-                          </Label>
-                          <Input id="picture-upload" type="file" accept="image/*" className="hidden" onChange={handleImageChange} />
-                        </div>
-                    </div>
+          <Card>
+            <CardHeader>
+              <CardTitle>Perfil Público</CardTitle>
+              <CardDescription>
+                Esta es la información que se mostrará a otros usuarios.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="flex items-center gap-6">
+                <Avatar className="h-20 w-20">
+                  <AvatarImage
+                    src={avatarPreview}
+                    alt={user?.name}
+                    className="object-cover"
+                  />
+                  <AvatarFallback>{user?.name.charAt(0)}</AvatarFallback>
+                </Avatar>
+                <div>
+                  <Label
+                    htmlFor="picture-upload"
+                    className="cursor-pointer inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2"
+                  >
+                    Cambiar Foto
+                  </Label>
+                  <Input
+                    id="picture-upload"
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={handleImageChange}
+                  />
+                </div>
+              </div>
 
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                        <div className="space-y-2">
-                            <Label htmlFor="name">Nombre</Label>
-                            <Input id="name" defaultValue={user.name} />
-                        </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="email">Email</Label>
-                            <Input id="email" type="email" defaultValue={user.email} disabled />
-                        </div>
-                         <div className="space-y-2">
-                            <Label htmlFor="phone">Número de Teléfono</Label>
-                            <Input id="phone" type="tel" defaultValue={user.phone} placeholder="+57 300 123 4567" />
-                        </div>
-                    </div>
-
-                </CardContent>
-                <CardFooter>
-                    <Button disabled className="ml-auto">
-                        <Save className="mr-2 h-4 w-4" />
-                        Guardar Cambios
-                    </Button>
-                </CardFooter>
-            </Card>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="name">Nombre</Label>
+                  <Input id="name" defaultValue={user?.name} />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="email">Email</Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    defaultValue={user?.email}
+                    disabled
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="phone">Número de Teléfono</Label>
+                  <Input
+                    id="phone"
+                    type="tel"
+                    defaultValue={user?.phone}
+                    placeholder="+57 300 123 4567"
+                  />
+                </div>
+              </div>
+            </CardContent>
+            <CardFooter>
+              <Button disabled className="ml-auto">
+                <Save className="mr-2 h-4 w-4" />
+                Guardar Cambios
+              </Button>
+            </CardFooter>
+          </Card>
         </div>
-        
+
         <div className="lg:col-span-1">
           <Card>
             <CardHeader>
@@ -118,13 +200,13 @@ export default function SettingsPage() {
                     <Button
                       variant="outline"
                       className={cn(
-                        "w-full justify-start h-20 flex-col gap-2",
-                        theme === t.value && "border-2 border-primary"
+                        'w-full justify-start h-20 flex-col gap-2',
+                        theme === t.value && 'border-2 border-primary'
                       )}
                       onClick={() => setTheme(t.value)}
                     >
-                        <t.icon className="h-5 w-5" />
-                        <span className="text-xs font-medium">{t.name}</span>
+                      <t.icon className="h-5 w-5" />
+                      <span className="text-xs font-medium">{t.name}</span>
                       {theme === t.value && (
                         <Check className="h-4 w-4 absolute top-2 right-2 text-primary" />
                       )}
@@ -137,5 +219,5 @@ export default function SettingsPage() {
         </div>
       </div>
     </div>
-  )
+  );
 }
