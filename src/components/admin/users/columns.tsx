@@ -16,6 +16,8 @@ import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import type { User } from '@/lib/types';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { Checkbox } from '@/components/ui/checkbox';
+
 
 const getRoleBadgeVariant = (role: User['role']) => {
   switch (role) {
@@ -49,6 +51,28 @@ export interface ColumnsProps {
 export const createColumns = ({ onEdit, onDelete, institutionMap, sedeMap, programMap }: ColumnsProps): ColumnDef<User>[] => {
     
     return [
+        {
+            id: "select",
+            header: ({ table }) => (
+              <Checkbox
+                checked={
+                  table.getIsAllPageRowsSelected() ||
+                  (table.getIsSomePageRowsSelected() && "indeterminate")
+                }
+                onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+                aria-label="Select all"
+              />
+            ),
+            cell: ({ row }) => (
+              <Checkbox
+                checked={row.getIsSelected()}
+                onCheckedChange={(value) => row.toggleSelected(!!value)}
+                aria-label="Select row"
+              />
+            ),
+            enableSorting: false,
+            enableHiding: false,
+        },
         {
         accessorKey: 'name',
         header: ({ column }) => {
@@ -100,7 +124,7 @@ export const createColumns = ({ onEdit, onDelete, institutionMap, sedeMap, progr
             header: 'Institución',
             cell: ({ row }) => {
                 if (row.original.role === 'admin') return null;
-                return institutionMap.get(row.original.institutionId || '') || 'N/A';
+                return institutionMap.get(row.original.institutionId || '') || null;
             },
             filterFn: (row, id, value) => {
                 return !value || value === row.getValue(id);
@@ -111,7 +135,7 @@ export const createColumns = ({ onEdit, onDelete, institutionMap, sedeMap, progr
             header: 'Sede',
             cell: ({ row }) => {
                 if (row.original.role === 'admin') return null;
-                return sedeMap.get(row.original.sedeId || '') || 'N/A';
+                return sedeMap.get(row.original.sedeId || '') || null;
             },
             filterFn: (row, id, value) => {
                 return !value || value === row.getValue(id);
@@ -133,7 +157,7 @@ export const createColumns = ({ onEdit, onDelete, institutionMap, sedeMap, progr
                     );
                 }
                 if (user.role === 'teacher' || user.role === 'coordinator') {
-                    return <span className="text-muted-foreground">{user.department || 'N/A'}</span>
+                    return <span className="text-muted-foreground">{user.department || null}</span>
                 }
                 return null;
             }

@@ -12,6 +12,7 @@ import {
   ColumnFiltersState,
   getFacetedRowModel,
   getFacetedUniqueValues,
+  RowSelectionState,
 } from '@tanstack/react-table';
 import {
   Table,
@@ -22,7 +23,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Input } from '@/components/ui/input';
 import {
     DropdownMenu,
@@ -43,6 +44,7 @@ interface DataTableProps<TData, TValue> {
   institutions: Institution[];
   sedes: Sede[];
   programs: Program[];
+  onSelectedRowsChange: (rows: TData[]) => void;
 }
 
 const roleTranslations: Record<User['role'], string> = {
@@ -61,13 +63,15 @@ export function UserTable<TData extends User, TValue>({
   onDelete,
   institutions,
   sedes,
-  programs
+  programs,
+  onSelectedRowsChange
 }: Omit<DataTableProps<TData, TValue>, 'columns'> & { 
   onEdit: (user: TData) => void, 
   onDelete: (user: TData) => void 
 }) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
+  const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
 
   const institutionMap = useMemo(() => new Map(institutions.map(i => [i.id, i.nombre])), [institutions]);
   const sedeMap = useMemo(() => new Map(sedes.map(s => [s.id, s.nombre])), [sedes]);
@@ -92,11 +96,18 @@ export function UserTable<TData extends User, TValue>({
     getFilteredRowModel: getFilteredRowModel(),
     getFacetedRowModel: getFacetedRowModel(),
     getFacetedUniqueValues: getFacetedUniqueValues(),
+    onRowSelectionChange: setRowSelection,
     state: {
       sorting,
       columnFilters,
+      rowSelection,
     },
   });
+
+  useEffect(() => {
+    const selectedRowsData = table.getFilteredSelectedRowModel().rows.map(row => row.original);
+    onSelectedRowsChange(selectedRowsData);
+  }, [rowSelection, table, onSelectedRowsChange]);
 
   const selectedRoles = table.getColumn("role")?.getFilterValue() as string[] | undefined ?? [];
   const showStudentFilters = selectedRoles.includes('student');

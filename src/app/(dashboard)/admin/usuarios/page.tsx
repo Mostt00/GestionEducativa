@@ -44,6 +44,7 @@ export default function AdminUsersPage() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [userToDelete, setUserToDelete] = useState<User | null>(null);
+  const [selectedRows, setSelectedRows] = useState<User[]>([]);
   
   const firestore = useFirestore();
   const { toast } = useToast();
@@ -188,6 +189,11 @@ export default function AdminUsersPage() {
             </p>
           </div>
           <div className="flex gap-2">
+              {selectedRows.length > 0 && (
+                <Button variant="outline" disabled>
+                    Inactivar Usuario ({selectedRows.length})
+                </Button>
+              )}
               <Button onClick={handleAddNewUser}>
                   <PlusCircle className="mr-2 h-4 w-4" />
                   Nuevo Usuario
@@ -210,6 +216,7 @@ export default function AdminUsersPage() {
               institutions={institutions}
               sedes={sedes}
               programs={programs}
+              onSelectedRowsChange={setSelectedRows}
             />
           </CardContent>
         </Card>
