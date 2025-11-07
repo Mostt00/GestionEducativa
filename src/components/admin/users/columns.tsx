@@ -95,9 +95,9 @@ export const createColumns = ({ onEdit, onDelete, institutionMap, sedeMap, progr
                         <AvatarImage src={user.photoURL || avatar?.imageUrl} alt={user.name} />
                         <AvatarFallback>{user.name?.charAt(0).toUpperCase()}</AvatarFallback>
                     </Avatar>
-                    <div className="flex flex-col">
+                    <div className="flex-grow">
                          <span className="font-medium">{user.name}</span>
-                         <span className="text-sm text-muted-foreground">{user.email}</span>
+                         <span className="block text-sm text-muted-foreground">{user.email}</span>
                     </div>
                     {user.status === 'inactive' && (
                         <Badge variant="destructive" className="ml-2">Inactivo</Badge>
