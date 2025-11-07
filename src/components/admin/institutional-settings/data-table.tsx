@@ -11,6 +11,7 @@ import {
   type SortingState,
   type ColumnFiltersState,
   type Table as TanstackTable,
+  type FilterFn,
 } from '@tanstack/react-table';
 import { useState } from 'react';
 
@@ -31,6 +32,7 @@ interface DataTableProps<TData, TValue> {
   data: TData[];
   isLoading: boolean;
   filterColumn?: string;
+  globalFilterFn?: FilterFn<TData>;
   children?: (table: TanstackTable<TData>) => React.ReactNode;
 }
 
@@ -39,10 +41,12 @@ export function DataTable<TData, TValue>({
   data,
   isLoading,
   filterColumn,
+  globalFilterFn,
   children
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
+  const [globalFilter, setGlobalFilter] = useState('');
 
   const table = useReactTable({
     data,
@@ -50,9 +54,12 @@ export function DataTable<TData, TValue>({
     state: {
       sorting,
       columnFilters,
+      globalFilter,
     },
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
+    onGlobalFilterChange: setGlobalFilter,
+    globalFilterFn: globalFilterFn,
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
     getSortedRowModel: getSortedRowModel(),

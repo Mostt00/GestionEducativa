@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
-import type { ColumnDef, Table as TanstackTable } from '@tanstack/react-table';
+import type { ColumnDef, Table as TanstackTable, FilterFn } from '@tanstack/react-table';
 import { listenToCollection, deleteDocument, createDocument, updateDocument } from '@/lib/institutional-actions';
 import type { BaseSubject, Program, Sede, Institution, AcademicPeriod } from '@/lib/types';
 import { useFirestore } from '@/firebase';
@@ -25,7 +25,6 @@ const universitySemesters = Array.from({ length: 10 }, (_, i) => String(i + 1));
 
 function SubjectsTableToolbar({ table, programs, sedes, periods, institutionType }: { table: TanstackTable<BaseSubject>, programs: Program[], sedes: Sede[], periods: AcademicPeriod[], institutionType: Institution['tipo'] }) {
     const selectedSedeId = table.getColumn('sedeId')?.getFilterValue() as string | undefined;
-    const selectedSedeName = selectedSedeId ? sedes.find(s => s.id === selectedSedeId)?.nombre : 'Todas';
     
     const selectedProgramaId = table.getColumn('programaId')?.getFilterValue() as string | undefined;
     const selectedProgramaName = selectedProgramaId ? programs.find(p => p.id === selectedProgramaId)?.nombre : 'Todos';
@@ -50,16 +49,16 @@ function SubjectsTableToolbar({ table, programs, sedes, periods, institutionType
     return (
         <div className="flex flex-wrap items-center justify-between gap-4">
             <Input
-              placeholder="Filtrar por nombre de materia..."
-              value={(table.getColumn('nombre')?.getFilterValue() as string) ?? ""}
-              onChange={(event) => table.getColumn('nombre')?.setFilterValue(event.target.value)}
+              placeholder="Buscar por materia, programa, semestre..."
+              value={(table.getState().globalFilter as string) ?? ""}
+              onChange={(event) => table.setGlobalFilter(event.target.value)}
               className="max-w-sm"
             />
             <div className="flex flex-wrap items-center gap-2">
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                         <Button variant="outline">
-                           Sede: {selectedSedeName}
+                           Sede: {selectedSedeId ? sedes.find(s => s.id === selectedSedeId)?.nombre : 'Todas'}
                            <ChevronsUpDown className="ml-2 h-4 w-4" />
                         </Button>
                     </DropdownMenuTrigger>
@@ -253,6 +252,15 @@ export function BaseSubjectsManager({ institutionId, institutionType }: Props) {
   const programMap = useMemo(() => new Map(programs.map(p => [p.id, p.nombre])), [programs]);
   const periodMap = useMemo(() => new Map(periods.map(p => [p.id, p.nombre])), [periods]);
 
+  const globalFilterFn: FilterFn<BaseSubject> = (row, columnId, filterValue) => {
+    const subjectName = row.original.nombre;
+    const programName = programMap.get(row.original.programaId) || '';
+    const semester = row.original.semestre || '';
+
+    const searchableContent = `${subjectName} ${programName} ${semester}`.toLowerCase();
+    return searchableContent.includes(String(filterValue).toLowerCase());
+  };
+
   const columns: ColumnDef<BaseSubject>[] = useMemo(() => [
     { accessorKey: 'codigo', header: 'Código' },
     {
@@ -339,7 +347,7 @@ export function BaseSubjectsManager({ institutionId, institutionType }: Props) {
                 </div>
             </CardHeader>
             <CardContent>
-                <DataTable columns={columns} data={items} isLoading={isLoading}>
+                <DataTable columns={columns} data={items} isLoading={isLoading} globalFilterFn={globalFilterFn}>
                     {(table) => <SubjectsTableToolbar table={table} programs={programs} sedes={sedes} periods={periods} institutionType={institutionType} />}
                 </DataTable>
             </CardContent>
