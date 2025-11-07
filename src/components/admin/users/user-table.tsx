@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -45,6 +46,8 @@ interface DataTableProps<TData, TValue> {
   sedes: Sede[];
   programs: Program[];
   onSelectedRowsChange: (rows: TData[]) => void;
+  rowSelection: RowSelectionState;
+  setRowSelection: (selection: RowSelectionState) => void;
 }
 
 const roleTranslations: Record<User['role'], string> = {
@@ -64,14 +67,15 @@ export function UserTable<TData extends User, TValue>({
   institutions,
   sedes,
   programs,
-  onSelectedRowsChange
+  onSelectedRowsChange,
+  rowSelection,
+  setRowSelection
 }: Omit<DataTableProps<TData, TValue>, 'columns'> & { 
   onEdit: (user: TData) => void, 
   onDelete: (user: TData) => void 
 }) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
-  const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
 
   const institutionMap = useMemo(() => new Map(institutions.map(i => [i.id, i.nombre])), [institutions]);
   const sedeMap = useMemo(() => new Map(sedes.map(s => [s.id, s.nombre])), [sedes]);
@@ -296,6 +300,10 @@ export function UserTable<TData extends User, TValue>({
         </Table>
       </div>
       <div className="flex items-center justify-end space-x-2 py-4">
+        <div className="flex-1 text-sm text-muted-foreground">
+            {table.getFilteredSelectedRowModel().rows.length} de{" "}
+            {table.getFilteredRowModel().rows.length} fila(s) seleccionada(s).
+        </div>
         <Button
           variant="outline"
           size="sm"

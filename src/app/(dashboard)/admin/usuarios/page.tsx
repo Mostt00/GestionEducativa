@@ -7,6 +7,7 @@ import { PlusCircle } from 'lucide-react';
 import { useFirestore } from '@/firebase';
 import { collection, onSnapshot, query, getDocs } from 'firebase/firestore';
 import { updateUsersStatus } from '@/lib/user-actions';
+import type { RowSelectionState } from '@tanstack/react-table';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -46,6 +47,7 @@ export default function AdminUsersPage() {
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [userToDelete, setUserToDelete] = useState<User | null>(null);
   const [selectedRows, setSelectedRows] = useState<User[]>([]);
+  const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
   
   const firestore = useFirestore();
   const { toast } = useToast();
@@ -169,6 +171,7 @@ export default function AdminUsersPage() {
             title: status === 'active' ? 'Usuarios Activados' : 'Usuarios Inactivados',
             description: `${uidsToUpdate.length} usuario(s) han sido marcados como ${status === 'active' ? 'activos' : 'inactivos'}.`
         });
+        setRowSelection({}); // Deselect rows on success
     } catch (error: any) {
         toast({
             variant: 'destructive',
@@ -257,6 +260,8 @@ export default function AdminUsersPage() {
               sedes={sedes}
               programs={programs}
               onSelectedRowsChange={setSelectedRows}
+              rowSelection={rowSelection}
+              setRowSelection={setRowSelection}
             />
           </CardContent>
         </Card>
