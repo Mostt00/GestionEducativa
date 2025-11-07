@@ -6,6 +6,7 @@ import * as z from 'zod';
 import { useState, useMemo } from 'react';
 import { ArrowLeft, Loader2, Save } from 'lucide-react';
 import type { BaseSubject, Sede, Program, Institution } from '@/lib/types';
+import { departmentOptions } from '@/lib/departments';
 
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -92,11 +93,22 @@ export function BaseSubjectForm({ subject, onClose, onSuccess, sedes, programs, 
                 </div>
 
                 <FormField control={form.control} name="area" render={({ field }) => (
-                <FormItem>
-                    <FormLabel>Área de Conocimiento</FormLabel>
-                    <FormControl><Input placeholder="Ej. Matemáticas" {...field} /></FormControl>
-                    <FormMessage />
-                </FormItem>
+                  <FormItem>
+                      <FormLabel>Área de Conocimiento</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                              <SelectTrigger>
+                                  <SelectValue placeholder="Selecciona un área"/>
+                              </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                              {departmentOptions.map(option => (
+                                  <SelectItem key={option} value={option}>{option}</SelectItem>
+                              ))}
+                          </SelectContent>
+                      </Select>
+                      <FormMessage />
+                  </FormItem>
                 )} />
                 
                 <FormField control={form.control} name="sedeId" render={({ field }) => (
