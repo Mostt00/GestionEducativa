@@ -84,6 +84,9 @@ export function UserTable<TData extends User, TValue>({
     },
   });
 
+  const selectedRoles = table.getColumn("role")?.getFilterValue() as string[] | undefined ?? [];
+  const showStudentFilters = selectedRoles.includes('student');
+
   const selectedInstitutionId = table.getColumn('institutionId')?.getFilterValue() as string | undefined;
   const selectedInstitutionName = selectedInstitutionId ? institutions.find(i => i.id === selectedInstitutionId)?.nombre : 'Todas';
 
@@ -127,98 +130,102 @@ export function UserTable<TData extends User, TValue>({
 
   return (
     <div>
-        <div className="flex flex-wrap items-center py-4 gap-4">
-            <Input
-            placeholder="Filtrar por nombre..."
-            value={(table.getColumn("name")?.getFilterValue() as string) ?? ""}
-            onChange={(event) =>
-                table.getColumn("name")?.setFilterValue(event.target.value)
-            }
-            className="max-w-sm"
-            />
-             <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                    <Button variant="outline">
-                    Rol: {
-                        ((table.getColumn("role")?.getFilterValue() as string[])?.length > 0)
-                        ? (table.getColumn("role")?.getFilterValue() as string[]).map(r => roleTranslations[r as User['role']]).join(', ')
-                        : 'Todos'
-                    }
-                    <ChevronsUpDown className="ml-2 h-4 w-4" />
-                    </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                    {Array.from(table.getColumn("role")!.getFacetedUniqueValues().keys())
-                    .map((role) => {
-                        const currentFilter = (table.getColumn("role")?.getFilterValue() as string[] | undefined) ?? [];
-                        return (
-                        <DropdownMenuCheckboxItem
-                            key={role}
-                            className="capitalize"
-                            checked={currentFilter.includes(role)}
-                            onCheckedChange={(value) => {
-                                const newFilter = value 
-                                    ? [...currentFilter, role]
-                                    : currentFilter.filter(r => r !== role);
-                                table.getColumn("role")?.setFilterValue(newFilter.length ? newFilter : undefined);
-                            }}
-                        >
-                            {roleTranslations[role as User['role']] || role}
-                        </DropdownMenuCheckboxItem>
-                        )
-                    })}
-                </DropdownMenuContent>
-            </DropdownMenu>
-
-            <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                    <Button variant="outline" className="ml-auto">
-                       Institución: {selectedInstitutionName}
-                       <ChevronsUpDown className="ml-2 h-4 w-4" />
-                    </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                    <DropdownMenuItem onClick={() => { table.getColumn('institutionId')?.setFilterValue(undefined); table.getColumn('sedeId')?.setFilterValue(undefined); }}>
-                        Todas las instituciones
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    {institutions.map(inst => (
-                        <DropdownMenuItem 
-                            key={inst.id}
-                            onClick={() => { table.getColumn('institutionId')?.setFilterValue(inst.id); table.getColumn('sedeId')?.setFilterValue(undefined); }}
-                        >
-                            {inst.nombre}
-                        </DropdownMenuItem>
-                    ))}
-                </DropdownMenuContent>
-            </DropdownMenu>
-
-             {selectedInstitutionId && filteredSedes.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between py-4 gap-4">
+            <div className="flex flex-wrap items-center gap-4">
+                <Input
+                placeholder="Filtrar por nombre..."
+                value={(table.getColumn("name")?.getFilterValue() as string) ?? ""}
+                onChange={(event) =>
+                    table.getColumn("name")?.setFilterValue(event.target.value)
+                }
+                className="max-w-sm"
+                />
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                         <Button variant="outline">
-                           Sede: {selectedSedeName}
-                           <ChevronsUpDown className="ml-2 h-4 w-4" />
+                        Rol: {
+                            selectedRoles.length > 0
+                            ? selectedRoles.map(r => roleTranslations[r as User['role']]).join(', ')
+                            : 'Todos'
+                        }
+                        <ChevronsUpDown className="ml-2 h-4 w-4" />
                         </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                        <DropdownMenuItem onClick={() => table.getColumn('sedeId')?.setFilterValue(undefined)}>
-                            Todas las sedes
-                        </DropdownMenuItem>
-                        <DropdownMenuSeparator />
-                        {filteredSedes.map(sede => (
-                            <DropdownMenuItem 
-                                key={sede.id}
-                                onClick={() => table.getColumn('sedeId')?.setFilterValue(sede.id)}
+                        {Array.from(table.getColumn("role")!.getFacetedUniqueValues().keys())
+                        .map((role) => {
+                            const currentFilter = (table.getColumn("role")?.getFilterValue() as string[] | undefined) ?? [];
+                            return (
+                            <DropdownMenuCheckboxItem
+                                key={role}
+                                className="capitalize"
+                                checked={currentFilter.includes(role)}
+                                onCheckedChange={(value) => {
+                                    const newFilter = value 
+                                        ? [...currentFilter, role]
+                                        : currentFilter.filter(r => r !== role);
+                                    table.getColumn("role")?.setFilterValue(newFilter.length ? newFilter : undefined);
+                                }}
                             >
-                                {sede.nombre}
-                            </DropdownMenuItem>
-                        ))}
+                                {roleTranslations[role as User['role']] || role}
+                            </DropdownMenuCheckboxItem>
+                            )
+                        })}
                     </DropdownMenuContent>
                 </DropdownMenu>
-            )}
-           
+            </div>
 
+            {showStudentFilters && (
+                <div className="flex flex-wrap items-center gap-4">
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button variant="outline">
+                            Institución: {selectedInstitutionName}
+                            <ChevronsUpDown className="ml-2 h-4 w-4" />
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                            <DropdownMenuItem onClick={() => { table.getColumn('institutionId')?.setFilterValue(undefined); table.getColumn('sedeId')?.setFilterValue(undefined); }}>
+                                Todas las instituciones
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            {institutions.map(inst => (
+                                <DropdownMenuItem 
+                                    key={inst.id}
+                                    onClick={() => { table.getColumn('institutionId')?.setFilterValue(inst.id); table.getColumn('sedeId')?.setFilterValue(undefined); }}
+                                >
+                                    {inst.nombre}
+                                </DropdownMenuItem>
+                            ))}
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+
+                    {selectedInstitutionId && filteredSedes.length > 0 && (
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button variant="outline">
+                                Sede: {selectedSedeName}
+                                <ChevronsUpDown className="ml-2 h-4 w-4" />
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                                <DropdownMenuItem onClick={() => table.getColumn('sedeId')?.setFilterValue(undefined)}>
+                                    Todas las sedes
+                                </DropdownMenuItem>
+                                <DropdownMenuSeparator />
+                                {filteredSedes.map(sede => (
+                                    <DropdownMenuItem 
+                                        key={sede.id}
+                                        onClick={() => table.getColumn('sedeId')?.setFilterValue(sede.id)}
+                                    >
+                                        {sede.nombre}
+                                    </DropdownMenuItem>
+                                ))}
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    )}
+                </div>
+            )}
       </div>
       <div className="rounded-md border">
         <Table>
