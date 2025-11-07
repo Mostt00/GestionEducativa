@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import type { User, Institution, Sede, Program } from '@/lib/types';
 import { PlusCircle } from 'lucide-react';
 import { useFirestore } from '@/firebase';
@@ -159,24 +159,39 @@ export default function AdminUsersPage() {
       setUserToDelete(null);
   };
 
-  const handleInactivateUsers = async () => {
-    const uidsToInactivate = selectedRows.map(row => row.uid);
-    if (uidsToInactivate.length === 0) return;
+  const handleUpdateStatus = async (status: 'active' | 'inactive') => {
+    const uidsToUpdate = selectedRows.map(row => row.uid);
+    if (uidsToUpdate.length === 0) return;
 
     try {
-        await updateUsersStatus(uidsToInactivate, 'inactive');
+        await updateUsersStatus(uidsToUpdate, status);
         toast({
-            title: 'Usuarios Inactivados',
-            description: `${uidsToInactivate.length} usuario(s) han sido marcados como inactivos.`
+            title: status === 'active' ? 'Usuarios Activados' : 'Usuarios Inactivados',
+            description: `${uidsToUpdate.length} usuario(s) han sido marcados como ${status === 'active' ? 'activos' : 'inactivos'}.`
         });
     } catch (error: any) {
         toast({
             variant: 'destructive',
-            title: 'Error al inactivar',
+            title: `Error al ${status === 'active' ? 'activar' : 'inactivar'}`,
             description: 'No se pudo actualizar el estado de los usuarios.'
         });
     }
   }
+  
+  const selectionState = useMemo(() => {
+    if (selectedRows.length === 0) {
+      return 'none';
+    }
+    const allInactive = selectedRows.every(row => row.status === 'inactive');
+    if (allInactive) {
+      return 'all_inactive';
+    }
+    const allActive = selectedRows.every(row => row.status !== 'inactive');
+    if (allActive) {
+      return 'all_active';
+    }
+    return 'mixed';
+  }, [selectedRows]);
 
   if (isFormOpen) {
     return (
@@ -209,9 +224,14 @@ export default function AdminUsersPage() {
             </p>
           </div>
           <div className="flex gap-2">
-              {selectedRows.length > 0 && (
-                <Button variant="destructive" onClick={handleInactivateUsers}>
+              {selectionState === 'all_active' && (
+                <Button variant="destructive" onClick={() => handleUpdateStatus('inactive')}>
                     Inactivar ({selectedRows.length})
+                </Button>
+              )}
+              {selectionState === 'all_inactive' && (
+                 <Button onClick={() => handleUpdateStatus('active')} className="bg-green-600 hover:bg-green-700 text-white">
+                    Activar ({selectedRows.length})
                 </Button>
               )}
               <Button onClick={handleAddNewUser}>
@@ -244,5 +264,3 @@ export default function AdminUsersPage() {
     </>
   );
 }
-
-    
