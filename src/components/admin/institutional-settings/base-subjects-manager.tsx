@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import type { ColumnDef, Table as TanstackTable } from '@tanstack/react-table';
 import { listenToCollection, deleteDocument, createDocument, updateDocument } from '@/lib/institutional-actions';
-import type { BaseSubject, Program, Sede, Institution } from '@/lib/types';
+import type { BaseSubject, Program, Sede, Institution, AcademicPeriod } from '@/lib/types';
 import { useFirestore } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
 import { PlusCircle, MoreHorizontal, ArrowUpDown, ChevronsUpDown } from 'lucide-react';
@@ -23,12 +23,15 @@ interface Props {
 
 const universitySemesters = Array.from({ length: 10 }, (_, i) => String(i + 1));
 
-function SubjectsTableToolbar({ table, programs, sedes, institutionType }: { table: TanstackTable<BaseSubject>, programs: Program[], sedes: Sede[], institutionType: Institution['tipo'] }) {
+function SubjectsTableToolbar({ table, programs, sedes, periods, institutionType }: { table: TanstackTable<BaseSubject>, programs: Program[], sedes: Sede[], periods: AcademicPeriod[], institutionType: Institution['tipo'] }) {
     const selectedSedeId = table.getColumn('sedeId')?.getFilterValue() as string | undefined;
     const selectedSedeName = selectedSedeId ? sedes.find(s => s.id === selectedSedeId)?.nombre : 'Todas';
     
     const selectedProgramaId = table.getColumn('programaId')?.getFilterValue() as string | undefined;
     const selectedProgramaName = selectedProgramaId ? programs.find(p => p.id === selectedProgramaId)?.nombre : 'Todos';
+
+    const selectedPeriodoId = table.getColumn('periodoId')?.getFilterValue() as string | undefined;
+    const selectedPeriodoName = selectedPeriodoId ? periods.find(p => p.id === selectedPeriodoId)?.nombre : 'Todos';
 
     const selectedSemestre = table.getColumn('semestre')?.getFilterValue() as string | undefined;
     const selectedSemestreName = selectedSemestre || 'Todos';
@@ -51,7 +54,7 @@ function SubjectsTableToolbar({ table, programs, sedes, institutionType }: { tab
               onChange={(event) => table.getColumn('nombre')?.setFilterValue(event.target.value)}
               className="max-w-sm"
             />
-            <div className="flex flex-wrap items-center gap-4">
+            <div className="flex flex-wrap items-center gap-2">
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                         <Button variant="outline">
@@ -98,6 +101,29 @@ function SubjectsTableToolbar({ table, programs, sedes, institutionType }: { tab
                     </DropdownMenuContent>
                 </DropdownMenu>
 
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <Button variant="outline">
+                           Periodo: {selectedPeriodoName}
+                           <ChevronsUpDown className="ml-2 h-4 w-4" />
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                        <DropdownMenuItem onClick={() => table.getColumn('periodoId')?.setFilterValue(undefined)}>
+                            Todos los periodos
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        {periods.map(periodo => (
+                            <DropdownMenuItem 
+                                key={periodo.id}
+                                onClick={() => table.getColumn('periodoId')?.setFilterValue(periodo.id)}
+                            >
+                                {periodo.nombre}
+                            </DropdownMenuItem>
+                        ))}
+                    </DropdownMenuContent>
+                </DropdownMenu>
+
                 {institutionType === 'universidad' && (
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
@@ -131,6 +157,7 @@ export function BaseSubjectsManager({ institutionId, institutionType }: Props) {
   const [items, setItems] = useState<BaseSubject[]>([]);
   const [programs, setPrograms] = useState<Program[]>([]);
   const [sedes, setSedes] = useState<Sede[]>([]);
+  const [periods, setPeriods] = useState<AcademicPeriod[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState<BaseSubject | null>(null);
@@ -142,6 +169,7 @@ export function BaseSubjectsManager({ institutionId, institutionType }: Props) {
   const collectionPath = `institutions/${institutionId}/materias_base`;
   const programCollectionPath = `institutions/${institutionId}/programas`;
   const campusCollectionPath = `institutions/${institutionId}/sedes`;
+  const periodsCollectionPath = `institutions/${institutionId}/periodos_academicos`;
 
   useEffect(() => {
     if (!firestore) return;
@@ -149,6 +177,7 @@ export function BaseSubjectsManager({ institutionId, institutionType }: Props) {
     const unsubSubjects = listenToCollection<BaseSubject>(firestore, collectionPath, setItems, (error) => toast({ variant: 'destructive', title: 'Error', description: error.message }));
     const unsubPrograms = listenToCollection<Program>(firestore, programCollectionPath, setPrograms, (error) => toast({ variant: 'destructive', title: 'Error cargando programas', description: error.message }));
     const unsubSedes = listenToCollection<Sede>(firestore, campusCollectionPath, setSedes, (error) => toast({ variant: 'destructive', title: 'Error cargando sedes', description: error.message }));
+    const unsubPeriods = listenToCollection<AcademicPeriod>(firestore, periodsCollectionPath, setPeriods, (error) => toast({ variant: 'destructive', title: 'Error cargando periodos', description: error.message }));
     
     setIsLoading(false);
 
@@ -156,8 +185,9 @@ export function BaseSubjectsManager({ institutionId, institutionType }: Props) {
         unsubSubjects();
         unsubPrograms();
         unsubSedes();
+        unsubPeriods();
     };
-  }, [firestore, toast, collectionPath, programCollectionPath, campusCollectionPath]);
+  }, [firestore, toast, collectionPath, programCollectionPath, campusCollectionPath, periodsCollectionPath]);
 
   const handleEdit = (item: BaseSubject) => {
     setSelectedItem(item);
@@ -216,6 +246,7 @@ export function BaseSubjectsManager({ institutionId, institutionType }: Props) {
 
   const sedeMap = useMemo(() => new Map(sedes.map(s => [s.id, s.nombre])), [sedes]);
   const programMap = useMemo(() => new Map(programs.map(p => [p.id, p.nombre])), [programs]);
+  const periodMap = useMemo(() => new Map(periods.map(p => [p.id, p.nombre])), [periods]);
 
   const columns: ColumnDef<BaseSubject>[] = useMemo(() => [
     { accessorKey: 'codigo', header: 'Código' },
@@ -237,6 +268,12 @@ export function BaseSubjectsManager({ institutionId, institutionType }: Props) {
       accessorKey: 'programaId', 
       header: 'Programa',
       cell: ({ row }) => programMap.get(row.original.programaId) || 'N/A',
+      filterFn: (row, id, value) => !value || value === row.getValue(id),
+    },
+    { 
+      accessorKey: 'periodoId', 
+      header: 'Periodo',
+      cell: ({ row }) => periodMap.get(row.original.periodoId) || 'N/A',
       filterFn: (row, id, value) => !value || value === row.getValue(id),
     },
     ...(institutionType === 'universidad' ? [{
@@ -267,7 +304,7 @@ export function BaseSubjectsManager({ institutionId, institutionType }: Props) {
         );
       },
     },
-  ], [sedeMap, programMap, institutionType]);
+  ], [sedeMap, programMap, periodMap, institutionType]);
 
   if (isFormOpen) {
     return <BaseSubjectForm 
@@ -276,6 +313,7 @@ export function BaseSubjectsManager({ institutionId, institutionType }: Props) {
         onClose={handleFormClose}
         sedes={sedes}
         programs={programs}
+        periods={periods}
         institutionType={institutionType}
     />;
   }
@@ -297,7 +335,7 @@ export function BaseSubjectsManager({ institutionId, institutionType }: Props) {
             </CardHeader>
             <CardContent>
                 <DataTable columns={columns} data={items} isLoading={isLoading}>
-                    {(table) => <SubjectsTableToolbar table={table} programs={programs} sedes={sedes} institutionType={institutionType} />}
+                    {(table) => <SubjectsTableToolbar table={table} programs={programs} sedes={sedes} periods={periods} institutionType={institutionType} />}
                 </DataTable>
             </CardContent>
         </Card>

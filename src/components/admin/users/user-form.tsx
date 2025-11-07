@@ -6,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useState, useEffect, useMemo } from 'react';
 import { ArrowLeft, Loader2, Save, Upload } from 'lucide-react';
-import type { User, Institution, Sede, Program, UserData } from '@/lib/types';
+import type { User, Institution, Sede, Program, UserData, AcademicPeriod } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { createUser, updateUser } from '@/lib/user-actions';
 import { useFirestore } from '@/firebase';
@@ -50,6 +50,7 @@ const formSchema = (isEditing: boolean) => z.object({
   institutionId: z.string().optional(),
   sedeId: z.string().optional(),
   programaId: z.string().optional(),
+  periodoId: z.string().optional(),
 }).refine(data => {
     if (!isEditing && (!data.password || data.password.length < 6)) {
         return false;
@@ -97,6 +98,7 @@ export function UserForm({ user, onClose, onSuccess }: UserFormProps) {
   const [institutions, setInstitutions] = useState<Institution[]>([]);
   const [sedes, setSedes] = useState<Sede[]>([]);
   const [programs, setPrograms] = useState<Program[]>([]);
+  const [periods, setPeriods] = useState<AcademicPeriod[]>([]);
 
   const isEditing = !!user;
 
@@ -116,6 +118,7 @@ export function UserForm({ user, onClose, onSuccess }: UserFormProps) {
       institutionId: user?.institutionId || undefined,
       sedeId: user?.sedeId || undefined,
       programaId: user?.programaId || undefined,
+      periodoId: user?.periodoId || undefined,
     },
   });
 
@@ -138,19 +141,24 @@ export function UserForm({ user, onClose, onSuccess }: UserFormProps) {
     fetchInitialData();
   }, [firestore]);
 
-  // Fetch sedes when institution changes
+  // Fetch related data when institution changes
   useEffect(() => {
     if (!firestore || !selectedInstitutionId) {
         setSedes([]);
         setPrograms([]);
+        setPeriods([]);
         return;
     };
-    const fetchSedes = async () => {
+    const fetchRelatedData = async () => {
         const sedesQuery = query(collection(firestore, `institutions/${selectedInstitutionId}/sedes`));
         const sedesSnap = await getDocs(sedesQuery);
         setSedes(sedesSnap.docs.map(d => ({ id: d.id, ...d.data() } as Sede)));
+
+        const periodsQuery = query(collection(firestore, `institutions/${selectedInstitutionId}/periodos_academicos`));
+        const periodsSnap = await getDocs(periodsQuery);
+        setPeriods(periodsSnap.docs.map(d => ({ id: d.id, ...d.data() } as AcademicPeriod)));
     };
-    fetchSedes();
+    fetchRelatedData();
   }, [firestore, selectedInstitutionId]);
 
   // Fetch programs when sede changes
@@ -185,6 +193,7 @@ export function UserForm({ user, onClose, onSuccess }: UserFormProps) {
           finalData.institutionId = undefined;
           finalData.sedeId = undefined;
           finalData.programaId = undefined;
+          finalData.periodoId = undefined;
           finalData.grade = undefined;
           finalData.semestre = undefined;
           finalData.department = undefined;
@@ -192,10 +201,12 @@ export function UserForm({ user, onClose, onSuccess }: UserFormProps) {
           finalData.institutionId = undefined;
           finalData.sedeId = undefined;
           finalData.programaId = undefined;
+          finalData.periodoId = undefined;
           finalData.grade = undefined;
           finalData.semestre = undefined;
       } else if (data.role === 'coordinator') {
           finalData.programaId = undefined;
+          finalData.periodoId = undefined;
           finalData.grade = undefined;
           finalData.semestre = undefined;
       } else if (data.role === 'student') {
@@ -311,7 +322,7 @@ export function UserForm({ user, onClose, onSuccess }: UserFormProps) {
                     <FormField control={form.control} name="institutionId" render={({ field }) => (
                       <FormItem>
                           <FormLabel>Institución</FormLabel>
-                          <Select onValueChange={(value) => { field.onChange(value); form.setValue('sedeId', undefined); form.setValue('programaId', undefined); }} value={field.value}>
+                          <Select onValueChange={(value) => { field.onChange(value); form.setValue('sedeId', undefined); form.setValue('programaId', undefined); form.setValue('periodoId', undefined); }} value={field.value}>
                           <FormControl><SelectTrigger><SelectValue placeholder="Selecciona una institución" /></SelectTrigger></FormControl>
                           <SelectContent>
                               {institutions.map(inst => <SelectItem key={inst.id} value={inst.id}>{inst.nombre}</SelectItem>)}
@@ -349,6 +360,19 @@ export function UserForm({ user, onClose, onSuccess }: UserFormProps) {
                           </Select>
                           <FormMessage />
                       </FormItem>
+                    )} />
+
+                    <FormField control={form.control} name="periodoId" render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Período Académico</FormLabel>
+                            <Select onValueChange={field.onChange} value={field.value} disabled={!selectedInstitutionId || periods.length === 0}>
+                            <FormControl><SelectTrigger><SelectValue placeholder={!selectedInstitutionId ? "Selecciona una institución" : "Selecciona un período"} /></SelectTrigger></FormControl>
+                            <SelectContent>
+                                {periods.map(period => <SelectItem key={period.id} value={period.id}>{period.nombre}</SelectItem>)}
+                            </SelectContent>
+                            </Select>
+                            <FormMessage />
+                        </FormItem>
                     )} />
 
                     {selectedInstitution?.tipo === 'universidad' && (

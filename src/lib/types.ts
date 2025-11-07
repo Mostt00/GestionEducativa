@@ -18,6 +18,7 @@ export type User = {
   institutionId?: string;
   sedeId?: string;
   programaId?: string;
+  periodoId?: string;
 };
 
 export type CalendarEvent = {
@@ -105,9 +106,10 @@ export type BaseSubject = {
     institutionId: string;
     nombre: string;
     codigo: string;
-    area?: string;
     tipo: 'colegio' | 'universidad';
     sedeId: string;
     programaId: string;
+    periodoId: string;
     semestre?: string;
+    area?: string;
 }

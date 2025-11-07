@@ -18,7 +18,8 @@
         "birthDate": { "type": "string", "format": "date", "description": "The user's date of birth." },
         "institutionId": { "type": "string", "description": "The ID of the institution the user belongs to (student or coordinator)." },
         "sedeId": { "type": "string", "description": "The ID of the campus the user belongs to (student or coordinator)." },
-        "programaId": { "type": "string", "description": "The ID of the program the student is enrolled in." }
+        "programaId": { "type": "string", "description": "The ID of the program the student is enrolled in." },
+        "periodoId": { "type": "string", "description": "The ID of the academic period the student is currently in." }
       },
       "required": ["uid", "email", "role", "name"]
     },
@@ -89,13 +90,13 @@
         "institutionId": { "type": "string" },
         "nombre": { "type": "string" },
         "codigo": { "type": "string", "description": "Auto-generated subject code." },
-        "area": { "type": "string", "description": "The knowledge area (e.g., 'Ciencias')." },
         "tipo": { "type": "string", "enum": ["colegio", "universidad"] },
         "sedeId": { "type": "string" },
         "programaId": { "type": "string" },
+        "periodoId": { "type": "string", "description": "The academic period this subject belongs to." },
         "semestre": { "type": "string", "description": "The semester for the subject (for universities)." }
       },
-      "required": ["institutionId", "nombre", "codigo", "area", "tipo", "sedeId", "programaId"]
+      "required": ["institutionId", "nombre", "codigo", "tipo", "sedeId", "programaId", "periodoId"]
     }
   },
   "auth": {

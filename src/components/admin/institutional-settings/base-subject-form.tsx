@@ -5,7 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useState, useMemo } from 'react';
 import { ArrowLeft, Loader2, Save } from 'lucide-react';
-import type { BaseSubject, Sede, Program, Institution } from '@/lib/types';
+import type { BaseSubject, Sede, Program, Institution, AcademicPeriod } from '@/lib/types';
 
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -18,6 +18,7 @@ const formSchema = z.object({
   nombre: z.string().min(3, 'El nombre debe tener al menos 3 caracteres.'),
   sedeId: z.string({ required_error: 'Debe seleccionar una sede.' }),
   programaId: z.string({ required_error: 'Debe seleccionar un programa.' }),
+  periodoId: z.string({ required_error: 'Debe seleccionar un período académico.' }),
   semestre: z.string().optional(),
 });
 
@@ -29,12 +30,13 @@ interface Props {
   onSuccess: (data: FormValues) => void;
   sedes: Sede[];
   programs: Program[];
+  periods: AcademicPeriod[];
   institutionType: Institution['tipo'];
 }
 
 const universitySemesters = Array.from({ length: 10 }, (_, i) => String(i + 1));
 
-export function BaseSubjectForm({ subject, onClose, onSuccess, sedes, programs, institutionType }: Props) {
+export function BaseSubjectForm({ subject, onClose, onSuccess, sedes, programs, periods, institutionType }: Props) {
   const [isLoading, setIsLoading] = useState(false);
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -42,6 +44,7 @@ export function BaseSubjectForm({ subject, onClose, onSuccess, sedes, programs, 
       nombre: subject?.nombre || '',
       sedeId: subject?.sedeId || undefined,
       programaId: subject?.programaId || undefined,
+      periodoId: subject?.periodoId || undefined,
       semestre: subject?.semestre || undefined,
     },
   });
@@ -119,6 +122,21 @@ export function BaseSubjectForm({ subject, onClose, onSuccess, sedes, programs, 
                     </FormItem>
                 )} />
                 
+                <FormField control={form.control} name="periodoId" render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>Período Académico</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl><SelectTrigger><SelectValue placeholder="Selecciona un período" /></SelectTrigger></FormControl>
+                        <SelectContent>
+                            {periods.map(period => (
+                                <SelectItem key={period.id} value={period.id}>{period.nombre}</SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                    <FormMessage />
+                    </FormItem>
+                )} />
+
                 {institutionType === 'universidad' && (
                   <FormField control={form.control} name="semestre" render={({ field }) => (
                       <FormItem>

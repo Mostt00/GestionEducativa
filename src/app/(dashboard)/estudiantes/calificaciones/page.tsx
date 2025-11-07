@@ -44,11 +44,12 @@ export default function GradesPage() {
         
         if (userDoc.exists()) {
           const userData = userDoc.data() as User;
-          if (userData.role === 'student' && userData.programaId && userData.institutionId && userData.semestre) {
+          // Updated query: filter by programaId and periodoId
+          if (userData.role === 'student' && userData.programaId && userData.institutionId && userData.periodoId) {
             const subjectsQuery = query(
               collection(firestore, `institutions/${userData.institutionId}/materias_base`),
               where('programaId', '==', userData.programaId),
-              where('semestre', '==', userData.semestre)
+              where('periodoId', '==', userData.periodoId)
             );
             const subjectsSnapshot = await getDocs(subjectsQuery);
             const subjectsData = subjectsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as BaseSubject));
@@ -114,7 +115,7 @@ export default function GradesPage() {
               ) : (
                 <TableRow>
                   <TableCell colSpan={4} className="text-center h-24">
-                    No hay materias asignadas a tu programa y semestre actuales.
+                    No hay materias asignadas a tu programa y período académico actuales.
                   </TableCell>
                 </TableRow>
               )}
