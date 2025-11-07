@@ -13,7 +13,7 @@ function InnerDashboardLayout({ user, children }: DashboardLayoutProps) {
     return (
         <div className="grid min-h-screen w-full md:grid-cols-[auto_1fr]">
             <DashboardSidebar user={user} />
-            <div className="flex flex-col">
+            <div className="flex flex-col overflow-hidden">
                 <DashboardHeader user={user} />
                 <main className="flex-1 overflow-y-auto bg-zinc-100/40 p-4 sm:p-6 lg:p-8 dark:bg-zinc-950/40">
                     {children}
