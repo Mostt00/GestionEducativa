@@ -2,6 +2,7 @@
 
 import { ColumnDef } from '@tanstack/react-table';
 import { MoreHorizontal, ArrowUpDown } from 'lucide-react';
+import { useMemo } from 'react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -13,7 +14,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import type { User } from '@/lib/types';
+import type { User, Institution, Sede, Program } from '@/lib/types';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 const getRoleBadgeVariant = (role: User['role']) => {
@@ -40,9 +41,17 @@ const roleTranslations: Record<User['role'], string> = {
 interface ColumnsProps {
     onEdit: (user: User) => void;
     onDelete: (user: User) => void;
+    institutions: Institution[];
+    sedes: Sede[];
+    programs: Program[];
 }
 
-export const columns = ({ onEdit, onDelete }: ColumnsProps): ColumnDef<User>[] => {
+export const columns = ({ onEdit, onDelete, institutions, sedes, programs }: ColumnsProps): ColumnDef<User>[] => {
+    
+    const institutionMap = useMemo(() => new Map(institutions.map(i => [i.id, i.nombre])), [institutions]);
+    const sedeMap = useMemo(() => new Map(sedes.map(s => [s.id, s.nombre])), [sedes]);
+    const programMap = useMemo(() => new Map(programs.map(p => [p.id, p.nombre])), [programs]);
+
     return [
         {
         accessorKey: 'name',
@@ -93,6 +102,7 @@ export const columns = ({ onEdit, onDelete }: ColumnsProps): ColumnDef<User>[] =
         {
             accessorKey: 'institutionId',
             header: 'Institución',
+            cell: ({ row }) => institutionMap.get(row.original.institutionId || '') || 'N/A',
             filterFn: (row, id, value) => {
                 return !value || value === row.getValue(id);
             },
@@ -100,19 +110,20 @@ export const columns = ({ onEdit, onDelete }: ColumnsProps): ColumnDef<User>[] =
         {
             accessorKey: 'sedeId',
             header: 'Sede',
+            cell: ({ row }) => sedeMap.get(row.original.sedeId || '') || 'N/A',
             filterFn: (row, id, value) => {
                 return !value || value === row.getValue(id);
             },
         },
         {
-            accessorKey: 'grade',
+            id: 'infoAdicional',
             header: 'Info Adicional',
             cell: ({ row }) => {
                 const user = row.original;
                 if (user.role === 'student') {
                     return (
                         <div className="text-xs text-muted-foreground">
-                            <div>Programa: {user.programaId || 'N/A'}</div>
+                            <div>Programa: {programMap.get(user.programaId || '') || 'N/A'}</div>
                             <div>
                                 {user.semestre ? `Sem: ${user.semestre}` : user.grade ? `Grado: ${user.grade}`: ''}
                             </div>

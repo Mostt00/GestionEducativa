@@ -35,7 +35,7 @@ import {
     DropdownMenuTrigger,
   } from "@/components/ui/dropdown-menu"
 import { Skeleton } from '@/components/ui/skeleton';
-import type { User, Institution, Sede } from '@/lib/types';
+import type { User, Institution, Sede, Program } from '@/lib/types';
 import { columns as createColumns } from './columns';
 import { ChevronsUpDown } from 'lucide-react';
 
@@ -45,6 +45,7 @@ interface DataTableProps<TData, TValue> {
   isLoading: boolean;
   institutions: Institution[];
   sedes: Sede[];
+  programs: Program[];
 }
 
 const roleTranslations: Record<User['role'], string> = {
@@ -61,11 +62,21 @@ export function UserTable<TData extends User, TValue>({
   onDelete,
   institutions,
   sedes,
-}: Omit<DataTableProps<TData, TValue>, 'columns'> & { onEdit: (user: TData) => void, onDelete: (user: TData) => void }) {
+  programs
+}: Omit<DataTableProps<TData, TValue>, 'columns'> & { 
+  onEdit: (user: TData) => void, 
+  onDelete: (user: TData) => void 
+}) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
   
-  const columns = createColumns({ onEdit, onDelete });
+  const columns = useMemo(() => createColumns({ 
+    onEdit, 
+    onDelete, 
+    institutions, 
+    sedes, 
+    programs 
+  }), [onEdit, onDelete, institutions, sedes, programs]);
 
   const table = useReactTable({
     data,
