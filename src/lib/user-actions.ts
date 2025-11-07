@@ -1,3 +1,4 @@
+
 'use client';
 
 import { doc, setDoc, updateDoc, deleteDoc, getFirestore } from "firebase/firestore";
@@ -77,12 +78,12 @@ export const createUser = async (data: UserData) => {
             email: data.email,
             role: data.role,
             photoURL: photoURL,
-            grade: data.grade || '',
-            semestre: data.semestre || '',
-            department: data.department || '',
-            phone: data.phone || '',
-            address: data.address || '',
-            birthDate: data.birthDate || '',
+            grade: data.grade,
+            semestre: data.semestre,
+            department: data.department,
+            phone: data.phone,
+            address: data.address,
+            birthDate: data.birthDate,
             institutionId: data.institutionId,
             sedeId: data.sedeId,
             programaId: data.programaId,
@@ -117,20 +118,7 @@ export const updateUser = async (id: string, data: Partial<UserData>) => {
         photoURL = await getDownloadURL(snapshot.ref);
     }
 
-    const updateData: Partial<User> = {
-        name: data.name,
-        role: data.role,
-        grade: data.grade,
-        semestre: data.semestre,
-        department: data.role !== 'student' ? data.department : undefined,
-        phone: data.phone,
-        address: data.address,
-        birthDate: data.birthDate,
-        photoURL: photoURL,
-        institutionId: data.institutionId,
-        sedeId: data.sedeId,
-        programaId: data.programaId,
-    };
+    const updateData: Partial<User> = { ...data, photoURL };
     
     Object.keys(updateData).forEach(key => (updateData as any)[key] === undefined && delete (updateData as any)[key]);
 

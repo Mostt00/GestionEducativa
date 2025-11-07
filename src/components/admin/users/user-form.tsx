@@ -60,13 +60,21 @@ const formSchema = z.object({
     message: "La contraseña es requerida y debe tener al menos 6 caracteres para usuarios nuevos.",
     path: ["password"],
 }).refine(data => {
-    if (data.role === 'student') {
-        return !!data.institutionId && !!data.sedeId && !!data.programaId;
+    if (data.role === 'student' || data.role === 'coordinator') {
+        return !!data.institutionId && !!data.sedeId;
     }
     return true;
 }, {
-    message: "La institución, sede y programa son requeridos para estudiantes.",
-    path: ["programaId"], // Show error under the last field
+    message: "La institución y sede son requeridas para estudiantes y coordinadores.",
+    path: ["sedeId"], // Show error under the last field in the group
+}).refine(data => {
+    if (data.role === 'student') {
+        return !!data.programaId;
+    }
+    return true;
+}, {
+    message: "El programa es requerido para estudiantes.",
+    path: ["programaId"],
 });
 
 
@@ -170,18 +178,32 @@ export function UserForm({ user, onClose, onSuccess }: UserFormProps) {
     setIsLoading(true);
     try {
       const finalData: Partial<UserData> = { ...data };
-      if (data.role !== 'student') {
-        finalData.grade = undefined;
-        finalData.institutionId = undefined;
-        finalData.sedeId = undefined;
-        finalData.programaId = undefined;
-        finalData.semestre = undefined;
-      }
-      
-      if (selectedInstitution?.tipo !== 'universidad') {
-        finalData.semestre = undefined;
-      }
 
+      // Clean up data based on role
+      if (data.role === 'admin') {
+          finalData.institutionId = undefined;
+          finalData.sedeId = undefined;
+          finalData.programaId = undefined;
+          finalData.grade = undefined;
+          finalData.semestre = undefined;
+          finalData.department = undefined;
+      } else if (data.role === 'teacher') {
+          finalData.institutionId = undefined;
+          finalData.sedeId = undefined;
+          finalData.programaId = undefined;
+          finalData.grade = undefined;
+          finalData.semestre = undefined;
+      } else if (data.role === 'coordinator') {
+          finalData.programaId = undefined;
+          finalData.grade = undefined;
+          finalData.semestre = undefined;
+          finalData.department = undefined;
+      } else if (data.role === 'student') {
+          finalData.department = undefined;
+          if (selectedInstitution?.tipo !== 'universidad') {
+              finalData.semestre = undefined;
+          }
+      }
 
       if (user) {
         await updateUser(user.uid, finalData);
@@ -284,7 +306,7 @@ export function UserForm({ user, onClose, onSuccess }: UserFormProps) {
                     </FormItem>
                 )} />
 
-                {selectedRole === 'student' && (
+                {(selectedRole === 'student' || selectedRole === 'coordinator') && (
                   <>
                     <FormField control={form.control} name="institutionId" render={({ field }) => (
                       <FormItem>
@@ -311,7 +333,11 @@ export function UserForm({ user, onClose, onSuccess }: UserFormProps) {
                           <FormMessage />
                       </FormItem>
                     )} />
+                  </>
+                )}
 
+                {selectedRole === 'student' && (
+                  <>
                     <FormField control={form.control} name="programaId" render={({ field }) => (
                       <FormItem>
                           <FormLabel>Programa</FormLabel>
@@ -342,7 +368,7 @@ export function UserForm({ user, onClose, onSuccess }: UserFormProps) {
                   </>
                 )}
 
-                {(selectedRole === 'teacher' || selectedRole === 'coordinator') && (
+                {selectedRole === 'teacher' && (
                      <FormField control={form.control} name="department" render={({ field }) => (
                         <FormItem>
                             <FormLabel>Departamento/Área</FormLabel>

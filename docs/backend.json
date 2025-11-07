@@ -11,10 +11,14 @@
         "photoURL": { "type": "string", "format": "uri", "description": "The URL of the user's profile picture, hosted in Firebase Storage." },
         "role": { "type": "string", "enum": ["student", "teacher", "admin", "coordinator"], "description": "The user's role in the system." },
         "phone": { "type": "string", "description": "The user's phone number." },
-        "grade": { "type": "string", "description": "The student's current grade or semester." },
-        "department": { "type": "string", "description": "The department for a teacher or coordinator." },
+        "grade": { "type": "string", "description": "The student's current grade or year (for schools)." },
+        "semestre": { "type": "string", "description": "The student's current semester (for universities)." },
+        "department": { "type": "string", "description": "The department for a teacher." },
         "address": { "type": "string", "description": "The user's home address." },
-        "birthDate": { "type": "string", "format": "date", "description": "The user's date of birth." }
+        "birthDate": { "type": "string", "format": "date", "description": "The user's date of birth." },
+        "institutionId": { "type": "string", "description": "The ID of the institution the user belongs to (student or coordinator)." },
+        "sedeId": { "type": "string", "description": "The ID of the campus the user belongs to (student or coordinator)." },
+        "programaId": { "type": "string", "description": "The ID of the program the student is enrolled in." }
       },
       "required": ["uid", "email", "role", "name"]
     },
@@ -88,7 +92,8 @@
         "area": { "type": "string", "description": "The knowledge area (e.g., 'Ciencias')." },
         "tipo": { "type": "string", "enum": ["colegio", "universidad"] },
         "sedeId": { "type": "string" },
-        "programaId": { "type": "string" }
+        "programaId": { "type": "string" },
+        "semestre": { "type": "string", "description": "The semester for the subject (for universities)." }
       },
       "required": ["institutionId", "nombre", "codigo", "area", "tipo", "sedeId", "programaId"]
     }
