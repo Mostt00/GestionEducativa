@@ -408,7 +408,7 @@ export function UserForm({ user, onClose, onSuccess }: UserFormProps) {
                  <FormField control={form.control} name="address" render={({ field }) => (
                     <FormItem className="md:col-span-2">
                         <FormLabel>Dirección</FormLabel>
-                        <FormControl><Input placeholder="123 Main St, Anytown, USA" {...field} value={field.value || ''} /></FormControl>
+                        <FormControl><Input placeholder="Carrera 7 # 14-25, Bogotá" {...field} value={field.value || ''} /></FormControl>
                         <FormMessage />
                     </FormItem>
                 )} />
