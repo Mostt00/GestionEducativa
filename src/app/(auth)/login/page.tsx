@@ -113,7 +113,7 @@ export default function LoginPage() {
       <div className="w-full max-w-sm">
         <div className="mb-8 flex flex-col items-center">
           <Shield className="h-12 w-12 text-primary" />
-          <h1 className="mt-4 font-headline text-3xl font-bold">Campus Hub</h1>
+          <h1 className="mt-4 font-headline text-3xl font-bold">EducaPlus</h1>
           <p className="text-muted-foreground">Inicia sesión para acceder a tu panel.</p>
         </div>
         <Form {...form}>
@@ -141,5 +141,3 @@ export default function LoginPage() {
     </div>
   );
 }
-
-    

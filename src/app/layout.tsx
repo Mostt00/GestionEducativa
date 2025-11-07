@@ -5,7 +5,7 @@ import { ThemeProvider } from '@/components/theme-provider';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 
 export const metadata: Metadata = {
-  title: 'Campus Hub',
+  title: 'EducaPlus',
   description: 'Un sistema moderno de gestión educativa.',
 };
 

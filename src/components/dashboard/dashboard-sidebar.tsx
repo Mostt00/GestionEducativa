@@ -102,7 +102,7 @@ export function DashboardSidebar({ user }: DashboardSidebarProps) {
       <SidebarHeader>
         <div className="flex items-center gap-3 p-2">
           <Shield className="h-8 w-8 text-primary" />
-          {state === 'expanded' && <span className="font-headline text-xl font-semibold">Campus Hub</span>}
+          {state === 'expanded' && <span className="font-headline text-xl font-semibold">EducaPlus</span>}
         </div>
       </SidebarHeader>
       <SidebarContent>
