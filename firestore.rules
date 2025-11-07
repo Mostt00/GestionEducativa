@@ -3,7 +3,7 @@
  * @description This ruleset enforces a user-ownership model for user profiles and allows public read access to institutions and related data, while restricting write access to authenticated users.
  *
  * Data Structure:
- * - /users/{userId}: Stores individual user profiles, accessible only to the user themselves.
+ * - /users/{userId}: Stores individual user profiles, accessible only to the user themselves. Admins can create new users.
  * - /news/{newsId}: Stores public news items, with write access restricted to authenticated users.
  * - /institutions/{institutionId}: Stores institutional data, publicly readable, with write access restricted to authenticated users.
  * - /institutions/{institutionId}/periodos_academicos/{periodoId}: Stores academic period data, publicly readable, with write access restricted to authenticated users.
@@ -12,12 +12,12 @@
  * - /institutions/{institutionId}/materias_base/{materiaId}: Stores base subject data, publicly readable, with write access restricted to authenticated users.
  *
  * Key Security Decisions:
- * - User profiles are strictly private and only accessible to the owning user.
+ * - User profiles are private but can be created by administrators.
  * - Institutions, academic periods, campuses, programs, and base subjects are publicly readable but can only be modified by authenticated users.
  * - The data schema is not strictly enforced during this prototyping phase to allow for rapid iteration.
  *
  * Denormalization for Authorization:
- * - Currently, no denormalization is needed as the rules rely on path-based authorization and authenticated user checks.
+ * - The `getRole()` function is used to check a user's role from their own profile document to authorize actions.
  */
 rules_version = '2';
 service cloud.firestore {
@@ -26,20 +26,20 @@ service cloud.firestore {
     /**
      * @description Controls access to user profile documents.
      * @path /users/{userId}
-     * @allow (create) User with UID 'user123' can create their profile document at /users/user123 if authenticated.
+     * @allow (create) An admin can create any user profile. A new user can create their own profile.
      * @allow (get) User with UID 'user123' can read their profile document at /users/user123 if authenticated.
      * @allow (update) User with UID 'user123' can update their profile document at /users/user123 if authenticated.
      * @allow (delete) User with UID 'user123' can delete their profile document at /users/user123 if authenticated.
-     * @deny (create) User with UID 'user456' cannot create a profile document at /users/user123.
+     * @deny (create) A non-admin user cannot create a profile for another user.
      * @deny (get) User with UID 'user456' cannot read the profile document at /users/user123.
-     * @principle Enforces document ownership for user profiles.
+     * @principle Enforces document ownership for user profiles, with admin override for creation.
      */
     match /users/{userId} {
       allow get: if isOwner(userId);
-      allow list: if false;
-      allow create: if isOwner(userId);
-      allow update: if isExistingOwner(userId);
-      allow delete: if isExistingOwner(userId);
+      allow list: if getRole() == 'admin';
+      allow create: if isOwner(userId) || getRole() == 'admin';
+      allow update: if isExistingOwner(userId) || getRole() == 'admin';
+      allow delete: if isExistingOwner(userId) || getRole() == 'admin';
     }
 
     /**
@@ -137,6 +137,10 @@ service cloud.firestore {
 
     function isExistingOwner(userId) {
       return isOwner(userId) && resource != null;
+    }
+    
+    function getRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
     }
   }
 }
