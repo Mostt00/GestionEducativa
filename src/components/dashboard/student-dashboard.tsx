@@ -111,62 +111,64 @@ export default function StudentDashboard({ user }: StudentDashboardProps) {
     <div className="flex flex-col gap-6">
         <NewsCarousel />
 
-      <div>
-        <h2 className="font-headline text-2xl font-bold tracking-tight text-foreground">
-          ¡{greeting}, {user.name.split(' ')[0]}!
-        </h2>
-        <p className="text-muted-foreground">
-          Aquí está tu resumen académico de hoy.
-        </p>
-      </div>
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="flex flex-col gap-6 lg:col-span-2">
-            <Card>
-            <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                <Calendar className="h-5 w-5 text-primary" />
-                Próximamente
-                </CardTitle>
-                <CardDescription>Tu horario para hoy y mañana.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-               <EventList title="Hoy" events={todayEvents} />
-               <EventList title="Mañana" events={tomorrowEvents} />
-            </CardContent>
-            </Card>
+      <div className="space-y-6">
+        <div>
+          <h2 className="font-headline text-2xl font-bold tracking-tight text-foreground">
+            ¡{greeting}, {user.name.split(' ')[0]}!
+          </h2>
+          <p className="text-muted-foreground">
+            Aquí está tu resumen académico de hoy.
+          </p>
         </div>
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <div className="flex flex-col gap-6 lg:col-span-2">
+              <Card>
+              <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                  <Calendar className="h-5 w-5 text-primary" />
+                  Próximamente
+                  </CardTitle>
+                  <CardDescription>Tu horario para hoy y mañana.</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                 <EventList title="Hoy" events={todayEvents} />
+                 <EventList title="Mañana" events={tomorrowEvents} />
+              </CardContent>
+              </Card>
+          </div>
 
-        <div className="flex flex-col gap-6">
-            <Card>
-            <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                <CreditCard className="h-5 w-5 text-primary" />
-                Finanzas
-                </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-                {studentFinances.slice(0, 2).map((item) => (
-                <div key={item.id} className="flex flex-col justify-between">
-                    <div className="flex justify-between items-center">
-                        <div>
-                            <p className="font-medium">{item.description}</p>
-                            <p className="text-sm text-muted-foreground">
-                                ${item.amount.toFixed(2)}
-                            </p>
-                        </div>
-                        <Badge className={getStatusColor(item.status)} variant="outline">{item.status}</Badge>
-                    </div>
-                </div>
-                ))}
-            </CardContent>
-            <CardFooter>
-                <Button asChild variant="secondary" className="w-full">
-                    <Link href="/estudiantes/finanzas">
-                        Ir a Facturación
-                    </Link>
-                </Button>
-            </CardFooter>
-            </Card>
+          <div className="flex flex-col gap-6">
+              <Card>
+              <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                  <CreditCard className="h-5 w-5 text-primary" />
+                  Finanzas
+                  </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                  {studentFinances.slice(0, 2).map((item) => (
+                  <div key={item.id} className="flex flex-col justify-between">
+                      <div className="flex justify-between items-center">
+                          <div>
+                              <p className="font-medium">{item.description}</p>
+                              <p className="text-sm text-muted-foreground">
+                                  ${item.amount.toFixed(2)}
+                              </p>
+                          </div>
+                          <Badge className={getStatusColor(item.status)} variant="outline">{item.status}</Badge>
+                      </div>
+                  </div>
+                  ))}
+              </CardContent>
+              <CardFooter>
+                  <Button asChild variant="secondary" className="w-full">
+                      <Link href="/estudiantes/finanzas">
+                          Ir a Facturación
+                      </Link>
+                  </Button>
+              </CardFooter>
+              </Card>
+          </div>
         </div>
       </div>
     </div>

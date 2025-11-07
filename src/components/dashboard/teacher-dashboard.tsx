@@ -36,7 +36,7 @@ export default function TeacherDashboard({ user }: TeacherDashboardProps) {
     <div className="flex flex-col gap-6">
       <NewsCarousel />
       <div className="space-y-6">
-          <div className="lg:col-span-3">
+          <div>
               <h2 className="font-headline text-2xl font-bold tracking-tight text-foreground">
                   ¡{greeting}, {user.name}!
               </h2>
