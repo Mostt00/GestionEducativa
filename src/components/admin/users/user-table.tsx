@@ -52,6 +52,8 @@ const roleTranslations: Record<User['role'], string> = {
     student: 'Estudiante',
 };
 
+const allRoles: User['role'][] = ['admin', 'coordinator', 'teacher', 'student'];
+
 export function UserTable<TData extends User, TValue>({
   data,
   isLoading,
@@ -70,7 +72,7 @@ export function UserTable<TData extends User, TValue>({
   const institutionMap = useMemo(() => new Map(institutions.map(i => [i.id, i.nombre])), [institutions]);
   const sedeMap = useMemo(() => new Map(sedes.map(s => [s.id, s.nombre])), [sedes]);
   const programMap = useMemo(() => new Map(programs.map(p => [p.id, p.nombre])), [programs]);
-  
+
   const columns = useMemo(() => createColumns({ 
     onEdit, 
     onDelete, 
@@ -164,8 +166,7 @@ export function UserTable<TData extends User, TValue>({
                         </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                        {Array.from(table.getColumn("role")!.getFacetedUniqueValues().keys())
-                        .map((role) => {
+                        {allRoles.map((role) => {
                             const currentFilter = (table.getColumn("role")?.getFilterValue() as string[] | undefined) ?? [];
                             return (
                             <DropdownMenuCheckboxItem
