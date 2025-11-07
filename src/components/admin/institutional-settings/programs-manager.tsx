@@ -27,18 +27,18 @@ function ProgramsTableToolbar({ table, sedes }: { table: TanstackTable<Program>,
     const selectedSedeName = selectedSedeId ? sedes.find(s => s.id === selectedSedeId)?.nombre : 'Todas las sedes';
 
     return (
-        <div className="flex items-center gap-4">
+        <div className="flex flex-col md:flex-row items-center gap-4">
             <Input
               placeholder="Filtrar por nombre..."
               value={(table.getColumn("nombre")?.getFilterValue() as string) ?? ""}
               onChange={(event) =>
                   table.getColumn("nombre")?.setFilterValue(event.target.value)
               }
-              className="max-w-sm"
+              className="w-full md:max-w-sm"
             />
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                    <Button variant="outline" className="ml-auto">
+                    <Button variant="outline" className="w-full md:w-auto ml-auto">
                        Sede: {selectedSedeName}
                        <ChevronsUpDown className="ml-2 h-4 w-4" />
                     </Button>
@@ -212,12 +212,12 @@ export function ProgramsManager({ institutionId, institutionType }: Props) {
     <>
         <Card>
             <CardHeader>
-                <div className='flex justify-between items-start'>
+                <div className='flex flex-col md:flex-row justify-between items-start md:items-center gap-4'>
                     <div>
                         <CardTitle>Programas Académicos</CardTitle>
                         <CardDescription>Gestiona los programas académicos ofrecidos por la institución.</CardDescription>
                     </div>
-                    <Button onClick={handleAddNew}>
+                    <Button onClick={handleAddNew} className="w-full md:w-auto">
                         <PlusCircle className="mr-2 h-4 w-4" />
                         Nuevo Programa
                     </Button>

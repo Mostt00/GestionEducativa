@@ -185,7 +185,7 @@ export function FullCalendar({ user, events: initialEvents }: FullCalendarProps)
           {weekDays.map((day) => (
             <div key={day} className="p-2 text-center text-xs sm:text-sm font-medium text-muted-foreground capitalize border-r border-b">
               <span className="hidden sm:inline">{day}</span>
-              <span className="sm:hidden">{day.charAt(0)}</span>
+              <span className="sm:hidden">{day.charAt(0).toUpperCase()}</span>
             </div>
           ))}
 
@@ -199,7 +199,7 @@ export function FullCalendar({ user, events: initialEvents }: FullCalendarProps)
               <div
                 key={day.toString()}
                 className={cn(
-                  'min-h-[10vh] sm:min-h-[18vh] p-2 border-r border-b flex flex-col relative group/day',
+                  'min-h-[12vh] p-2 border-r border-b flex flex-col relative group/day',
                   !isCurrentMonth && 'bg-muted/50 text-muted-foreground opacity-50'
                 )}
               >
@@ -217,46 +217,46 @@ export function FullCalendar({ user, events: initialEvents }: FullCalendarProps)
                     )}
                 </div>
 
-                {isEditing ? (
-                  <div className="mt-1">
-                    <Input
-                      ref={inputRef}
-                      type="text"
-                      placeholder="Añadir nota..."
-                      value={newNote}
-                      onChange={(e) => setNewNote(e.target.value)}
-                      onKeyDown={(e) => handleNoteKeyDown(e, day)}
-                      onBlur={() => setEditingDateKey(null)}
-                      className="h-8 text-sm"
-                    />
-                  </div>
-                ) : (
-                  <div className="flex-grow mt-1 space-y-1 overflow-y-auto">
-                      {dayEvents.map(event => (
-                          <div key={event.id} className="group/event relative">
-                            <Badge variant="outline" className={cn("w-full justify-start text-left whitespace-normal h-auto", getEventTypeStyle(event.type))}>
-                              <div className="flex items-start gap-1.5">
-                                {getEventIcon(event.type)}
-                                <div className="flex flex-col">
-                                    <span className="font-semibold text-xs">{event.title}</span>
-                                    {event.time && <span className="text-xs">{event.time}</span>}
+                <div className="flex-grow mt-1 space-y-1 overflow-y-auto">
+                    {isEditing ? (
+                    <div className="mt-1">
+                        <Input
+                        ref={inputRef}
+                        type="text"
+                        placeholder="Añadir nota..."
+                        value={newNote}
+                        onChange={(e) => setNewNote(e.target.value)}
+                        onKeyDown={(e) => handleNoteKeyDown(e, day)}
+                        onBlur={() => setEditingDateKey(null)}
+                        className="h-8 text-sm"
+                        />
+                    </div>
+                    ) : (
+                        dayEvents.map(event => (
+                            <div key={event.id} className="group/event relative">
+                                <Badge variant="outline" className={cn("w-full justify-start text-left whitespace-normal h-auto", getEventTypeStyle(event.type))}>
+                                <div className="flex items-start gap-1.5">
+                                    {getEventIcon(event.type)}
+                                    <div className="flex flex-col">
+                                        <span className="font-semibold text-xs">{event.title}</span>
+                                        {event.time && <span className="text-xs">{event.time}</span>}
+                                    </div>
                                 </div>
-                              </div>
-                            </Badge>
-                            {event.isUserNote && (
-                                <Button 
-                                    variant="destructive" 
-                                    size="icon" 
-                                    className="absolute -top-2 -right-2 h-5 w-5 rounded-full opacity-0 group-hover/event:opacity-100 transition-opacity"
-                                    onClick={() => handleDeleteNote(event.id)}
-                                >
-                                    <Trash2 className="h-3 w-3" />
-                                </Button>
-                            )}
-                          </div>
-                      ))}
-                  </div>
-                )}
+                                </Badge>
+                                {event.isUserNote && (
+                                    <Button 
+                                        variant="destructive" 
+                                        size="icon" 
+                                        className="absolute -top-2 -right-2 h-5 w-5 rounded-full opacity-0 group-hover/event:opacity-100 transition-opacity"
+                                        onClick={() => handleDeleteNote(event.id)}
+                                    >
+                                        <Trash2 className="h-3 w-3" />
+                                    </Button>
+                                )}
+                            </div>
+                        ))
+                    )}
+                </div>
               </div>
             );
           })}

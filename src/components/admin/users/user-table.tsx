@@ -158,20 +158,20 @@ export function UserTable<TData extends User, TValue>({
   }
 
   return (
-    <div>
-        <div className="flex flex-wrap items-center justify-between py-4 gap-4">
-            <div className="flex flex-wrap items-center gap-4">
+    <div className="w-full">
+        <div className="flex flex-col md:flex-row md:items-center justify-between py-4 gap-4">
+            <div className="flex flex-col sm:flex-row items-center gap-4">
                 <Input
                 placeholder="Filtrar por nombre..."
                 value={(table.getColumn("name")?.getFilterValue() as string) ?? ""}
                 onChange={(event) =>
                     table.getColumn("name")?.setFilterValue(event.target.value)
                 }
-                className="max-w-sm"
+                className="w-full sm:max-w-sm"
                 />
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                        <Button variant="outline">
+                        <Button variant="outline" className="w-full sm:w-auto">
                         Rol: {
                             selectedRoles.length > 0
                             ? selectedRoles.map(r => roleTranslations[r as User['role']]).join(', ')
@@ -204,10 +204,10 @@ export function UserTable<TData extends User, TValue>({
             </div>
 
             {showStudentFilters && (
-                <div className="flex flex-wrap items-center gap-4">
+                <div className="flex flex-col sm:flex-row items-center gap-4">
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                            <Button variant="outline">
+                            <Button variant="outline" className="w-full sm:w-auto">
                             Institución: {selectedInstitutionName}
                             <ChevronsUpDown className="ml-2 h-4 w-4" />
                             </Button>
@@ -231,7 +231,7 @@ export function UserTable<TData extends User, TValue>({
                     {selectedInstitutionId && filteredSedes.length > 0 && (
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                                <Button variant="outline">
+                                <Button variant="outline" className="w-full sm:w-auto">
                                 Sede: {selectedSedeName}
                                 <ChevronsUpDown className="ml-2 h-4 w-4" />
                                 </Button>
@@ -255,7 +255,7 @@ export function UserTable<TData extends User, TValue>({
                 </div>
             )}
       </div>
-      <div className="rounded-md border">
+      <div className="rounded-md border overflow-x-auto">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (

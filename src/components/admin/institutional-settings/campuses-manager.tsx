@@ -26,7 +26,7 @@ function CampusesTableToolbar({ table }: { table: TanstackTable<Sede> }) {
             placeholder="Filtrar por nombre de sede..."
             value={(table.getColumn('nombre')?.getFilterValue() as string) ?? ""}
             onChange={(event) => table.getColumn('nombre')?.setFilterValue(event.target.value)}
-            className="max-w-sm"
+            className="w-full md:max-w-sm"
         />
     )
 }
@@ -155,12 +155,12 @@ export function CampusesManager({ institutionId }: Props) {
     <>
         <Card>
             <CardHeader>
-                <div className='flex justify-between items-start'>
+                <div className='flex flex-col md:flex-row justify-between items-start md:items-center gap-4'>
                     <div>
                         <CardTitle>Sedes o Campus</CardTitle>
                         <CardDescription>Registra y gestiona las diferentes sedes de la institución.</CardDescription>
                     </div>
-                    <Button onClick={handleAddNew}>
+                    <Button onClick={handleAddNew} className="w-full md:w-auto">
                         <PlusCircle className="mr-2 h-4 w-4" />
                         Nueva Sede
                     </Button>

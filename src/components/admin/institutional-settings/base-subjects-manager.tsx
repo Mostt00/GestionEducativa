@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import type { ColumnDef, Table as TanstackTable, FilterFn } from '@tanstack/react-table';
+import { rankItem } from '@tanstack/match-sorter-utils';
 import { listenToCollection, deleteDocument, createDocument, updateDocument } from '@/lib/institutional-actions';
 import type { BaseSubject, Program, Sede, Institution, AcademicPeriod } from '@/lib/types';
 import { useFirestore } from '@/firebase';
@@ -22,6 +23,7 @@ interface Props {
 }
 
 const universitySemesters = Array.from({ length: 10 }, (_, i) => String(i + 1));
+
 
 function SubjectsTableToolbar({ table, programs, sedes, periods, institutionType }: { table: TanstackTable<BaseSubject>, programs: Program[], sedes: Sede[], periods: AcademicPeriod[], institutionType: Institution['tipo'] }) {
     const selectedSedeId = table.getColumn('sedeId')?.getFilterValue() as string | undefined;
@@ -47,17 +49,17 @@ function SubjectsTableToolbar({ table, programs, sedes, periods, institutionType
     }
     
     return (
-        <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             <Input
               placeholder="Buscar por materia, programa, semestre..."
               value={(table.getState().globalFilter as string) ?? ""}
               onChange={(event) => table.setGlobalFilter(event.target.value)}
-              className="max-w-sm"
+              className="w-full md:max-w-sm"
             />
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-col sm:flex-row items-center gap-2 w-full md:w-auto">
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                        <Button variant="outline">
+                        <Button variant="outline" className="w-full justify-between">
                            Sede: {selectedSedeId ? sedes.find(s => s.id === selectedSedeId)?.nombre : 'Todas'}
                            <ChevronsUpDown className="ml-2 h-4 w-4" />
                         </Button>
@@ -79,10 +81,10 @@ function SubjectsTableToolbar({ table, programs, sedes, periods, institutionType
                 </DropdownMenu>
 
                 {selectedSedeId && (
-                  <>
+                  <div className="flex flex-col sm:flex-row items-center gap-2 w-full md:w-auto mt-2 md:mt-0">
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                            <Button variant="outline">
+                            <Button variant="outline" className="w-full justify-between">
                                Programa: {selectedProgramaName}
                                <ChevronsUpDown className="ml-2 h-4 w-4" />
                             </Button>
@@ -105,7 +107,7 @@ function SubjectsTableToolbar({ table, programs, sedes, periods, institutionType
 
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                            <Button variant="outline">
+                            <Button variant="outline" className="w-full justify-between">
                                Periodo: {selectedPeriodoName}
                                <ChevronsUpDown className="ml-2 h-4 w-4" />
                             </Button>
@@ -129,7 +131,7 @@ function SubjectsTableToolbar({ table, programs, sedes, periods, institutionType
                     {institutionType === 'universidad' && (
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                                <Button variant="outline">
+                                <Button variant="outline" className="w-full justify-between">
                                    Semestre: {selectedSemestreName}
                                    <ChevronsUpDown className="ml-2 h-4 w-4" />
                                 </Button>
@@ -150,11 +152,17 @@ function SubjectsTableToolbar({ table, programs, sedes, periods, institutionType
                             </DropdownMenuContent>
                         </DropdownMenu>
                     )}
-                  </>
+                  </div>
                 )}
             </div>
         </div>
     )
+}
+
+const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
+    const itemRank = rankItem(row.getValue(columnId), value)
+    addMeta({ itemRank })
+    return itemRank.passed
 }
 
 export function BaseSubjectsManager({ institutionId, institutionType }: Props) {
@@ -335,12 +343,12 @@ export function BaseSubjectsManager({ institutionId, institutionType }: Props) {
     <>
         <Card>
             <CardHeader>
-                <div className='flex justify-between items-start'>
+                <div className='flex flex-col md:flex-row justify-between items-start md:items-center gap-4'>
                     <div>
                         <CardTitle>Materias Base</CardTitle>
                         <CardDescription>Registra las asignaturas o materias base del sistema.</CardDescription>
                     </div>
-                    <Button onClick={handleAddNew}>
+                    <Button onClick={handleAddNew} className="w-full md:w-auto">
                         <PlusCircle className="mr-2 h-4 w-4" />
                         Nueva Materia
                     </Button>

@@ -33,7 +33,7 @@ function PeriodsTableToolbar({ table }: { table: TanstackTable<AcademicPeriod> }
       placeholder="Filtrar por nombre..."
       value={(table.getColumn('nombre')?.getFilterValue() as string) ?? ""}
       onChange={(event) => table.getColumn('nombre')?.setFilterValue(event.target.value)}
-      className="max-w-sm"
+      className="w-full md:max-w-sm"
     />
   )
 }
@@ -167,12 +167,12 @@ export function AcademicPeriodsManager({ institutionId, institutionType }: Props
     <>
         <Card>
             <CardHeader>
-            <div className='flex justify-between items-start'>
+            <div className='flex flex-col md:flex-row justify-between items-start md:items-center gap-4'>
                 <div>
                     <CardTitle>Periodos Académicos</CardTitle>
                     <CardDescription>Crea, edita y elimina los periodos académicos de la institución.</CardDescription>
                 </div>
-                <Button onClick={handleAddNew}>
+                <Button onClick={handleAddNew} className="w-full md:w-auto">
                     <PlusCircle className="mr-2 h-4 w-4" />
                     Nuevo Periodo
                 </Button>

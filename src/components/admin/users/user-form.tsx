@@ -258,7 +258,7 @@ export function UserForm({ user, onClose, onSuccess }: UserFormProps) {
       <CardContent>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-            <div className="flex items-center gap-6">
+            <div className="flex flex-col sm:flex-row items-center gap-6">
                 <Avatar className="h-24 w-24">
                     <AvatarImage src={avatarPreview} />
                     <AvatarFallback>{form.getValues('name')?.charAt(0).toUpperCase() || 'U'}</AvatarFallback>
