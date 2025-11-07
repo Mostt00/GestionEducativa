@@ -34,11 +34,10 @@ import {
   } from "@/components/ui/dropdown-menu"
 import { Skeleton } from '@/components/ui/skeleton';
 import type { User, Institution, Sede, Program } from '@/lib/types';
-import { columns as createColumns } from './columns';
+import { createColumns } from './columns';
 import { ChevronsUpDown } from 'lucide-react';
 
 interface DataTableProps<TData, TValue> {
-  columns: ColumnDef<TData, TValue>[];
   data: TData[];
   isLoading: boolean;
   institutions: Institution[];
@@ -67,14 +66,18 @@ export function UserTable<TData extends User, TValue>({
 }) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
+
+  const institutionMap = useMemo(() => new Map(institutions.map(i => [i.id, i.nombre])), [institutions]);
+  const sedeMap = useMemo(() => new Map(sedes.map(s => [s.id, s.nombre])), [sedes]);
+  const programMap = useMemo(() => new Map(programs.map(p => [p.id, p.nombre])), [programs]);
   
   const columns = useMemo(() => createColumns({ 
     onEdit, 
     onDelete, 
-    institutions, 
-    sedes, 
-    programs 
-  }), [onEdit, onDelete, institutions, sedes, programs]);
+    institutionMap, 
+    sedeMap, 
+    programMap 
+  }), [onEdit, onDelete, institutionMap, sedeMap, programMap]);
 
   const table = useReactTable({
     data,

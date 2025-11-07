@@ -2,7 +2,6 @@
 
 import { ColumnDef } from '@tanstack/react-table';
 import { MoreHorizontal, ArrowUpDown } from 'lucide-react';
-import { useMemo } from 'react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -14,7 +13,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import type { User, Institution, Sede, Program } from '@/lib/types';
+import type { User } from '@/lib/types';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 const getRoleBadgeVariant = (role: User['role']) => {
@@ -41,17 +40,13 @@ const roleTranslations: Record<User['role'], string> = {
 interface ColumnsProps {
     onEdit: (user: User) => void;
     onDelete: (user: User) => void;
-    institutions: Institution[];
-    sedes: Sede[];
-    programs: Program[];
+    institutionMap: Map<string, string>;
+    sedeMap: Map<string, string>;
+    programMap: Map<string, string>;
 }
 
-export const columns = ({ onEdit, onDelete, institutions, sedes, programs }: ColumnsProps): ColumnDef<User>[] => {
+export const createColumns = ({ onEdit, onDelete, institutionMap, sedeMap, programMap }: ColumnsProps): ColumnDef<User>[] => {
     
-    const institutionMap = useMemo(() => new Map(institutions.map(i => [i.id, i.nombre])), [institutions]);
-    const sedeMap = useMemo(() => new Map(sedes.map(s => [s.id, s.nombre])), [sedes]);
-    const programMap = useMemo(() => new Map(programs.map(p => [p.id, p.nombre])), [programs]);
-
     return [
         {
         accessorKey: 'name',
