@@ -197,7 +197,6 @@ export function UserForm({ user, onClose, onSuccess }: UserFormProps) {
           finalData.programaId = undefined;
           finalData.grade = undefined;
           finalData.semestre = undefined;
-          finalData.department = undefined;
       } else if (data.role === 'student') {
           finalData.department = undefined;
           if (selectedInstitution?.tipo !== 'universidad') {
@@ -368,7 +367,7 @@ export function UserForm({ user, onClose, onSuccess }: UserFormProps) {
                   </>
                 )}
 
-                {selectedRole === 'teacher' && (
+                {(selectedRole === 'teacher' || selectedRole === 'coordinator') && (
                      <FormField control={form.control} name="department" render={({ field }) => (
                         <FormItem>
                             <FormLabel>Departamento/Área</FormLabel>

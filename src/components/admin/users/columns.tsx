@@ -1,3 +1,4 @@
+
 'use client';
 
 import { ColumnDef } from '@tanstack/react-table';
@@ -131,8 +132,10 @@ export const createColumns = ({ onEdit, onDelete, institutionMap, sedeMap, progr
                         </div>
                     );
                 }
-                if (user.role === 'admin') return null;
-                return <span className="text-muted-foreground">{user.department || 'N/A'}</span>
+                if (user.role === 'teacher' || user.role === 'coordinator') {
+                    return <span className="text-muted-foreground">{user.department || 'N/A'}</span>
+                }
+                return null;
             }
         },
         {

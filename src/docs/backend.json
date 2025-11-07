@@ -16,8 +16,8 @@
         "department": { "type": "string", "description": "The department for a teacher or coordinator." },
         "address": { "type": "string", "description": "The user's home address." },
         "birthDate": { "type": "string", "format": "date", "description": "The user's date of birth." },
-        "institutionId": { "type": "string", "description": "The ID of the institution the student belongs to." },
-        "sedeId": { "type": "string", "description": "The ID of the campus the student belongs to." },
+        "institutionId": { "type": "string", "description": "The ID of the institution the user belongs to (student or coordinator)." },
+        "sedeId": { "type": "string", "description": "The ID of the campus the user belongs to (student or coordinator)." },
         "programaId": { "type": "string", "description": "The ID of the program the student is enrolled in." }
       },
       "required": ["uid", "email", "role", "name"]
