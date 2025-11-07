@@ -35,7 +35,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Label } from '@/components/ui/label';
 
-const formSchema = z.object({
+const formSchema = (isEditing: boolean) => z.object({
   name: z.string().min(3, 'El nombre debe tener al menos 3 caracteres.'),
   email: z.string().email('Por favor, introduce un correo electrónico válido.'),
   password: z.string().optional(),
@@ -51,8 +51,7 @@ const formSchema = z.object({
   sedeId: z.string().optional(),
   programaId: z.string().optional(),
 }).refine(data => {
-    // For new users, password is required.
-    if (!('id' in (data as any)) && (!data.password || data.password.length < 6)) {
+    if (!isEditing && (!data.password || data.password.length < 6)) {
         return false;
     }
     return true;
@@ -78,7 +77,7 @@ const formSchema = z.object({
 });
 
 
-type FormValues = z.infer<typeof formSchema> & { id?: string };
+type FormValues = z.infer<ReturnType<typeof formSchema>> & { id?: string };
 
 interface UserFormProps {
   user?: User | null;
@@ -99,8 +98,10 @@ export function UserForm({ user, onClose, onSuccess }: UserFormProps) {
   const [sedes, setSedes] = useState<Sede[]>([]);
   const [programs, setPrograms] = useState<Program[]>([]);
 
+  const isEditing = !!user;
+
   const form = useForm<FormValues>({
-    resolver: zodResolver(formSchema),
+    resolver: zodResolver(formSchema(isEditing)),
     defaultValues: {
       id: user?.uid,
       name: user?.name || '',
