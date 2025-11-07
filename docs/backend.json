@@ -99,6 +99,18 @@
         "semestre": { "type": "string", "description": "The semester for the subject (for universities)." }
       },
       "required": ["institutionId", "nombre", "codigo", "tipo", "sedeId", "programaId", "periodoId"]
+    },
+    "UserCalendarNote": {
+      "title": "User Calendar Note",
+      "description": "A personal note or event created by a user on their calendar.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "The UID of the user who owns the note." },
+        "title": { "type": "string", "description": "The content of the note." },
+        "date": { "type": "string", "format": "date", "description": "The date of the note in YYYY-MM-DD format." },
+        "type": { "type": "string", "enum": ["note"], "description": "The type of the event, always 'note'." }
+      },
+      "required": ["userId", "title", "date", "type"]
     }
   },
   "auth": {
@@ -108,6 +120,10 @@
     "/users/{userId}": {
       "schema": { "$ref": "#/entities/UserProfile" },
       "description": "Stores public and private profile information for each user."
+    },
+    "/users/{userId}/calendar_notes/{noteId}": {
+      "schema": { "$ref": "#/entities/UserCalendarNote" },
+      "description": "Stores personal calendar notes for a specific user."
     },
     "/news/{newsId}": {
       "schema": { "$ref": "#/entities/NewsItem" },
@@ -135,5 +151,3 @@
     }
   }
 }
-
-    

@@ -1,4 +1,5 @@
 
+
 export type Role = 'student' | 'teacher' | 'admin' | 'coordinator';
 export type UserStatus = 'active' | 'inactive';
 
@@ -48,7 +49,16 @@ export type CalendarEvent = {
   time?: string;
   type: 'class' | 'deadline' | 'event' | 'note';
   date: Date;
+  isUserNote?: boolean; // Flag to distinguish user notes
 };
+
+export type UserCalendarNote = {
+    id: string;
+    userId: string;
+    title: string;
+    date: string; // Stored as 'YYYY-MM-DD'
+    type: 'note';
+}
 
 export type Finance = {
   id: string;

@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo, useRef, useEffect, KeyboardEvent } from 'react';
@@ -12,16 +13,19 @@ import {
   isSameDay,
   addMonths,
   subMonths,
+  parseISO,
 } from 'date-fns';
 import { es } from 'date-fns/locale';
-import type { CalendarEvent } from '@/lib/types';
+import type { CalendarEvent, UserCalendarNote, User } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
-import { ChevronLeft, ChevronRight, PlusCircle, BookOpen, Calendar as CalendarIcon, StickyNote } from 'lucide-react';
+import { ChevronLeft, ChevronRight, PlusCircle, BookOpen, Calendar as CalendarIcon, StickyNote, Trash2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
+import { useFirestore } from '@/firebase';
+import { listenToUserNotes, createUserNote, deleteUserNote } from '@/lib/calendar-actions';
 
 const getEventTypeStyle = (type: CalendarEvent['type']) => {
     switch (type) {
@@ -47,20 +51,49 @@ const getEventIcon = (type: CalendarEvent['type']) => {
 }
 
 interface FullCalendarProps {
+  user: User;
   events: CalendarEvent[];
 }
 
-export function FullCalendar({ events: initialEvents }: FullCalendarProps) {
+export function FullCalendar({ user, events: initialEvents }: FullCalendarProps) {
   const [currentDate, setCurrentDate] = useState(new Date());
-  const [events, setEvents] = useState<CalendarEvent[]>(initialEvents);
+  const [staticEvents] = useState<CalendarEvent[]>(initialEvents);
+  const [userNotes, setUserNotes] = useState<UserCalendarNote[]>([]);
   const [editingDateKey, setEditingDateKey] = useState<string | null>(null);
   const [newNote, setNewNote] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
+  const firestore = useFirestore();
   const { toast } = useToast();
 
   useEffect(() => {
-    setEvents(initialEvents);
-  }, [initialEvents]);
+    if (!firestore || !user) return;
+
+    const unsubscribe = listenToUserNotes(
+      firestore,
+      user.uid,
+      (notes) => setUserNotes(notes),
+      (error) => {
+        toast({
+          variant: 'destructive',
+          title: 'Error al cargar notas',
+          description: error.message,
+        });
+      }
+    );
+
+    return () => unsubscribe();
+  }, [firestore, user, toast]);
+
+  const allEvents = useMemo(() => {
+    const userEvents: CalendarEvent[] = userNotes.map(note => ({
+      id: note.id,
+      title: note.title,
+      type: 'note',
+      date: parseISO(note.date),
+      isUserNote: true,
+    }));
+    return [...staticEvents, ...userEvents];
+  }, [staticEvents, userNotes]);
 
   useEffect(() => {
     if (editingDateKey && inputRef.current) {
@@ -77,7 +110,7 @@ export function FullCalendar({ events: initialEvents }: FullCalendarProps) {
   });
 
   const eventsByDate = useMemo(() => {
-    return events.reduce((acc, event) => {
+    return allEvents.reduce((acc, event) => {
       const dateKey = format(new Date(event.date), 'yyyy-MM-dd');
       if (!acc[dateKey]) {
         acc[dateKey] = [];
@@ -85,42 +118,49 @@ export function FullCalendar({ events: initialEvents }: FullCalendarProps) {
       acc[dateKey].push(event);
       return acc;
     }, {} as Record<string, CalendarEvent[]>);
-  }, [events]);
+  }, [allEvents]);
   
-  const handlePrevMonth = () => {
-    setCurrentDate(subMonths(currentDate, 1));
-  };
+  const handlePrevMonth = () => setCurrentDate(subMonths(currentDate, 1));
+  const handleNextMonth = () => setCurrentDate(addMonths(currentDate, 1));
+  const handleAddNoteClick = (dateKey: string) => setEditingDateKey(dateKey);
 
-  const handleNextMonth = () => {
-    setCurrentDate(addMonths(currentDate, 1));
-  };
-  
-  const handleAddNoteClick = (dateKey: string) => {
-    setEditingDateKey(dateKey);
-  }
+  const handleNoteKeyDown = async (e: KeyboardEvent<HTMLInputElement>, day: Date) => {
+    if (e.key !== 'Enter') return;
+    if (!newNote.trim() || !firestore || !user) return;
 
-  const handleNoteKeyDown = (e: KeyboardEvent<HTMLInputElement>, day: Date) => {
-    if (e.key === 'Enter') {
-      if (newNote.trim()) {
-        const newEvent: CalendarEvent = {
-          id: `note-${Date.now()}`,
-          title: newNote,
-          type: 'note',
-          date: day,
-        };
-        setEvents(prev => [...prev, newEvent]);
-        toast({
-            title: "Nota añadida",
-            description: `Se añadió la nota "${newNote}" al calendario.`,
-        });
-        setNewNote('');
-        setEditingDateKey(null);
-      }
-    } else if (e.key === 'Escape') {
+    try {
+      await createUserNote(firestore, user.uid, {
+        title: newNote.trim(),
+        date: format(day, 'yyyy-MM-dd'),
+      });
+      toast({
+        title: "Nota añadida",
+        description: `Se añadió la nota "${newNote}" al calendario.`,
+      });
       setNewNote('');
       setEditingDateKey(null);
+    } catch (error: any) {
+      toast({
+        variant: 'destructive',
+        title: 'Error al añadir nota',
+        description: error.message,
+      });
     }
   };
+  
+  const handleDeleteNote = async (noteId: string) => {
+    if (!firestore || !user) return;
+    try {
+        await deleteUserNote(firestore, user.uid, noteId);
+        toast({ title: 'Nota eliminada' });
+    } catch (error: any) {
+        toast({
+            variant: 'destructive',
+            title: 'Error al eliminar',
+            description: error.message,
+        });
+    }
+  }
 
   const weekDays = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'];
 
@@ -158,7 +198,7 @@ export function FullCalendar({ events: initialEvents }: FullCalendarProps) {
               <div
                 key={day.toString()}
                 className={cn(
-                  'h-40 p-2 border-r border-b flex flex-col relative group',
+                  'h-40 p-2 border-r border-b flex flex-col relative group/day',
                   !isCurrentMonth && 'bg-muted/50 text-muted-foreground opacity-50'
                 )}
               >
@@ -170,7 +210,7 @@ export function FullCalendar({ events: initialEvents }: FullCalendarProps) {
                     {format(day, 'd')}
                     </span>
                     {isCurrentMonth && !isEditing && (
-                        <Button variant="ghost" size="icon" className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => handleAddNoteClick(dateKey)}>
+                        <Button variant="ghost" size="icon" className="h-6 w-6 opacity-0 group-hover/day:opacity-100 transition-opacity" onClick={() => handleAddNoteClick(dateKey)}>
                             <PlusCircle className="h-4 w-4" />
                         </Button>
                     )}
@@ -192,15 +232,27 @@ export function FullCalendar({ events: initialEvents }: FullCalendarProps) {
                 ) : (
                   <div className="mt-1 space-y-1 overflow-y-auto">
                       {dayEvents.map(event => (
-                          <Badge key={event.id} variant="outline" className={cn("w-full justify-start text-left whitespace-normal h-auto", getEventTypeStyle(event.type))}>
-                            <div className="flex items-start gap-1.5">
-                              {getEventIcon(event.type)}
-                              <div className="flex flex-col">
-                                  <span className="font-semibold text-xs">{event.title}</span>
-                                  {event.time && <span className="text-xs">{event.time}</span>}
+                          <div key={event.id} className="group/event relative">
+                            <Badge variant="outline" className={cn("w-full justify-start text-left whitespace-normal h-auto", getEventTypeStyle(event.type))}>
+                              <div className="flex items-start gap-1.5">
+                                {getEventIcon(event.type)}
+                                <div className="flex flex-col">
+                                    <span className="font-semibold text-xs">{event.title}</span>
+                                    {event.time && <span className="text-xs">{event.time}</span>}
+                                </div>
                               </div>
-                            </div>
-                          </Badge>
+                            </Badge>
+                            {event.isUserNote && (
+                                <Button 
+                                    variant="destructive" 
+                                    size="icon" 
+                                    className="absolute -top-2 -right-2 h-5 w-5 rounded-full opacity-0 group-hover/event:opacity-100 transition-opacity"
+                                    onClick={() => handleDeleteNote(event.id)}
+                                >
+                                    <Trash2 className="h-3 w-3" />
+                                </Button>
+                            )}
+                          </div>
                       ))}
                   </div>
                 )}

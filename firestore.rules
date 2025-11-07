@@ -1,9 +1,11 @@
+
 /**
  * @file Firestore Security Rules
  * @description This ruleset enforces a user-ownership model for user profiles and allows public read access to institutions and related data, while restricting write access to authenticated users.
  *
  * Data Structure:
  * - /users/{userId}: Stores individual user profiles, accessible only to the user themselves. Admins can create new users.
+ * - /users/{userId}/calendar_notes/{noteId}: Stores user-created calendar notes, accessible only to the owner.
  * - /news/{newsId}: Stores public news items, with write access restricted to authenticated users.
  * - /institutions/{institutionId}: Stores institutional data, publicly readable, with write access restricted to authenticated users.
  * - /institutions/{institutionId}/periodos_academicos/{periodoId}: Stores academic period data, publicly readable, with write access restricted to authenticated users.
@@ -13,6 +15,7 @@
  *
  * Key Security Decisions:
  * - User profiles are private but can be created by administrators.
+ * - User-created calendar notes are strictly private to the user.
  * - Institutions, academic periods, campuses, programs, and base subjects are publicly readable but can only be modified by authenticated users.
  * - The data schema is not strictly enforced during this prototyping phase to allow for rapid iteration.
  *
@@ -24,15 +27,8 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Controls access to user profile documents.
+     * @description Controls access to user profile documents and their subcollections.
      * @path /users/{userId}
-     * @allow (create) An admin can create any user profile. A new user can create their own profile.
-     * @allow (get) User with UID 'user123' can read their profile document at /users/user123 if authenticated.
-     * @allow (update) User with UID 'user123' can update their profile document at /users/user123 if authenticated.
-     * @allow (delete) User with UID 'user123' can delete their profile document at /users/user123 if authenticated.
-     * @deny (create) A non-admin user cannot create a profile for another user.
-     * @deny (get) User with UID 'user456' cannot read the profile document at /users/user123.
-     * @principle Enforces document ownership for user profiles, with admin override for creation.
      */
     match /users/{userId} {
       allow get: if isOwner(userId);
@@ -40,16 +36,21 @@ service cloud.firestore {
       allow create: if isOwner(userId) || getRole() == 'admin';
       allow update: if isExistingOwner(userId) || getRole() == 'admin';
       allow delete: if isExistingOwner(userId) || getRole() == 'admin';
+
+      /**
+       * @description Controls access to user-specific calendar notes.
+       * @path /users/{userId}/calendar_notes/{noteId}
+       * @allow (get, list, create, update, delete) Only the user who owns the parent user document can access their own notes.
+       * @principle Enforces strict data privacy for user-generated content.
+       */
+      match /calendar_notes/{noteId} {
+        allow read, write: if isOwner(userId);
+      }
     }
 
     /**
      * @description Controls access to news item documents.
      * @path /news/{newsId}
-     * @allow (get) Any user, authenticated or not, can read news items.
-     * @allow (list) Any user, authenticated or not, can list news items.
-     * @deny (create) An unauthenticated user cannot create a news item.
-     * @deny (update) An unauthenticated user cannot update a news item.
-     * @principle Allows public read access to news items but restricts write access to authenticated users.
      */
     match /news/{newsId} {
       allow get, list: if true;
@@ -59,11 +60,6 @@ service cloud.firestore {
     /**
      * @description Controls access to institution documents.
      * @path /institutions/{institutionId}
-     * @allow (get) Any user can read institution data.
-     * @allow (list) Any user can list institutions.
-     * @deny (create) An unauthenticated user cannot create an institution.
-     * @deny (update) An unauthenticated user cannot update an institution.
-     * @principle Allows public read access to institutions but restricts write access to authenticated users.
      */
     match /institutions/{institutionId} {
       allow get, list: if true;
@@ -73,11 +69,6 @@ service cloud.firestore {
     /**
      * @description Controls access to academic period documents within an institution.
      * @path /institutions/{institutionId}/periodos_academicos/{periodoId}
-     * @allow (get) Any user can read academic period data.
-     * @allow (list) Any user can list academic periods.
-     * @deny (create) An unauthenticated user cannot create an academic period.
-     * @deny (update) An unauthenticated user cannot update an academic period.
-     * @principle Allows public read access to academic periods but restricts write access to authenticated users.
      */
     match /institutions/{institutionId}/periodos_academicos/{periodoId} {
       allow get, list: if true;
@@ -87,11 +78,6 @@ service cloud.firestore {
     /**
      * @description Controls access to campus/site documents within an institution.
      * @path /institutions/{institutionId}/sedes/{sedeId}
-     * @allow (get) Any user can read campus data.
-     * @allow (list) Any user can list campuses.
-     * @deny (create) An unauthenticated user cannot create a campus.
-     * @deny (update) An unauthenticated user cannot update a campus.
-     * @principle Allows public read access to campuses but restricts write access to authenticated users.
      */
     match /institutions/{institutionId}/sedes/{sedeId} {
       allow get, list: if true;
@@ -101,11 +87,6 @@ service cloud.firestore {
     /**
      * @description Controls access to program documents within an institution.
      * @path /institutions/{institutionId}/programas/{programaId}
-     * @allow (get) Any user can read program data.
-     * @allow (list) Any user can list programs.
-     * @deny (create) An unauthenticated user cannot create a program.
-     * @deny (update) An unauthenticated user cannot update a program.
-     * @principle Allows public read access to programs but restricts write access to authenticated users.
      */
     match /institutions/{institutionId}/programas/{programaId} {
       allow get, list: if true;
@@ -115,11 +96,6 @@ service cloud.firestore {
     /**
      * @description Controls access to base subject documents within an institution.
      * @path /institutions/{institutionId}/materias_base/{materiaId}
-     * @allow (get) Any user can read base subject data.
-     * @allow (list) Any user can list base subjects.
-     * @deny (create) An unauthenticated user cannot create a base subject.
-     * @deny (update) An unauthenticated user cannot update a base subject.
-     * @principle Allows public read access to base subjects but restricts write access to authenticated users.
      */
     match /institutions/{institutionId}/materias_base/{materiaId} {
       allow get, list: if true;

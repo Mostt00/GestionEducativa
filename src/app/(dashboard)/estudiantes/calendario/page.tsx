@@ -1,9 +1,26 @@
+
 'use client';
 
 import { FullCalendar } from '@/components/dashboard/full-calendar';
 import { studentCalendar } from '@/lib/data';
+import { useAuth } from '@/firebase';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function CalendarPage() {
+  const { user, loading } = useAuth();
+
+  if (loading || !user) {
+    return (
+        <div className="space-y-6">
+            <div>
+                <Skeleton className="h-8 w-48" />
+                <Skeleton className="h-5 w-64 mt-2" />
+            </div>
+            <Skeleton className="h-[70vh] w-full" />
+        </div>
+    )
+  }
+
   return (
     <div className="space-y-6">
        <div>
@@ -14,7 +31,7 @@ export default function CalendarPage() {
             Organiza tu horario, eventos y entregas en un solo lugar.
         </p>
       </div>
-      <FullCalendar events={studentCalendar} />
+      <FullCalendar user={user} events={studentCalendar} />
     </div>
   );
 }
