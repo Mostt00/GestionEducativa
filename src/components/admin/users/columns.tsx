@@ -37,7 +37,7 @@ const roleTranslations: Record<User['role'], string> = {
     student: 'Estudiante',
   };
 
-interface ColumnsProps {
+export interface ColumnsProps {
     onEdit: (user: User) => void;
     onDelete: (user: User) => void;
     institutionMap: Map<string, string>;
@@ -97,7 +97,10 @@ export const createColumns = ({ onEdit, onDelete, institutionMap, sedeMap, progr
         {
             accessorKey: 'institutionId',
             header: 'Institución',
-            cell: ({ row }) => institutionMap.get(row.original.institutionId || '') || 'N/A',
+            cell: ({ row }) => {
+                if (row.original.role === 'admin') return null;
+                return institutionMap.get(row.original.institutionId || '') || 'N/A';
+            },
             filterFn: (row, id, value) => {
                 return !value || value === row.getValue(id);
             },
@@ -105,7 +108,10 @@ export const createColumns = ({ onEdit, onDelete, institutionMap, sedeMap, progr
         {
             accessorKey: 'sedeId',
             header: 'Sede',
-            cell: ({ row }) => sedeMap.get(row.original.sedeId || '') || 'N/A',
+            cell: ({ row }) => {
+                if (row.original.role === 'admin') return null;
+                return sedeMap.get(row.original.sedeId || '') || 'N/A';
+            },
             filterFn: (row, id, value) => {
                 return !value || value === row.getValue(id);
             },
@@ -125,6 +131,7 @@ export const createColumns = ({ onEdit, onDelete, institutionMap, sedeMap, progr
                         </div>
                     );
                 }
+                if (user.role === 'admin') return null;
                 return <span className="text-muted-foreground">{user.department || 'N/A'}</span>
             }
         },
