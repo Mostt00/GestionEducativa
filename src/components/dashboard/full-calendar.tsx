@@ -202,7 +202,7 @@ export function FullCalendar({ user, events: initialEvents }: FullCalendarProps)
                   !isCurrentMonth && 'bg-muted/50 text-muted-foreground opacity-50'
                 )}
               >
-                <div className="flex justify-between items-start">
+                <div className="flex justify-between items-start flex-shrink-0">
                     <span className={cn(
                         'font-medium',
                         isSameDay(day, new Date()) && 'flex items-center justify-center h-6 w-6 rounded-full bg-primary text-primary-foreground'
@@ -230,7 +230,7 @@ export function FullCalendar({ user, events: initialEvents }: FullCalendarProps)
                     />
                   </div>
                 ) : (
-                  <div className="mt-1 space-y-1 overflow-y-auto">
+                  <div className="flex-grow mt-1 space-y-1 overflow-y-auto">
                       {dayEvents.map(event => (
                           <div key={event.id} className="group/event relative">
                             <Badge variant="outline" className={cn("w-full justify-start text-left whitespace-normal h-auto", getEventTypeStyle(event.type))}>
