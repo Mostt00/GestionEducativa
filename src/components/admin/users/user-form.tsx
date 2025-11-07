@@ -11,6 +11,7 @@ import { useToast } from '@/hooks/use-toast';
 import { createUser, updateUser } from '@/lib/user-actions';
 import { useFirestore } from '@/firebase';
 import { getDocs, collection, query, where } from 'firebase/firestore';
+import { departmentOptions } from '@/lib/departments';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -345,7 +346,18 @@ export function UserForm({ user, onClose, onSuccess }: UserFormProps) {
                      <FormField control={form.control} name="department" render={({ field }) => (
                         <FormItem>
                             <FormLabel>Departamento/Área</FormLabel>
-                            <FormControl><Input placeholder="ej. Ciencias de la Computación" {...field} value={field.value || ''} /></FormControl>
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl>
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="Selecciona un área"/>
+                                    </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                    {departmentOptions.map(option => (
+                                        <SelectItem key={option} value={option}>{option}</SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
                             <FormMessage />
                         </FormItem>
                     )} />
