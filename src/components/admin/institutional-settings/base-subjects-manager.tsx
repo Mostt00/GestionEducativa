@@ -37,12 +37,13 @@ function SubjectsTableToolbar({ table, programs, sedes, periods, institutionType
     const selectedSemestreName = selectedSemestre || 'Todos';
 
     const filteredPrograms = useMemo(() => {
-        if (!selectedSedeId) return programs;
+        if (!selectedSedeId) return [];
         return programs.filter(p => p.sedeId === selectedSedeId);
     }, [selectedSedeId, programs]);
 
     const handleSedeChange = (sedeId: string | undefined) => {
         table.getColumn('sedeId')?.setFilterValue(sedeId);
+        // Reset dependent filters when sede changes
         table.getColumn('programaId')?.setFilterValue(undefined);
     }
     
@@ -55,29 +56,6 @@ function SubjectsTableToolbar({ table, programs, sedes, periods, institutionType
               className="max-w-sm"
             />
             <div className="flex flex-wrap items-center gap-2">
-                <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                        <Button variant="outline">
-                           Programa: {selectedProgramaName}
-                           <ChevronsUpDown className="ml-2 h-4 w-4" />
-                        </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                        <DropdownMenuItem onClick={() => table.getColumn('programaId')?.setFilterValue(undefined)}>
-                            Todos los programas
-                        </DropdownMenuItem>
-                        <DropdownMenuSeparator />
-                        {filteredPrograms.length > 0 ? filteredPrograms.map(program => (
-                            <DropdownMenuItem 
-                                key={program.id}
-                                onClick={() => table.getColumn('programaId')?.setFilterValue(program.id)}
-                            >
-                                {program.nombre}
-                            </DropdownMenuItem>
-                        )) : <DropdownMenuItem disabled>Selecciona una sede primero</DropdownMenuItem>}
-                    </DropdownMenuContent>
-                </DropdownMenu>
-
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                         <Button variant="outline">
@@ -101,52 +79,79 @@ function SubjectsTableToolbar({ table, programs, sedes, periods, institutionType
                     </DropdownMenuContent>
                 </DropdownMenu>
 
-                <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                        <Button variant="outline">
-                           Periodo: {selectedPeriodoName}
-                           <ChevronsUpDown className="ml-2 h-4 w-4" />
-                        </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                        <DropdownMenuItem onClick={() => table.getColumn('periodoId')?.setFilterValue(undefined)}>
-                            Todos los periodos
-                        </DropdownMenuItem>
-                        <DropdownMenuSeparator />
-                        {periods.map(periodo => (
-                            <DropdownMenuItem 
-                                key={periodo.id}
-                                onClick={() => table.getColumn('periodoId')?.setFilterValue(periodo.id)}
-                            >
-                                {periodo.nombre}
-                            </DropdownMenuItem>
-                        ))}
-                    </DropdownMenuContent>
-                </DropdownMenu>
-
-                {institutionType === 'universidad' && (
+                {selectedSedeId && (
+                  <>
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                             <Button variant="outline">
-                               Semestre: {selectedSemestreName}
+                               Programa: {selectedProgramaName}
                                <ChevronsUpDown className="ml-2 h-4 w-4" />
                             </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
-                            <DropdownMenuItem onClick={() => table.getColumn('semestre')?.setFilterValue(undefined)}>
-                                Todos los semestres
+                            <DropdownMenuItem onClick={() => table.getColumn('programaId')?.setFilterValue(undefined)}>
+                                Todos los programas
                             </DropdownMenuItem>
                             <DropdownMenuSeparator />
-                            {universitySemesters.map(semestre => (
+                            {filteredPrograms.length > 0 ? filteredPrograms.map(program => (
                                 <DropdownMenuItem 
-                                    key={semestre}
-                                    onClick={() => table.getColumn('semestre')?.setFilterValue(semestre)}
+                                    key={program.id}
+                                    onClick={() => table.getColumn('programaId')?.setFilterValue(program.id)}
                                 >
-                                    {semestre}
+                                    {program.nombre}
+                                </DropdownMenuItem>
+                            )) : <DropdownMenuItem disabled>No hay programas para esta sede</DropdownMenuItem>}
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button variant="outline">
+                               Periodo: {selectedPeriodoName}
+                               <ChevronsUpDown className="ml-2 h-4 w-4" />
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                            <DropdownMenuItem onClick={() => table.getColumn('periodoId')?.setFilterValue(undefined)}>
+                                Todos los periodos
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            {periods.map(periodo => (
+                                <DropdownMenuItem 
+                                    key={periodo.id}
+                                    onClick={() => table.getColumn('periodoId')?.setFilterValue(periodo.id)}
+                                >
+                                    {periodo.nombre}
                                 </DropdownMenuItem>
                             ))}
                         </DropdownMenuContent>
                     </DropdownMenu>
+
+                    {institutionType === 'universidad' && (
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button variant="outline">
+                                   Semestre: {selectedSemestreName}
+                                   <ChevronsUpDown className="ml-2 h-4 w-4" />
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                                <DropdownMenuItem onClick={() => table.getColumn('semestre')?.setFilterValue(undefined)}>
+                                    Todos los semestres
+                                </DropdownMenuItem>
+                                <DropdownMenuSeparator />
+                                {universitySemesters.map(semestre => (
+                                    <DropdownMenuItem 
+                                        key={semestre}
+                                        onClick={() => table.getColumn('semestre')?.setFilterValue(semestre)}
+                                    >
+                                        {semestre}
+                                    </DropdownMenuItem>
+                                ))}
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    )}
+                  </>
                 )}
             </div>
         </div>
@@ -204,7 +209,7 @@ export function BaseSubjectsManager({ institutionId, institutionType }: Props) {
     setSelectedItem(null);
   }
 
-  const handleFormSuccess = async (data: Omit<BaseSubject, 'id' | 'codigo' | 'institutionId' | 'tipo' | 'area'>) => {
+  const handleFormSuccess = async (data: Omit<BaseSubject, 'id' | 'codigo' | 'institutionId' | 'tipo' >) => {
     if (!firestore) return;
     try {
       const dataWithContext: Partial<BaseSubject> = { ...data, institutionId, tipo: institutionType };
