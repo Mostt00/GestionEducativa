@@ -1,12 +1,12 @@
 
 'use client';
 
-import { doc, setDoc, updateDoc, deleteDoc, getFirestore } from "firebase/firestore";
+import { doc, setDoc, updateDoc, deleteDoc, getFirestore, writeBatch } from "firebase/firestore";
 import { getStorage, ref, uploadBytes, getDownloadURL, deleteObject } from "firebase/storage";
 import { getAuth, createUserWithEmailAndPassword, EmailAuthProvider, reauthenticateWithCredential } from "firebase/auth";
 import { initializeApp, getApps, deleteApp } from "firebase/app";
 import { firebaseConfig } from "@/firebase/config";
-import type { User, Role } from './types';
+import type { User, Role, UserStatus } from './types';
 import { errorEmitter } from "@/firebase/error-emitter";
 import { FirestorePermissionError } from "@/firebase/errors";
 
@@ -77,6 +77,7 @@ export const createUser = async (data: UserData) => {
             name: data.name,
             email: data.email,
             role: data.role,
+            status: 'active', // Default status for new users
             photoURL: photoURL,
             grade: data.grade,
             semestre: data.semestre,
@@ -135,6 +136,23 @@ export const updateUser = async (id: string, data: Partial<UserData>) => {
     return { id, ...data, photoURL };
 };
 
+export const updateUsersStatus = async (uids: string[], status: UserStatus) => {
+    const batch = writeBatch(firestore);
+    uids.forEach(uid => {
+        const docRef = doc(firestore, "users", uid);
+        batch.update(docRef, { status });
+    });
+    return batch.commit().catch((serverError) => {
+        const permissionError = new FirestorePermissionError({
+            path: '/users/{userId}',
+            operation: 'update',
+            requestResourceData: { status },
+        });
+        errorEmitter.emit('permission-error', permissionError);
+        throw serverError;
+    });
+}
+
 export const deleteUser = async (uid: string) => {
     // This is a client-side simulation of a privileged backend action.
     // It should ONLY be called after an admin has been re-authenticated.
@@ -157,3 +175,5 @@ export const deleteUser = async (uid: string) => {
     // Without a real backend, trying to re-create a user with the same email will fail.
     // This implementation *correctly* deletes from Firestore, making the user disappear from the app UI.
 };
+
+    

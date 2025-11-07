@@ -6,6 +6,7 @@ import type { User, Institution, Sede, Program } from '@/lib/types';
 import { PlusCircle } from 'lucide-react';
 import { useFirestore } from '@/firebase';
 import { collection, onSnapshot, query, getDocs } from 'firebase/firestore';
+import { updateUsersStatus } from '@/lib/user-actions';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -158,6 +159,25 @@ export default function AdminUsersPage() {
       setUserToDelete(null);
   };
 
+  const handleInactivateUsers = async () => {
+    const uidsToInactivate = selectedRows.map(row => row.uid);
+    if (uidsToInactivate.length === 0) return;
+
+    try {
+        await updateUsersStatus(uidsToInactivate, 'inactive');
+        toast({
+            title: 'Usuarios Inactivados',
+            description: `${uidsToInactivate.length} usuario(s) han sido marcados como inactivos.`
+        });
+    } catch (error: any) {
+        toast({
+            variant: 'destructive',
+            title: 'Error al inactivar',
+            description: 'No se pudo actualizar el estado de los usuarios.'
+        });
+    }
+  }
+
   if (isFormOpen) {
     return (
       <UserForm
@@ -190,8 +210,8 @@ export default function AdminUsersPage() {
           </div>
           <div className="flex gap-2">
               {selectedRows.length > 0 && (
-                <Button variant="outline" disabled>
-                    Inactivar Usuario ({selectedRows.length})
+                <Button variant="destructive" onClick={handleInactivateUsers}>
+                    Inactivar ({selectedRows.length})
                 </Button>
               )}
               <Button onClick={handleAddNewUser}>
@@ -224,3 +244,5 @@ export default function AdminUsersPage() {
     </>
   );
 }
+
+    

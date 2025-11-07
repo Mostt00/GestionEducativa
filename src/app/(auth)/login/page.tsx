@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -72,6 +73,19 @@ export default function LoginPage() {
 
       if (docSnap.exists()) {
         const user = docSnap.data() as User;
+        
+        // Check if user is inactive
+        if (user.status === 'inactive') {
+          await auth.signOut();
+          toast({ 
+            variant: 'destructive', 
+            title: 'Acceso Denegado', 
+            description: 'Tu cuenta ha sido inactivada. Por favor, contacta a un administrador.' 
+          });
+          setIsLoading(false);
+          return;
+        }
+
         const path = getPathForRole(user.role);
         router.replace(path); // Let the layout handle the final state.
       } else {
@@ -127,3 +141,5 @@ export default function LoginPage() {
     </div>
   );
 }
+
+    

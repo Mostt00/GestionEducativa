@@ -99,6 +99,9 @@ export const createColumns = ({ onEdit, onDelete, institutionMap, sedeMap, progr
                          <span className="font-medium">{user.name}</span>
                          <span className="text-sm text-muted-foreground">{user.email}</span>
                     </div>
+                    {user.status === 'inactive' && (
+                        <Badge variant="destructive" className="ml-2">Inactivo</Badge>
+                    )}
                 </div>
             );
         },
@@ -195,3 +198,5 @@ export const createColumns = ({ onEdit, onDelete, institutionMap, sedeMap, progr
         },
     ];
 };
+
+    

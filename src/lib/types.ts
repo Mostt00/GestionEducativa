@@ -1,4 +1,6 @@
+
 export type Role = 'student' | 'teacher' | 'admin' | 'coordinator';
+export type UserStatus = 'active' | 'inactive';
 
 export type User = {
   id: string; // This will be the Firebase Auth UID
@@ -8,6 +10,7 @@ export type User = {
   avatarId?: string; // Kept for placeholder, but photoURL will be primary
   photoURL?: string;
   role: Role;
+  status?: UserStatus; // Added status field
   phone?: string;
   studentType?: 'colegio' | 'universidad';
   grade?: string; // For students
@@ -111,5 +114,4 @@ export type BaseSubject = {
     programaId: string;
     periodoId: string;
     semestre?: string;
-    area?: string;
 }
