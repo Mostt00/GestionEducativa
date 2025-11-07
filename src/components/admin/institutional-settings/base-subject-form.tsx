@@ -58,7 +58,11 @@ export function BaseSubjectForm({ subject, onClose, onSuccess, sedes, programs, 
 
   const onSubmit = async (data: FormValues) => {
     setIsLoading(true);
-    await onSuccess(data);
+    const uppercaseData = {
+      ...data,
+      nombre: data.nombre.toUpperCase(),
+    };
+    await onSuccess(uppercaseData);
     setIsLoading(false);
   };
 
