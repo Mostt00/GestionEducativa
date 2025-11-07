@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { useAuth, useFirestore } from '@/firebase';
 import { collection, query, where, getDocs, doc, getDoc } from 'firebase/firestore';
-import type { User, BaseSubject } from '@/lib/types';
+import type { User, BaseSubject, Institution } from '@/lib/types';
 import {
   Card,
   CardContent,
@@ -44,16 +44,39 @@ export default function GradesPage() {
         
         if (userDoc.exists()) {
           const userData = userDoc.data() as User;
-          // Updated query: filter by programaId and periodoId
-          if (userData.role === 'student' && userData.programaId && userData.institutionId && userData.periodoId) {
-            const subjectsQuery = query(
-              collection(firestore, `institutions/${userData.institutionId}/materias_base`),
-              where('programaId', '==', userData.programaId),
-              where('periodoId', '==', userData.periodoId)
-            );
-            const subjectsSnapshot = await getDocs(subjectsQuery);
-            const subjectsData = subjectsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as BaseSubject));
-            setSubjects(subjectsData);
+          
+          if (userData.role === 'student' && userData.institutionId && userData.programaId && userData.periodoId) {
+            const instDocRef = doc(firestore, 'institutions', userData.institutionId);
+            const instDoc = await getDoc(instDocRef);
+            
+            if (instDoc.exists()) {
+              const institution = instDoc.data() as Institution;
+              let subjectsQuery;
+              const baseQueryConditions = [
+                  where('programaId', '==', userData.programaId),
+                  where('periodoId', '==', userData.periodoId)
+              ];
+
+              if (institution.tipo === 'universidad' && userData.semestre) {
+                // For university students, filter by semester as well
+                subjectsQuery = query(
+                  collection(firestore, `institutions/${userData.institutionId}/materias_base`),
+                  ...baseQueryConditions,
+                  where('semestre', '==', userData.semestre)
+                );
+              } else {
+                // For school students, just filter by program and period
+                 subjectsQuery = query(
+                  collection(firestore, `institutions/${userData.institutionId}/materias_base`),
+                  ...baseQueryConditions
+                );
+              }
+              
+              const subjectsSnapshot = await getDocs(subjectsQuery);
+              const subjectsData = subjectsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as BaseSubject));
+              setSubjects(subjectsData);
+
+            }
           }
         }
       } catch (error) {
@@ -80,7 +103,7 @@ export default function GradesPage() {
             <TableHeader>
               <TableRow>
                 <TableHead>Nombre de la Materia</TableHead>
-                <TableHead>Área</TableHead>
+                <TableHead>Código</TableHead>
                 <TableHead>Calificación Actual</TableHead>
                 <TableHead className="text-right">Acción</TableHead>
               </TableRow>
@@ -100,7 +123,7 @@ export default function GradesPage() {
                   <TableRow key={subject.id}>
                     <TableCell className="font-medium">{subject.nombre}</TableCell>
                     <TableCell>
-                      <Badge variant="outline">{subject.area}</Badge>
+                      <Badge variant="outline">{subject.codigo}</Badge>
                     </TableCell>
                     <TableCell>N/A</TableCell>
                     <TableCell className="text-right">
