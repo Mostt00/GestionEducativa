@@ -6,28 +6,10 @@ import { getStorage, ref, uploadBytes, getDownloadURL, deleteObject } from "fire
 import { getAuth, createUserWithEmailAndPassword, EmailAuthProvider, reauthenticateWithCredential } from "firebase/auth";
 import { initializeApp, getApps, deleteApp } from "firebase/app";
 import { firebaseConfig } from "@/firebase/config";
-import type { User, Role, UserStatus } from './types';
+import type { User, UserData, Role, UserStatus } from './types';
 import { errorEmitter } from "@/firebase/error-emitter";
 import { FirestorePermissionError } from "@/firebase/errors";
 
-
-export type UserData = {
-    name: string;
-    email: string;
-    password?: string;
-    role: Role;
-    grade?: string;
-    semestre?: string;
-    department?: string;
-    phone?: string;
-    address?: string;
-    birthDate?: string;
-    photoFile?: File;
-    photoURL?: string;
-    institutionId?: string;
-    sedeId?: string;
-    programaId?: string;
-};
 
 // Main app instance
 const mainApp = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
@@ -88,6 +70,7 @@ export const createUser = async (data: UserData) => {
             institutionId: data.institutionId,
             sedeId: data.sedeId,
             programaId: data.programaId,
+            periodoId: data.periodoId,
         };
         
         Object.keys(userProfile).forEach(key => (userProfile as any)[key] === undefined && delete (userProfile as any)[key]);

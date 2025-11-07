@@ -12,7 +12,6 @@ export type User = {
   role: Role;
   status?: UserStatus; // Added status field
   phone?: string;
-  studentType?: 'colegio' | 'universidad';
   grade?: string; // For students
   semestre?: string; // For university students
   department?: string; // For teachers/coordinators
@@ -22,6 +21,25 @@ export type User = {
   sedeId?: string;
   programaId?: string;
   periodoId?: string;
+};
+
+export type UserData = {
+    name: string;
+    email: string;
+    password?: string;
+    role: Role;
+    grade?: string;
+    semestre?: string;
+    department?: string;
+    phone?: string;
+    address?: string;
+    birthDate?: string;
+    photoFile?: File;
+    photoURL?: string;
+    institutionId?: string;
+    sedeId?: string;
+    programaId?: string;
+    periodoId?: string;
 };
 
 export type CalendarEvent = {
