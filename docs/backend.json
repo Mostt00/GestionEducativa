@@ -13,7 +13,7 @@
         "phone": { "type": "string", "description": "The user's phone number." },
         "grade": { "type": "string", "description": "The student's current grade or year (for schools)." },
         "semestre": { "type": "string", "description": "The student's current semester (for universities)." },
-        "department": { "type": "string", "description": "The department for a teacher." },
+        "department": { "type": "string", "description": "The department for a teacher or coordinator." },
         "address": { "type": "string", "description": "The user's home address." },
         "birthDate": { "type": "string", "format": "date", "description": "The user's date of birth." },
         "institutionId": { "type": "string", "description": "The ID of the institution the user belongs to (student or coordinator)." },
@@ -89,13 +89,12 @@
         "institutionId": { "type": "string" },
         "nombre": { "type": "string" },
         "codigo": { "type": "string", "description": "Auto-generated subject code." },
-        "area": { "type": "string", "description": "The knowledge area (e.g., 'Ciencias')." },
         "tipo": { "type": "string", "enum": ["colegio", "universidad"] },
         "sedeId": { "type": "string" },
         "programaId": { "type": "string" },
         "semestre": { "type": "string", "description": "The semester for the subject (for universities)." }
       },
-      "required": ["institutionId", "nombre", "codigo", "area", "tipo", "sedeId", "programaId"]
+      "required": ["institutionId", "nombre", "codigo", "tipo", "sedeId", "programaId"]
     }
   },
   "auth": {

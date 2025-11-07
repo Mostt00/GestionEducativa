@@ -105,7 +105,7 @@ export type BaseSubject = {
     institutionId: string;
     nombre: string;
     codigo: string;
-    area: string;
+    area?: string;
     tipo: 'colegio' | 'universidad';
     sedeId: string;
     programaId: string;

@@ -55,29 +55,6 @@ function SubjectsTableToolbar({ table, programs, sedes, institutionType }: { tab
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                         <Button variant="outline">
-                           Sede: {selectedSedeName}
-                           <ChevronsUpDown className="ml-2 h-4 w-4" />
-                        </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                        <DropdownMenuItem onClick={() => handleSedeChange(undefined)}>
-                            Todas las sedes
-                        </DropdownMenuItem>
-                        <DropdownMenuSeparator />
-                        {sedes.map(sede => (
-                            <DropdownMenuItem 
-                                key={sede.id}
-                                onClick={() => handleSedeChange(sede.id)}
-                            >
-                                {sede.nombre}
-                            </DropdownMenuItem>
-                        ))}
-                    </DropdownMenuContent>
-                </DropdownMenu>
-
-                <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                        <Button variant="outline" disabled={filteredPrograms.length === 0}>
                            Programa: {selectedProgramaName}
                            <ChevronsUpDown className="ml-2 h-4 w-4" />
                         </Button>
@@ -95,6 +72,29 @@ function SubjectsTableToolbar({ table, programs, sedes, institutionType }: { tab
                                 {program.nombre}
                             </DropdownMenuItem>
                         )) : <DropdownMenuItem disabled>Selecciona una sede primero</DropdownMenuItem>}
+                    </DropdownMenuContent>
+                </DropdownMenu>
+
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <Button variant="outline">
+                           Sede: {selectedSedeName}
+                           <ChevronsUpDown className="ml-2 h-4 w-4" />
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                        <DropdownMenuItem onClick={() => handleSedeChange(undefined)}>
+                            Todas las sedes
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        {sedes.map(sede => (
+                            <DropdownMenuItem 
+                                key={sede.id}
+                                onClick={() => handleSedeChange(sede.id)}
+                            >
+                                {sede.nombre}
+                            </DropdownMenuItem>
+                        ))}
                     </DropdownMenuContent>
                 </DropdownMenu>
 
@@ -174,7 +174,7 @@ export function BaseSubjectsManager({ institutionId, institutionType }: Props) {
     setSelectedItem(null);
   }
 
-  const handleFormSuccess = async (data: Omit<BaseSubject, 'id' | 'codigo' | 'institutionId' | 'tipo'>) => {
+  const handleFormSuccess = async (data: Omit<BaseSubject, 'id' | 'codigo' | 'institutionId' | 'tipo' | 'area'>) => {
     if (!firestore) return;
     try {
       const dataWithContext: Partial<BaseSubject> = { ...data, institutionId, tipo: institutionType };
@@ -227,7 +227,6 @@ export function BaseSubjectsManager({ institutionId, institutionType }: Props) {
         </Button>
       ),
     },
-    { accessorKey: 'area', header: 'Área' },
     { 
       accessorKey: 'sedeId', 
       header: 'Sede',

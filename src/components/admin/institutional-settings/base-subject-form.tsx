@@ -6,7 +6,6 @@ import * as z from 'zod';
 import { useState, useMemo } from 'react';
 import { ArrowLeft, Loader2, Save } from 'lucide-react';
 import type { BaseSubject, Sede, Program, Institution } from '@/lib/types';
-import { departmentOptions } from '@/lib/departments';
 
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -17,7 +16,6 @@ import { Label } from '@/components/ui/label';
 
 const formSchema = z.object({
   nombre: z.string().min(3, 'El nombre debe tener al menos 3 caracteres.'),
-  area: z.string().min(3, 'El área es requerida.'),
   sedeId: z.string({ required_error: 'Debe seleccionar una sede.' }),
   programaId: z.string({ required_error: 'Debe seleccionar un programa.' }),
   semestre: z.string().optional(),
@@ -42,7 +40,6 @@ export function BaseSubjectForm({ subject, onClose, onSuccess, sedes, programs, 
     resolver: zodResolver(formSchema),
     defaultValues: {
       nombre: subject?.nombre || '',
-      area: subject?.area || '',
       sedeId: subject?.sedeId || undefined,
       programaId: subject?.programaId || undefined,
       semestre: subject?.semestre || undefined,
@@ -92,25 +89,6 @@ export function BaseSubjectForm({ subject, onClose, onSuccess, sedes, programs, 
                     <Input value={subject?.codigo || 'Se generará automáticamente'} disabled />
                 </div>
 
-                <FormField control={form.control} name="area" render={({ field }) => (
-                  <FormItem>
-                      <FormLabel>Área de Conocimiento</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
-                          <FormControl>
-                              <SelectTrigger>
-                                  <SelectValue placeholder="Selecciona un área"/>
-                              </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                              {departmentOptions.map(option => (
-                                  <SelectItem key={option} value={option}>{option}</SelectItem>
-                              ))}
-                          </SelectContent>
-                      </Select>
-                      <FormMessage />
-                  </FormItem>
-                )} />
-                
                 <FormField control={form.control} name="sedeId" render={({ field }) => (
                     <FormItem>
                     <FormLabel>Sede</FormLabel>
