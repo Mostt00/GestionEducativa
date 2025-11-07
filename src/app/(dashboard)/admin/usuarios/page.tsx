@@ -1,10 +1,11 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
 import type { User, Institution, Sede, Program } from '@/lib/types';
 import { PlusCircle } from 'lucide-react';
 import { useFirestore } from '@/firebase';
-import { collection, onSnapshot, query, orderBy, getDocs } from 'firebase/firestore';
+import { collection, onSnapshot, query, getDocs } from 'firebase/firestore';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -14,6 +15,25 @@ import { useToast } from '@/hooks/use-toast';
 import { DeleteUserDialog } from '@/components/admin/users/delete-user-dialog';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
+
+// Custom sorting function based on role hierarchy
+const roleHierarchy: Record<User['role'], number> = {
+  admin: 1,
+  coordinator: 2,
+  teacher: 3,
+  student: 4,
+};
+
+const sortUsersByRole = (a: User, b: User) => {
+  const roleA = roleHierarchy[a.role] || 5;
+  const roleB = roleHierarchy[b.role] || 5;
+  if (roleA !== roleB) {
+    return roleA - roleB;
+  }
+  // As a secondary sort, use name
+  return a.name.localeCompare(b.name);
+};
+
 
 export default function AdminUsersPage() {
   const [users, setUsers] = useState<User[]>([]);
@@ -33,10 +53,13 @@ export default function AdminUsersPage() {
 
     setIsLoading(true);
     
-    const usersQuery = query(collection(firestore, 'users'), orderBy('name', 'asc'));
+    // The query no longer sorts by name, as we will sort on the client
+    const usersQuery = query(collection(firestore, 'users'));
 
     const unsubscribeUsers = onSnapshot(usersQuery, (snapshot) => {
       const usersData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as User));
+      // Sort users by role hierarchy
+      usersData.sort(sortUsersByRole);
       setUsers(usersData);
     }, (error) => {
       console.error("Error fetching users from Firestore:", error);
