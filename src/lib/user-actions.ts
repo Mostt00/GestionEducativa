@@ -158,5 +158,3 @@ export const deleteUser = async (uid: string) => {
     // Without a real backend, trying to re-create a user with the same email will fail.
     // This implementation *correctly* deletes from Firestore, making the user disappear from the app UI.
 };
-
-    
