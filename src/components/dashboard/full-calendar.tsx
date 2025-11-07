@@ -162,11 +162,11 @@ export function FullCalendar({ user, events: initialEvents }: FullCalendarProps)
     }
   }
 
-  const weekDays = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'];
+  const weekDays = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
 
   return (
     <Card>
-      <CardContent className="p-4">
+      <CardContent className="p-2 sm:p-4">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
             <Button variant="outline" size="icon" onClick={handlePrevMonth}>
@@ -183,8 +183,9 @@ export function FullCalendar({ user, events: initialEvents }: FullCalendarProps)
 
         <div className="grid grid-cols-7 border-t border-l border-border">
           {weekDays.map((day) => (
-            <div key={day} className="p-2 text-center text-sm font-medium text-muted-foreground capitalize border-r border-b">
-              {day}
+            <div key={day} className="p-2 text-center text-xs sm:text-sm font-medium text-muted-foreground capitalize border-r border-b">
+              <span className="hidden sm:inline">{day}</span>
+              <span className="sm:hidden">{day.charAt(0)}</span>
             </div>
           ))}
 
@@ -198,13 +199,13 @@ export function FullCalendar({ user, events: initialEvents }: FullCalendarProps)
               <div
                 key={day.toString()}
                 className={cn(
-                  'h-40 p-2 border-r border-b flex flex-col relative group/day',
+                  'min-h-[10vh] sm:min-h-[18vh] p-2 border-r border-b flex flex-col relative group/day',
                   !isCurrentMonth && 'bg-muted/50 text-muted-foreground opacity-50'
                 )}
               >
                 <div className="flex justify-between items-start flex-shrink-0">
                     <span className={cn(
-                        'font-medium',
+                        'text-xs sm:text-sm font-medium',
                         isSameDay(day, new Date()) && 'flex items-center justify-center h-6 w-6 rounded-full bg-primary text-primary-foreground'
                     )}>
                     {format(day, 'd')}
