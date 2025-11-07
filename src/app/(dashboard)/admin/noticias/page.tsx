@@ -9,6 +9,7 @@ import {
   Card,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
@@ -146,11 +147,12 @@ export default function AdminNewsPage() {
                     </CardHeader>
                     <CardContent>
                         <Skeleton className="h-32 w-full" />
-                        <div className="space-y-4 mt-4">
-                            <Skeleton className="h-10 w-full" />
-                            <Skeleton className="h-10 w-full" />
-                        </div>
                     </CardContent>
+                    <CardFooter className="flex flex-col gap-4">
+                        <Skeleton className="h-10 w-full" />
+                        <Skeleton className="h-10 w-full" />
+                        <Skeleton className="h-10 w-full" />
+                    </CardFooter>
                 </Card>
             ))}
         </div>
@@ -173,31 +175,30 @@ export default function AdminNewsPage() {
                 {news.map((item) => {
                     const editedItem = editingItems[item.id] || item;
                     return (
-                    <Card key={item.id}>
+                    <Card key={item.id} className="flex flex-col">
                         <CardHeader>
                           <CardTitle className="leading-tight">{editedItem.title}</CardTitle>
                           <CardDescription>
                             Gestiona el contenido de esta tarjeta.
                           </CardDescription>
                         </CardHeader>
-                        <CardContent className="space-y-4">
-                            <div className="space-y-2">
-                              <Label>Imagen Actual</Label>
-                              <div className="relative aspect-video w-full overflow-hidden rounded-lg">
-                                  <Image
-                                  src={editedItem.imagePreview || editedItem.src}
-                                  alt={editedItem.title}
-                                  fill
-                                  className="object-cover"
-                                  />
-                              </div>
-                              <Input id={`picture-upload-${item.id}`} type="file" accept="image/*" className="hidden" onChange={(e) => handleImageChange(item.id, e)} />
-                              <Label htmlFor={`picture-upload-${item.id}`} className="cursor-pointer inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2 text-center w-full">
-                                  <Upload className="mr-2 h-4 w-4" />
-                                  Cambiar Imagen
-                              </Label>
+                        <CardContent className="flex-grow">
+                            <div className="relative aspect-video w-full overflow-hidden rounded-lg">
+                                <Image
+                                src={editedItem.imagePreview || editedItem.src}
+                                alt={editedItem.title}
+                                fill
+                                className="object-cover"
+                                />
                             </div>
-                            <div className="space-y-2">
+                        </CardContent>
+                        <CardFooter className="flex flex-col items-start gap-4">
+                            <Input id={`picture-upload-${item.id}`} type="file" accept="image/*" className="hidden" onChange={(e) => handleImageChange(item.id, e)} />
+                            <Label htmlFor={`picture-upload-${item.id}`} className="cursor-pointer inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2 text-center w-full">
+                                <Upload className="mr-2 h-4 w-4" />
+                                Cambiar Imagen
+                            </Label>
+                            <div className="space-y-2 w-full">
                                 <Label htmlFor={`title-${item.id}`}>Título</Label>
                                 <Input
                                 id={`title-${item.id}`}
@@ -205,7 +206,7 @@ export default function AdminNewsPage() {
                                 onChange={(e) => handleInputChange(item.id, 'title', e.target.value)}
                                 />
                             </div>
-                            <div className="space-y-2">
+                            <div className="space-y-2 w-full">
                                 <Label htmlFor={`category-${item.id}`}>Categoría (Párrafo pequeño)</Label>
                                 <Input
                                 id={`category-${item.id}`}
@@ -213,7 +214,7 @@ export default function AdminNewsPage() {
                                 onChange={(e) => handleInputChange(item.id, 'category', e.target.value)}
                                 />
                             </div>
-                        </CardContent>
+                        </CardFooter>
                     </Card>
                     );
                 })}
