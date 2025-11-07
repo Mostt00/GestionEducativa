@@ -67,11 +67,15 @@ export default function AppLayout({
         } else {
           // 5. No Firestore profile. Invalid state. Log out and redirect.
           console.error("Auth session exists, but no user profile found for UID:", firebaseUser.uid);
-          firebaseUser.auth.signOut(); // This will trigger the effect again to redirect
+          firebaseUser.auth.signOut().then(() => {
+            router.replace('/login');
+          });
         }
       }).catch(err => {
         console.error("Error fetching user profile:", err);
-        firebaseUser.auth.signOut();
+        firebaseUser.auth.signOut().then(() => {
+          router.replace('/login');
+        });
       });
     }
     
